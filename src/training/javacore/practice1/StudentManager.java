@@ -1,35 +1,35 @@
 package training.javacore.practice1;
 
 public class StudentManager {
-	 public int[] Score_List = {85, 92, 78, 65, 90, 55, 88};
+	  int[] scoreList  = {85, 92, 78, 65, 90, 55, 88};
 
-	    public double CalcAverage(int[] scoreList) {
+	    public double calculateAverage(int[] scoreList) {
 
 	        int total = 0;
 
-	        for (int s : scoreList) {
+	        for (int score : scoreList) {
 	            
-	            total += s;
+	            total += score;
 	        }
 
 	        return (double) total / scoreList.length;
 	    }
 
-	    public boolean is_Passed(int score) {
+	    public boolean isPassed(int score) {
 	        return score >= 60;
 	    }
 
 	    public int countPassedStudents(int[] scoreList) {
 
-	        int Count = 0;
+	        int count = 0;
 
-	        for (int s : scoreList) {
-	            if (is_Passed(s)) {
-	                Count++;
+	        for (int score : scoreList) {
+	            if (isPassed(score)) {
+	                count++;
 	            }
 	        }
 
-	        return Count;
+	        return count;
 	    }
 
 	    public String classifyScore(int score) {
@@ -68,15 +68,14 @@ public class StudentManager {
 	        System.out.println("Total students: " + scoreList.length);
 	        System.out.println("Passed: " + countPassedStudents(scoreList));
 	        System.out.println("Failed: " + (scoreList.length-countPassedStudents(scoreList)));
-	        System.out.println("Average score: " + String.format("%.2f", CalcAverage(scoreList)));
+	        System.out.println("Average score: " + String.format("%.2f", calculateAverage(scoreList)));
 	    }
 
 
 	public static void main(String[] args) {
 		// TODO Auto-generated method stub
 		StudentManager manager = new StudentManager();
-		manager.printScoreSummary(manager.Score_List);
-		System.out.println("Hello world");
+		manager.printScoreSummary(manager.scoreList);
 
 	}
 
