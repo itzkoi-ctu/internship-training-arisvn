@@ -121,10 +121,12 @@ public class StudentManager {
 
 	public void printScoreGroup(String groupName, int[] groupScores, int groupCount) {
 
-		System.out.print(groupName + " -> [ ");
+		System.out.print(groupName + " -> [");
 		for (int i=0; i <= groupCount- 1 ; i++) {
 			System.out.print(groupScores[i]);
-			System.out.print(" ");
+			if (i < groupCount - 1) {
+				System.out.print(", ");
+			}
 		}
 		System.out.println("]");
 	}
@@ -193,8 +195,6 @@ public class StudentManager {
 
 		}
 	}
-
-
 
 	public static void main(String[] args) {
 
