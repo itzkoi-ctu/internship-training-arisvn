@@ -149,6 +149,7 @@ public class StudentManager {
 		int failCount = 0;
 
 		for (int score : scoreList) {
+			validateScore(score);
 
 			String classification = classifyScore(score);
 
