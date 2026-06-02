@@ -64,6 +64,20 @@ public class StudentManager {
 
         return result;
     }
+    
+    public int findHighestScore(int[] scoreList) {
+    	validateScoreList(scoreList);
+
+        int highestScore = scoreList[0];
+
+        for (int score : scoreList) {
+            if (score > highestScore) {
+            	highestScore = score;
+            }
+        }
+
+        return highestScore;
+    }
 
 
     public void printScoreSummary(int[] scoreList) {
@@ -72,11 +86,13 @@ public class StudentManager {
         int passed = countPassedStudents(scoreList);
         int failed = scoreList.length - passed;
         double average = calculateAverage(scoreList);
+        int highestScore= findHighestScore(scoreList);
 
         System.out.println("Total students: " + scoreList.length);
         System.out.println("Passed: " + passed);
         System.out.println("Failed: " + failed);
         System.out.println("Average score: " + String.format("%.2f", average));
+        System.out.println("Highest score: " + highestScore);
     }
 
     private void validateScoreList(int[] scoreList) {
