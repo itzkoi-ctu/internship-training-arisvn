@@ -30,3 +30,7 @@ Thumbs.db
 *.log
 *.tmp
 /bin/
+/.metadata/
+.classpath
+.project
+.settings/
