@@ -1,28 +1,28 @@
 package training.javacore.practice1;
 
 public class StudentManager {
-	private int[] scoreList  = {85, 92, 78, 65, 90, 55, 88};
+	private int[] scoreList = { 85, 92, 78, 65, 90, 55, 88 };
 
-	public double calculateAverage(int[] scoreList) {
-		validateScoreList(scoreList);
+	private double calculateAverage(int[] scores) {
+		validateScoreList(scores);
 
 		int total = 0;
 
-		for (int score : scoreList) {
+		for (int score : scores) {
 			validateScore(score);
 
 			total += score;
 		}
 
-		return (double) total / scoreList.length;
+		return (double) total / scores.length;
 	}
 
-	public boolean isPassed(int score) {
+	private boolean isPassed(int score) {
 		validateScore(score);
 		return score >= 60;
 	}
 
-	public int countPassedStudents(int[] scoreList) {
+	private int countPassedStudents(int[] scoreList) {
 		validateScoreList(scoreList);
 
 		int count = 0;
@@ -36,13 +36,15 @@ public class StudentManager {
 		return count;
 	}
 
-	public String classifyScore(int score) {
-		//[A] Kiểm tra điểm có hợp lệ không trước khi phân loại, tránh giá trị ngoài 0 đến 100 đưa vào logic gẫy xử lý sai
+	private String classifyScore(int score) {
+		// [A] Kiểm tra điểm có hợp lệ không trước khi phân loại, tránh giá trị ngoài 0
+		// đến 100 đưa vào logic gẫy xử lý sai
 		validateScore(score);
 
 		String result;
 
-		//[B] Dùng switch vì điểm đã được chia thành các nhóm cố định bằng score / 10, giúp code dễ đọc hơn if-else
+		// [B] Dùng switch vì điểm đã được chia thành các nhóm cố định bằng score / 10,
+		// giúp code dễ đọc hơn if-else
 		switch (score / 10) {
 		case 10:
 		case 9:
@@ -60,17 +62,21 @@ public class StudentManager {
 		default:
 			result = "Fail";
 		}
-		// [C] result là biến lưu kết quả phân loại được gán trong switch, sau đó return một lần ở cuối để dễ đọc, dễ debug hơn, nếu return trực tiếp trong từng case thì sau switch  cần xử lý tiếp result thì sẽ rối hơn
+		// [C] result là biến lưu kết quả phân loại được gán trong switch.
+		// Return một lần ở cuối để dễ đọc, dễ debug hơn, nếu return trực tiếp trong
+		// từng case
+		// thì sau switch cần xử lý tiếp result thì sẽ rối hơn
 
 		return result;
 	}
 
-	public int findHighestScore(int[] scoreList) {
+	private int findHighestScore(int[] scoreList) {
 		validateScoreList(scoreList);
 
 		int highestScore = scoreList[0];
 
 		for (int score : scoreList) {
+			validateScore(score);
 			if (score > highestScore) {
 				highestScore = score;
 			}
@@ -79,7 +85,7 @@ public class StudentManager {
 		return highestScore;
 	}
 
-	public int findLowestScore(int[] scoreList) {
+	private int findLowestScore(int[] scoreList) {
 		validateScoreList(scoreList);
 		int lowestScore = scoreList[0];
 
@@ -92,7 +98,7 @@ public class StudentManager {
 		return lowestScore;
 	}
 
-	public double calculatePassRate(int[] scoreList) {
+	private double calculatePassRate(int[] scoreList) {
 		validateScoreList(scoreList);
 
 		int passed = countPassedStudents(scoreList);
@@ -100,14 +106,14 @@ public class StudentManager {
 		return (double) passed / scoreList.length * 100;
 	}
 
-	public void printScoreSummary(int[] scoreList) {
+	private void printScoreSummary(int[] scoreList) {
 		validateScoreList(scoreList);
 
 		int passed = countPassedStudents(scoreList);
 		int failed = scoreList.length - passed;
 		double average = calculateAverage(scoreList);
 		int highestScore = findHighestScore(scoreList);
-		int lowestScore= findLowestScore(scoreList); 
+		int lowestScore = findLowestScore(scoreList);
 		double passRate = calculatePassRate(scoreList);
 
 		System.out.println("Total students: " + scoreList.length);
@@ -115,14 +121,14 @@ public class StudentManager {
 		System.out.println("Failed: " + failed);
 		System.out.println("Average score: " + String.format("%.2f", average));
 		System.out.println("Highest score: " + highestScore);
-		System.out.println("Lowest score: "+ lowestScore);
-		System.out.println("Pass rate: "+ String.format("%.2f", passRate)+"%");
+		System.out.println("Lowest score: " + lowestScore);
+		System.out.println("Pass rate: " + String.format("%.2f", passRate) + "%");
 	}
 
-	public void printScoreGroup(String groupName, int[] groupScores, int groupCount) {
+	private void printScoreGroup(String groupName, int[] groupScores, int groupCount) {
 
 		System.out.print(groupName + " -> [");
-		for (int i=0; i <= groupCount- 1 ; i++) {
+		for (int i = 0; i <= groupCount - 1; i++) {
 			System.out.print(groupScores[i]);
 			if (i < groupCount - 1) {
 				System.out.print(", ");
@@ -131,7 +137,7 @@ public class StudentManager {
 		System.out.println("]");
 	}
 
-	public void printScoreClassification(int[] scoreList) {
+	private void printScoreClassification(int[] scoreList) {
 		validateScoreList(scoreList);
 
 		int[] excellentScores = new int[scoreList.length];
@@ -181,17 +187,13 @@ public class StudentManager {
 	}
 
 	private void validateScoreList(int[] scoreList) {
-		if(scoreList==null || scoreList.length==0) {
+		if (scoreList == null || scoreList.length == 0) {
 			throw new IllegalArgumentException("Score list cannot be null or empty.");
 		}
 	}
 
-
-
-
-
 	private void validateScore(int score) {
-		if(score < 0 || score > 100) {
+		if (score < 0 || score > 100) {
 			throw new IllegalArgumentException("Invalid score.");
 
 		}
@@ -206,6 +208,4 @@ public class StudentManager {
 
 	}
 
-
 }
-
