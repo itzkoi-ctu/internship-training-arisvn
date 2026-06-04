@@ -1,8 +1,20 @@
 package training.javacore.practice1;
 
 public class StudentManager {
+	private static final int MIN_SCORE = 0;
+	private static final int MAX_SCORE = 100;
+	private static final int PASSING_SCORE = 60;
+
 	private int[] scoreList = { 85, 92, 78, 65, 90, 55, 88 };
 
+	/**
+	 * Calculates the average score from the given score list.
+	 *
+	 * @param scores the array of student scores
+	 * @return the average score
+	 * @throws IllegalArgumentException if the score list is null, empty, or
+	 *                                  contains an invalid score
+	 */
 	private double calculateAverage(int[] scores) {
 		validateScoreList(scores);
 
@@ -17,11 +29,27 @@ public class StudentManager {
 		return (double) total / scores.length;
 	}
 
+	/**
+	 * Checks whether a student passes based on the given score. A score is
+	 * considered passed if it is greater than or equal to 60.
+	 *
+	 * @param score the student's score
+	 * @return true if the student passes, otherwise false
+	 * @throws IllegalArgumentException if the score is outside the range 0 to 100
+	 */
 	private boolean isPassed(int score) {
 		validateScore(score);
-		return score >= 60;
+		return score >= PASSING_SCORE;
 	}
 
+	/**
+	 * Counts the number of students who passed from the given score list.
+	 *
+	 * @param scoreList the array of student scores
+	 * @return the number of students with scores greater than or equal to 60
+	 * @throws IllegalArgumentException if the score list is null, empty, or
+	 *                                  contains an invalid score
+	 */
 	private int countPassedStudents(int[] scoreList) {
 		validateScoreList(scoreList);
 
@@ -36,6 +64,14 @@ public class StudentManager {
 		return count;
 	}
 
+	/**
+	 * Classifies a score into one of the following groups: Excellent, Good,
+	 * Average, Pass, or Fail.
+	 *
+	 * @param score the student's score
+	 * @return the classification result of the score
+	 * @throws IllegalArgumentException if the score is outside the range 0 to 100
+	 */
 	private String classifyScore(int score) {
 		// [A] Kiểm tra điểm có hợp lệ không trước khi phân loại, tránh giá trị ngoài 0
 		// đến 100 đưa vào logic gẫy xử lý sai
@@ -70,6 +106,14 @@ public class StudentManager {
 		return result;
 	}
 
+	/**
+	 * Finds the highest score from the given score list.
+	 *
+	 * @param scoreList the array of student scores
+	 * @return the highest score in the list
+	 * @throws IllegalArgumentException if the score list is null, empty, or
+	 *                                  contains an invalid score
+	 */
 	private int findHighestScore(int[] scoreList) {
 		validateScoreList(scoreList);
 
@@ -85,11 +129,20 @@ public class StudentManager {
 		return highestScore;
 	}
 
+	/**
+	 * Finds the lowest score from the given score list.
+	 *
+	 * @param scoreList the array of student scores
+	 * @return the lowest score in the list
+	 * @throws IllegalArgumentException if the score list is null, empty, or
+	 *                                  contains an invalid score
+	 */
 	private int findLowestScore(int[] scoreList) {
 		validateScoreList(scoreList);
 		int lowestScore = scoreList[0];
 
 		for (int score : scoreList) {
+			validateScore(score);
 			if (score < lowestScore) {
 				lowestScore = score;
 			}
@@ -98,6 +151,15 @@ public class StudentManager {
 		return lowestScore;
 	}
 
+	/**
+	 * Calculates the pass rate from the given score list. The pass rate is
+	 * calculated as the percentage of students who passed.
+	 *
+	 * @param scoreList the array of student scores
+	 * @return the pass rate as a percentage
+	 * @throws IllegalArgumentException if the score list is null, empty, or
+	 *                                  contains an invalid score
+	 */
 	private double calculatePassRate(int[] scoreList) {
 		validateScoreList(scoreList);
 
@@ -106,6 +168,15 @@ public class StudentManager {
 		return (double) passed / scoreList.length * 100;
 	}
 
+	/**
+	 * Prints a summary of the given score list, including total students, passed
+	 * students, failed students, average score, highest score, lowest score, and
+	 * pass rate.
+	 *
+	 * @param scoreList the array of student scores
+	 * @throws IllegalArgumentException if the score list is null, empty, or
+	 *                                  contains an invalid score
+	 */
 	private void printScoreSummary(int[] scoreList) {
 		validateScoreList(scoreList);
 
@@ -125,27 +196,52 @@ public class StudentManager {
 		System.out.println("Pass rate: " + String.format("%.2f", passRate) + "%");
 	}
 
+	/**
+	 * Prints a score group with its group name and score values.
+	 *
+	 * @param groupName   the name of the score group
+	 * @param groupScores the array containing scores of the group
+	 * @param groupCount  the number of valid scores in the group
+	 * @throws IllegalArgumentException if the group score list is null or the group
+	 *                                  count is invalid
+	 */
 	private void printScoreGroup(String groupName, int[] groupScores, int groupCount) {
+		if (groupScores == null) {
+			throw new IllegalArgumentException("Group scores cannot be null.");
+		}
+
+		if (groupCount < 0 || groupCount > groupScores.length) {
+			throw new IllegalArgumentException("Invalid group count.");
+		}
 
 		System.out.print(groupName + " -> [");
-		for (int i = 0; i <= groupCount - 1; i++) {
+
+		for (int i = 0; i < groupCount; i++) {
 			System.out.print(groupScores[i]);
+
 			if (i < groupCount - 1) {
 				System.out.print(", ");
 			}
 		}
+
 		System.out.println("]");
 	}
 
+	/**
+	 * Prints the classification result of all scores in the given score list.
+	 * Scores are grouped into Excellent, Good, Average, Pass, and Fail.
+	 *
+	 * @param scoreList the array of student scores
+	 * @throws IllegalArgumentException if the score list is null, empty, or
+	 *                                  contains an invalid score
+	 */
 	private void printScoreClassification(int[] scoreList) {
 		validateScoreList(scoreList);
 
 		int[] excellentScores = new int[scoreList.length];
-
 		int[] goodScores = new int[scoreList.length];
 		int[] averageScores = new int[scoreList.length];
 		int[] passScores = new int[scoreList.length];
-
 		int[] failScores = new int[scoreList.length];
 
 		int excellentCount = 0;
@@ -193,7 +289,7 @@ public class StudentManager {
 	}
 
 	private void validateScore(int score) {
-		if (score < 0 || score > 100) {
+		if (score < MIN_SCORE || score > MAX_SCORE) {
 			throw new IllegalArgumentException("Invalid score.");
 
 		}
