@@ -29,8 +29,8 @@ Thumbs.db
 # --- Log files ---
 *.log
 *.tmp
-/bin/
+bin/
 /.metadata/
 .classpath
+**.settings/
 .project
-.settings/
