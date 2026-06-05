@@ -1,24 +1,24 @@
 package training.javacore.practice2;
 
+import java.time.LocalDate;
+
 public class Rectangle extends Shape {
 	private double width;
 	private double height;
 
-	public Rectangle(double width, double height, String color, double borderWidth, double x, double y) {
-		super(color, borderWidth, x, y);
+	public Rectangle(double width, double height, ShapeColor color, double borderWidth, double x, double y, LocalDate createdAt) {
+		super(ShapeType.RECTANGLE ,color, borderWidth, x, y, createdAt);
 		this.width = width;
 		this.height = height;
 	}
 
 	@Override
-	public String getName() {
-		// TODO Auto-generated method stub
-		return "Recteangle";
+	public ShapeType getType() {
+		return ShapeType.RECTANGLE;
 	}
 
 	@Override
 	public double calculateArea() {
-		// TODO Auto-generated method stub
 		return width*height;
 	}
 	
@@ -30,6 +30,14 @@ public class Rectangle extends Shape {
 		return this.height;
 	}
 	
-	
+	@Override
+	public String toString() {
+	    return String.format(
+	            "%s | width=%.2f | height=%.2f",
+	            super.toString(),
+	            width,
+	            height
+	    );
+	}
 
 }
