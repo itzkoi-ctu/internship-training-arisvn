@@ -71,6 +71,7 @@ public class ShapeManager {
 	 * @param shapes the list of shapes to print; must not be null
 	 */
 	private void printAreas(List<Shape> shapes) {
+		validateShapeList(shapes);
 		for (Shape shape : shapes) {
 			System.out.println(shape.getName() + ": " + String.format("%.2f", shape.calculateArea()));
 		}
@@ -82,6 +83,7 @@ public class ShapeManager {
 	 * @param shapes the list of shapes to print; must not be null
 	 */
 	private void printDistances(List<Shape> shapes) {
+		validateShapeList(shapes);
 		for (Shape shape : shapes) {
 			System.out.println(shape.getName() + ": " + String.format("%.2f", shape.calculateDistance()));
 		}
@@ -104,9 +106,7 @@ public class ShapeManager {
 	 * @throws IllegalArgumentException if the shape list is null or empty
 	 */
 	private Shape findLargestShape(List<Shape> shapes) {
-		if (shapes == null || shapes.isEmpty()) {
-			throw new IllegalArgumentException("Shape list must not be null or empty.");
-		}
+		validateNonEmptyShapeList(shapes);
 
 		Shape largestShape = shapes.get(0);
 		double largestArea = largestShape.calculateArea();
@@ -141,6 +141,7 @@ public class ShapeManager {
 	 * 
 	 */
 	private int countCircles(List<Shape> shapes) {
+		validateNonEmptyShapeList(shapes);
 		int countShape = 0;
 		for (Shape shape : shapes) {
 			if (shape instanceof Circle) {
@@ -180,6 +181,8 @@ public class ShapeManager {
 	 * @throws IllegalArgumentException if the shape list or shape type is null
 	 */
 	private int countShapesByType(List<Shape> shapes, ShapeType type) {
+		validateNonEmptyShapeList(shapes);
+		validateShapeType(type);
 		return filterByType(shapes, type).size();
 
 	}
@@ -194,6 +197,8 @@ public class ShapeManager {
 	 * @return
 	 */
 	private List<Shape> filterWithinRadius(List<Shape> shapes, double radius) {
+		validateNonEmptyShapeList(shapes);
+		validateRadius(radius);
 		List<Shape> shapesWithinRadius = new ArrayList<Shape>();
 		for (Shape shape : shapes) {
 			if (shape.calculateDistance() <= radius + EPSILON) {
@@ -211,12 +216,8 @@ public class ShapeManager {
 	 * @throws IllegalArgumentException if the shape list or shape type is null
 	 */
 	private List<Shape> filterByType(List<Shape> shapes, ShapeType type) {
-		if (shapes == null) {
-			throw new IllegalArgumentException("Shape list cannot be null");
-		}
-		if (type == null) {
-			throw new IllegalArgumentException("Shape type cannot be null");
-		}
+		validateNonEmptyShapeList(shapes);
+		validateShapeType(type);
 
 		List<Shape> filteredShapeList = new ArrayList<Shape>();
 
@@ -239,6 +240,8 @@ public class ShapeManager {
 	 * @return a list of shapes within the given radius
 	 */
 	private List<Shape> filterWithinRadius(List<Shape> shapes, double radius, boolean excludeBoundary) {
+		validateNonEmptyShapeList(shapes);
+		validateRadius(radius);
 		List<Shape> shapesWithinRadius = new ArrayList<Shape>();
 
 		for (Shape shape : shapes) {
@@ -275,10 +278,7 @@ public class ShapeManager {
 	 * @throws IllegalArgumentException if the shape list is null
 	 */
 	private void printShapeReport(List<Shape> shapes) {
-		if (shapes == null) {
-			throw new IllegalArgumentException("Shape list cannot be null");
-		}
-
+		validateShapeList(shapes);
 		System.out.println("Shape Report");
 		System.out.printf("%-10s | %-5s | %-8s%n", "Shape", "Count", "Avg Area");
 
@@ -307,17 +307,8 @@ public class ShapeManager {
 	 *                                  null or the start date is after the end date
 	 */
 	private List<Shape> filterByDateRange(List<Shape> shapes, LocalDate from, LocalDate to) {
-		if (shapes == null) {
-			throw new IllegalArgumentException("Shape list cannot be null");
-		}
-
-		if (from == null || to == null) {
-			throw new IllegalArgumentException("Date range must not be null.");
-		}
-
-		if (from.isAfter(to)) {
-			throw new IllegalArgumentException("Start date must not be after end date.");
-		}
+		validateNonEmptyShapeList(shapes);
+		validateDateRange(from, to);
 
 		List<Shape> filteredShapeList = new ArrayList<Shape>();
 
@@ -331,6 +322,74 @@ public class ShapeManager {
 		}
 		return filteredShapeList;
 
+	}
+
+	/**
+	 * Validates that the shape list is not null.
+	 *
+	 * @param shapes the shape list to validate
+	 * @throws IllegalArgumentException if the shape list is null
+	 */
+	private void validateShapeList(List<Shape> shapes) {
+		if (shapes == null) {
+			throw new IllegalArgumentException("Shape list must not be null.");
+		}
+	}
+
+	/**
+	 * Validates that the shape list is not null or empty.
+	 *
+	 * @param shapes the shape list to validate
+	 * @throws IllegalArgumentException if the shape list is null or empty
+	 */
+	private void validateNonEmptyShapeList(List<Shape> shapes) {
+		validateShapeList(shapes);
+
+		if (shapes.isEmpty()) {
+			throw new IllegalArgumentException("Shape list must not be empty.");
+		}
+	}
+
+	/**
+	 * Validates that the shape type is not null.
+	 *
+	 * @param type the shape type to validate
+	 * @throws IllegalArgumentException if the shape type is null
+	 */
+	private void validateShapeType(ShapeType type) {
+		if (type == null) {
+			throw new IllegalArgumentException("Shape type must not be null.");
+		}
+	}
+
+	/**
+	 * Validates that the radius is not negative.
+	 *
+	 * @param radius the radius to validate
+	 * @throws IllegalArgumentException if the radius is negative
+	 */
+	private void validateRadius(double radius) {
+		if (radius < 0) {
+			throw new IllegalArgumentException("Radius must not be negative.");
+		}
+	}
+
+	/**
+	 * Validates that the date range is valid.
+	 *
+	 * @param from the start date
+	 * @param to   the end date
+	 * @throws IllegalArgumentException if from or to is null, or if from is after
+	 *                                  to
+	 */
+	private void validateDateRange(LocalDate from, LocalDate to) {
+		if (from == null || to == null) {
+			throw new IllegalArgumentException("Date range must not be null.");
+		}
+
+		if (from.isAfter(to)) {
+			throw new IllegalArgumentException("Start date must not be after end date.");
+		}
 	}
 
 }
