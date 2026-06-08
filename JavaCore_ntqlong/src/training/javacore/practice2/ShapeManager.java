@@ -20,10 +20,10 @@ public class ShapeManager {
 
 		System.out.println("\nDistances");
 		manager.printDistances(shapes);
-		
+
 		System.out.println("\nShape Information");
 		for (Shape shape : shapes) {
-		    System.out.println(shape);
+			System.out.println(shape);
 		}
 
 		System.out.println("\nLargest Shape");
@@ -39,25 +39,30 @@ public class ShapeManager {
 			System.out.println(shape.getName() + " - " + shape.getColor());
 		}
 		manager.printShapeReport(shapes);
-		
-		 System.out.println("\nShapes Created From 2026-06-02 To 2026-06-04");
-		    List<Shape> shapesByDate = manager.filterByDateRange(
-		            shapes,
-		            LocalDate.of(2026, 6, 2),
-		            LocalDate.of(2026, 6, 4)
-		    );
 
-		    for (Shape shape : shapesByDate) {
-		        System.out.println(
-		                shape.getName()
-		                        + " - "
-		                        + shape.getColor()
-		                        + " - "
-		                        + shape.getCreatedAt()
-		        );
-		    }
+		System.out.println("\nShapes Created From 2026-06-02 To 2026-06-04");
+		List<Shape> shapesByDate = manager.filterByDateRange(shapes, LocalDate.of(2026, 6, 2),
+				LocalDate.of(2026, 6, 4));
+
+		for (Shape shape : shapesByDate) {
+			System.out.println(shape.getName() + " - " + shape.getColor() + " - " + shape.getCreatedAt());
+		}
+		System.out.println("\nResizable Shapes");
+
+		for (Shape shape : shapes) {
+			if (shape instanceof Resizable) {
+				Resizable resizableShape = (Resizable) shape;
+				Shape resizedShape = resizableShape.resize(2);
+
+				System.out.println("Original: " + shape);
+				System.out.println("Resized : " + resizedShape);
+			}
+		}
 	}
 
+	/**
+	 * Tolerance value used when comparing double values.
+	 */
 	private static final double EPSILON = 0.000001;
 
 	/**
@@ -128,43 +133,83 @@ public class ShapeManager {
 		return largestShape;
 	}
 
-	/*
-	 * 3. d)
-	 *
+	/**
+	 * 3. d) Count the number of circles in the given shape list.
+	 * 
+	 * @param shapes
+	 * @return the number of circles in the list.
+	 * 
 	 */
 	private int countCircles(List<Shape> shapes) {
+		int countShape = 0;
+		for (Shape shape : shapes) {
+			if (shape instanceof Circle) {
+				countShape++;
+			}
 
-		return counterShapeByType(shapes, ShapeType.CIRCLE);
+		}
+		return countShape;
 
 	}
 
 	/*
-	 * 4. j) Em dùng filterByType() trong countShapesByType() vì việc đếm số lượng
+	 * 4. j) - Em dùng filterByType() trong countShapesByType() vì việc đếm số lượng
 	 * shape theo loại thực chất là lọc ra các shape có ShapeType tương ứng rồi lấy
 	 * size() của danh sách kết quả. Cách này giúp tái sử dụng logic lọc theo type,
 	 * tránh lặp lại điều kiện shape.getType() == type ở nhiều nơi. countCircles()
 	 * vẫn được giữ lại để đúng yêu cầu cũ, nhưng bên trong gọi
 	 * countShapesByType(shapes, ShapeType.CIRCLE), giúp code tổng quát và dễ mở
 	 * rộng hơn.
+	 * 
+	 * - Trace-off: Cách cũ đơn giản và chạy tối ưu hơn 1 chút vì duyệt list rồi đếm
+	 * trực tiếp, không tạo thêm method hay list phụ. Tuy nhiên nó đang hard code
+	 * cho Circle nên nếu muốn đến Rectangle hay Ellipse thì phải viết thêm method
+	 * mới dễ gây lập code
+	 * 
+	 * Cách mới có thêm method countShapeByType() dùng filterByType().size() nên
+	 * code dài hơn 1 chút và filterByType() tạo thêm ArrayList sẽ tốn thêm bộ nhớ
+	 * tạm. Nhưng đổi lại code dễ tái sử dụng, dễ mở rộng và phù hợp với thiết kế
+	 * Enum ShapeType trước đó.
 	 */
-	private int counterShapeByType(List<Shape> shapes, ShapeType type) {
+	/**
+	 * Count the number of shapes that match the given shape type
+	 * 
+	 * @param shapes the list of shapes to count; must be not null
+	 * @param type   the shape type to count; must be not null
+	 * @return the number ò shapes matching the given type
+	 * @throws IllegalArgumentException if the shape list or shape type is null
+	 */
+	private int countShapesByType(List<Shape> shapes, ShapeType type) {
 		return filterByType(shapes, type).size();
 
 	}
 
-	/*
-	 * 3. e)
+	/**
+	 * 3. e) Filter shapes which distance from the origin is less than or equal to
+	 * the given radius.
+	 * 
+	 * @param shapes the list of shapes to filter; must not be null
+	 * @param radius the maximum distance from the origin
+	 * @return a list of shapes within the given radius, including the boundary
+	 * @return
 	 */
-	private List<Shape> filterWithinRadius(List<Shape> shapes, double r) {
+	private List<Shape> filterWithinRadius(List<Shape> shapes, double radius) {
 		List<Shape> shapesWithinRadius = new ArrayList<Shape>();
 		for (Shape shape : shapes) {
-			if (shape.calculateDistance() <= r + EPSILON) {
+			if (shape.calculateDistance() <= radius + EPSILON) {
 				shapesWithinRadius.add(shape);
 			}
 		}
 		return shapesWithinRadius;
 	}
 
+	/**
+	 * 
+	 * @param shapes the list of shapes to filter; must not be null
+	 * @param type   the shape type to filter by; must be not null
+	 * @return a list of shape matching the given type
+	 * @throws IllegalArgumentException if the shape list or shape type is null
+	 */
 	private List<Shape> filterByType(List<Shape> shapes, ShapeType type) {
 		if (shapes == null) {
 			throw new IllegalArgumentException("Shape list cannot be null");
@@ -183,20 +228,27 @@ public class ShapeManager {
 		return filteredShapeList;
 	}
 
-	/*
-	 * 4. h)
+	/**
+	 * 4. h) Filters shapes by their distance from the origin. the boundary can be
+	 * included or excluded depending on the given flag.
+	 * 
+	 * @param shapes          the list of shapes to filter; must not be null
+	 * @param radius          the maximum distance from the origin
+	 * @param excludeBoundary true to exclude shapes exactly on the boundary; false
+	 *                        to include them
+	 * @return a list of shapes within the given radius
 	 */
-	private List<Shape> filterWithinRadius(List<Shape> shapes, double r, boolean excludeBoundary) {
+	private List<Shape> filterWithinRadius(List<Shape> shapes, double radius, boolean excludeBoundary) {
 		List<Shape> shapesWithinRadius = new ArrayList<Shape>();
 
 		for (Shape shape : shapes) {
 			double distance = shape.calculateDistance();
 			if (excludeBoundary) {
-				if (distance < r - EPSILON) {
+				if (distance < radius - EPSILON) {
 					shapesWithinRadius.add(shape);
 				}
 			} else {
-				if (shape.calculateDistance() <= r + EPSILON) {
+				if (shape.calculateDistance() <= radius + EPSILON) {
 					shapesWithinRadius.add(shape);
 				}
 			}
@@ -205,14 +257,22 @@ public class ShapeManager {
 	}
 
 	/*
-	 * 4. i) Em chọn reuse filterByType(List<Shape> shapes, ShapeType type) bởi vì
-	 * nó giảm việc lập code khi yêu cầu của bài này là thống kê vì
-	 * printShapeReport() cần thống kê dữ liệu theo từng loại hình. Khi có danh sách
-	 * shape theo từng ShapeType, dễ dàng tính Count bằng size() của List sau khi đã
-	 * filter bằng filerByType và tính Avg Area bằng cách cộng dồn diện tích rồi
-	 * chia cho số lượng. Các method khác như printAreas(), printDistances(),
-	 * findLargestShape() hoặc filterWithinRadius() không phù hợp vì chúng phục vụ
-	 * mục đích khác, không hỗ trợ trực tiếp việc nhóm dữ liệu theo loại hình.
+	 * 4. i) Em chọn reuse filterByType(List<Shape> shapes, ShapeType type) nó giảm
+	 * việc lập code khi yêu cầu của bài này là thống kê printShapeReport() cần
+	 * thống kê dữ liệu theo từng loại hình. Khi có danh sách shape theo từng
+	 * ShapeType, dễ dàng tính Count bằng size() của List sau khi đã filter bằng
+	 * filerByType và tính Avg Area bằng cách cộng dồn diện tích rồi chia cho số
+	 * lượng. Các method khác như printAreas(), printDistances(), findLargestShape()
+	 * hoặc filterWithinRadius() không phù hợp vì chúng phục vụ mục đích khác, không
+	 * hỗ trợ trực tiếp việc nhóm dữ liệu theo loại hình.
+	 */
+
+	/**
+	 * 4. i) Print the report about group shapes by type and display the count and
+	 * average area for each type.
+	 * 
+	 * @param shapes the list of shapes to report; must not be null
+	 * @throws IllegalArgumentException if the shape list is null
 	 */
 	private void printShapeReport(List<Shape> shapes) {
 		if (shapes == null) {
@@ -236,9 +296,15 @@ public class ShapeManager {
 		}
 	}
 
-	
-	/*
-	 * 4. k)
+	/**
+	 * 4. k) Filter shape created within the given date range.
+	 * 
+	 * @param shapes the list of shapes to filter; must not be null
+	 * @param from   the start date of range; must be not null
+	 * @param to     the end date of range; must be not null
+	 * @return a list of shapes created within the given date range
+	 * @throws IllegalArgumentException if the shape list is null, the date range is
+	 *                                  null or the start date is after the end date
 	 */
 	private List<Shape> filterByDateRange(List<Shape> shapes, LocalDate from, LocalDate to) {
 		if (shapes == null) {
@@ -253,21 +319,18 @@ public class ShapeManager {
 			throw new IllegalArgumentException("Start date must not be after end date.");
 		}
 
-		List<Shape> filterdShapeList = new ArrayList<Shape>();
+		List<Shape> filteredShapeList = new ArrayList<Shape>();
 
 		for (Shape shape : shapes) {
 			LocalDate createdAt = shape.getCreatedAt();
 
 			if (!createdAt.isBefore(from) && !createdAt.isAfter(to)) {
-				filterdShapeList.add(shape);
+				filteredShapeList.add(shape);
 			}
 
 		}
-		return filterdShapeList;
+		return filteredShapeList;
 
 	}
-	
-	
-	
 
 }

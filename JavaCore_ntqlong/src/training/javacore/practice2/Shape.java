@@ -14,7 +14,6 @@ public abstract class Shape {
 	 * Vì màu sắc thường là một tập giá trị cố định. Ví dụ RED, BLUE, GREEN, BLACK,
 	 * WHITE, nên có thể thay bằng enum.
 	 */
-	private ShapeType type;
 	protected ShapeColor color;
 	protected double borderWidth;
 	protected double x;
@@ -22,7 +21,6 @@ public abstract class Shape {
 	private LocalDate createdAt;
 
 	public Shape(ShapeType type, ShapeColor color, double borderWidth, double x, double y, LocalDate createdAt) {
-		this.type = type;
 		this.color = color;
 		this.borderWidth = borderWidth;
 		this.x = x;

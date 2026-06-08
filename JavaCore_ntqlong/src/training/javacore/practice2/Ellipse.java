@@ -31,15 +31,10 @@ public class Ellipse extends Shape {
 	public double getMinorAxis() {
 		return this.minorAxis;
 	}
-	
+
 	@Override
 	public String toString() {
-	    return String.format(
-	            "%s | majorAxis=%.2f | minorAxis=%.2f",
-	            super.toString(),
-	            majorAxis,
-	            minorAxis
-	    );
+		return String.format("%s | majorAxis=%.2f | minorAxis=%.2f", super.toString(), majorAxis, minorAxis);
 	}
 
 }
