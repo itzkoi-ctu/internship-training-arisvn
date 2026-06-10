@@ -5,7 +5,8 @@ import java.time.LocalDateTime;
 public class FloweringPlant extends Plant {
 	private FlowerColor flowerColor;
 
-	public FloweringPlant(String name, double price, int quantity, CareLevel careLevel, FlowerColor flowerColor, LocalDateTime importedDate) {
+	public FloweringPlant(String name, double price, int quantity, CareLevel careLevel, FlowerColor flowerColor,
+			LocalDateTime importedDate) {
 		super(name, price, quantity, careLevel, importedDate);
 		this.flowerColor = flowerColor;
 	}

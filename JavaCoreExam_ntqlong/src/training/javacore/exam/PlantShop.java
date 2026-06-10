@@ -392,12 +392,6 @@ public class PlantShop {
 
 	}
 
-	private void validatePlant(Plant plant) {
-		if (plant == null) {
-			throw new IllegalArgumentException("Plant must not be null");
-		}
-	}
-
 	private void validateName(String name) {
 		if (name == null || name.isBlank()) {
 			throw new IllegalArgumentException("Name must not be blank");

@@ -54,8 +54,5 @@ abstract class Plant {
 		return String.format("[%s] %s | Giá: %.0f đ | SL: %d | Chăm sóc: %s | Nhập: %s", getType(), name, price,
 				quantity, careLevel, importedDate.format(formatter));
 	}
-	
-	
-	
 
 }

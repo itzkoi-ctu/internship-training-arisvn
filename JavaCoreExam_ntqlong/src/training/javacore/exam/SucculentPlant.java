@@ -20,12 +20,10 @@ public class SucculentPlant extends Plant {
 	public String getType() {
 		return "Cây Mọng Nước";
 	}
-	
+
 	@Override
 	public String displayInfo() {
-		return super.displayInfo() + " | Tưới mỗi "+ waterFrequencyDays + " ngày";
+		return super.displayInfo() + " | Tưới mỗi " + waterFrequencyDays + " ngày";
 	}
-
-	
 
 }

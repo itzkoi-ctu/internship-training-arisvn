@@ -59,7 +59,7 @@ public class App {
 		shop.deletePlantByName("Lưỡi Hổ");
 		shop.displayAll();
 
-		printSection("3.5 - TEST DELETE NON-EXISTING PLANT");
+		printSection("3.5 - TEST DELETE NOT EXISTING PLANT");
 		shop.deletePlantByName("Cây Không Có");
 
 		printSection("3.6 - UPDATE PRICE BY PLANT TYPE");
@@ -84,7 +84,7 @@ public class App {
 		shop.findMostValuableType();
 
 		printSection("4.3 - RECENTLY IMPORTED PLANTS");
-		shop.filterRecentPlants(1);
+		shop.filterRecentPlants(3);
 
 	}
 
