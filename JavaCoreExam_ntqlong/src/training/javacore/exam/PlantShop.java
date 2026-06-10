@@ -1,13 +1,15 @@
 package training.javacore.exam;
 
+import java.time.LocalDate;
+import java.time.LocalDateTime;
+import java.time.format.DateTimeFormatter;
 import java.util.ArrayList;
 import java.util.HashMap;
+import java.util.LinkedHashMap;
 import java.util.List;
+import java.util.Locale;
 import java.util.Map;
 
-/**
- * Main class for managing plants in the shop.
- */
 public class PlantShop {
 	private List<Plant> plantList;
 	private Map<String, Integer> saleRecord;
@@ -22,11 +24,9 @@ public class PlantShop {
 	}
 
 	/*
-	 * * [A] Map is used here because we need to store the sold quantity by plant
-	 * name. K key is the plant name, and the value is the total quantity sold. If
-	 * used a List, recordSale() would have to loop through the list every time to
-	 * find the plant and then manually update the sold quantity. A Map is more
-	 * suitable because it allows faster and clearer access/update by key.
+	 * Use Map because we need to store sales by plant name. Map allows direct
+	 * update by key, List requires looping to find the plant before updating. So
+	 * Map is suitable for this case
 	 */
 	public void recordSale(String plantName, int quantity) {
 		saleRecord.put(plantName, saleRecord.getOrDefault(plantName, 0) + quantity);
@@ -34,12 +34,12 @@ public class PlantShop {
 
 	/*
 	 * * [B] for-each loop is used because we only need to go through all plants and
-	 * display their information and we do not need an index, we do not need to
-	 * modify elements in the list.
+	 * display their information and we do not need an index and do not need to
+	 * modify elements.
 	 * 
 	 * plantList.isEmpty() is checked first to handle the case where the list has no
 	 * plants. Without this check, the program would still run, but it would only
-	 * print an empty title, which makes the output unclear.
+	 * print an empty title. So the output unclear.
 	 */
 	public void displayAll() {
 		if (plantList.isEmpty()) {
@@ -57,13 +57,15 @@ public class PlantShop {
 	}
 
 	/*
-	 * [C] This method returns Plant instead of void because we need to get the
-	 * plant with the highest price. The returned plant can then be used outside the
-	 * method, for example to print its information, check its type, or handle other
-	 * logic. If the list is empty, the method returns null because there is no
-	 * plant to compare. If all plants have the same price, method returns the first
-	 * plant in the list because the result is only updated when plant.getPrice() >
-	 * result.getPrice().
+	 * [C] This method returns Plant instead of void because we need to get plant
+	 * with the highest price. The returned plant can then be used outside the
+	 * method (use for another logic).
+	 * 
+	 * If the list is empty, the method returns null because there is no plant to
+	 * compare.
+	 * 
+	 * If all plants have same price, method returns the first plant in the list
+	 * because the result is only updated when plant.getPrice() > result.getPrice().
 	 */
 	public Plant findMostExpensive() {
 		if (plantList.isEmpty()) {
@@ -82,10 +84,11 @@ public class PlantShop {
 	}
 
 	/*
-	 * * [D] Total inventory value must be calculated by price quantity because each
-	 * plant type may have more than one item in stock. If we only add the price, we
-	 * are only calculating the price of one item for each plant type, not the real
-	 * total value of the inventory.
+	 * [D] Total inventory value must be calculated by price quantity because each
+	 * plant type may have more than one item in stock.
+	 * 
+	 * If we only add the price, it only calculating the price of one item for each
+	 * plant type, not the real total value of the inventory.
 	 */
 	public double calculateTotalInventoryValue() {
 		double total = 0;
@@ -99,10 +102,13 @@ public class PlantShop {
 
 	/*
 	 * [E] instanceof is used to identify the real type of a Plant object at
-	 * runtime. The result of this method is related to recordSale() because
-	 * recordSale() stores the sold quantity by plant name. displaySaleReport()
-	 * reads saleRecord, finds the matching plant in plantList by name, and then
-	 * displays the plant name, plant type, and sold quantity.
+	 * runtime.
+	 * 
+	 * Result of this method is related to recordSale() because recordSale() stores
+	 * the sold quantity by plant name.
+	 * 
+	 * displaySaleReport() reads saleRecord, finds the matching plant in plantList
+	 * by name, and then displays plant name, plant type, and sold quantity.
 	 */
 	public void displaySaleReport() {
 		System.out.println("===== BÁO CÁO BÁN HÀNG =====");
@@ -115,9 +121,9 @@ public class PlantShop {
 		for (Map.Entry<String, Integer> entry : saleRecord.entrySet()) {
 			Plant found = null;
 
-			for (Plant plant : plantList) {
-				if (plant.getName().equals(entry.getKey())) {
-					found = plant;
+			for (Plant p : plantList) {
+				if (p.getName().equals(entry.getKey())) {
+					found = p;
 					break;
 				}
 			}
@@ -145,7 +151,7 @@ public class PlantShop {
 			return;
 		}
 
-		System.out.printf("Tên: %s | Loại: %s | Giá: %.2f%n", highestPlant.getName(), highestPlant.getType(),
+		System.out.printf("%s, %s, %,.0f đồng", highestPlant.getName(), highestPlant.getType(),
 				highestPlant.getPrice());
 	}
 
@@ -153,11 +159,12 @@ public class PlantShop {
 	 * 3.2
 	 */
 	protected void printTotalInventoryValue() {
-		double totalinventoryValue = calculateTotalInventoryValue();
-		System.out.println("Tổng tồn kho: " + String.format("%,.0f", totalinventoryValue) + " đồng");
+		double totalInventoryValue = calculateTotalInventoryValue();
+		System.out.println("Tổng tồn kho: " + String.format(Locale.US, "%,.0f", totalInventoryValue) + " đồng");
 	}
 
 	private List<Plant> filterByCareLevel(CareLevel careLevel) {
+		validateCareLevel(careLevel);
 		List<Plant> result = new ArrayList<>();
 		for (Plant plant : plantList) {
 			if (plant.getCareLevel() == careLevel) {
@@ -170,10 +177,10 @@ public class PlantShop {
 	/*
 	 * 3.3)
 	 */
-	protected void displayEasyCarePlant() {
+	protected void displayEasyCarePlants() {
 		List<Plant> easyCarePlants = filterByCareLevel(CareLevel.EASY_CARE);
 		if (easyCarePlants.isEmpty()) {
-			System.out.println("None plant belong to Easy care group.");
+			System.out.println("None plant belong to easy care group.");
 			return;
 		}
 
@@ -218,6 +225,7 @@ public class PlantShop {
 	 * 3.5)
 	 */
 	protected void deletePlantByName(String name) {
+		validateName(name);
 		boolean found = false;
 		for (int i = plantList.size() - 1; i >= 0; i--) {
 			if (plantList.get(i).getName().equals(name)) {
@@ -226,7 +234,7 @@ public class PlantShop {
 			}
 		}
 		if (!found) {
-			System.out.println("Không tìm thấy cây: ["+name+"]");
+			System.out.println("Không tìm thấy cây: " + name);
 		}
 
 	}
@@ -236,6 +244,7 @@ public class PlantShop {
 	 */
 
 	protected void updatePriceByPlantType(String type, double change) {
+		validateType(type);
 		boolean found = false;
 		List<Plant> updatedList = new ArrayList<>();
 
@@ -263,7 +272,9 @@ public class PlantShop {
 	/*
 	 * 3.7)
 	 */
-	public void sellPlant(String name, int quantity) {
+	protected void sellPlant(String name, int quantity) {
+		validateName(name);
+		validateQuantity(quantity);
 		for (int i = 0; i < plantList.size(); i++) {
 			Plant plant = plantList.get(i);
 			if (plant.getName().equals(name)) {
@@ -274,23 +285,147 @@ public class PlantShop {
 
 				int newQuantity = plant.getQuantity() - quantity;
 				plant.setQuantity(newQuantity);
-
 				recordSale(name, quantity);
 
 				if (newQuantity == 0) {
 					plantList.remove(i);
-					System.out.println("Đã bán hết và xóa khỏi danh sách: [" + name + "]");
+					System.out.println("Đã bán hết và xóa khỏi danh sách: " + name);
 				}
 
 				return;
 			}
 		}
 
-		System.out.println("Không tìm thấy cây: [" + name + "]");
+		System.out.println("Không tìm thấy cây: " + name);
 	}
-	
-	
-	
-	
-	
+
+	/*
+	 * 4.1)
+	 */
+	private Map<String, PlantShop> groupPlantsByType() {
+		Map<String, PlantShop> plantsByType = new LinkedHashMap<String, PlantShop>();
+		for (Plant plant : plantList) {
+			String type = plant.getType();
+			if (!(plantsByType.containsKey(type))) {
+				plantsByType.put(type, new PlantShop());
+			}
+
+			plantsByType.get(type).addPlant(plant);
+		}
+		return plantsByType;
+	}
+
+	protected void printInventoryByType() {
+		if (plantList.isEmpty()) {
+			System.out.println("Plant list must not empty");
+			return;
+		}
+
+		Map<String, PlantShop> inventoryByType = groupPlantsByType();
+
+		for (Map.Entry<String, PlantShop> entry : inventoryByType.entrySet()) {
+			String type = entry.getKey();
+			PlantShop groupShop = entry.getValue();
+
+			System.out.println("[" + type + "]");
+			for (Plant plant : groupShop.getPlantList()) {
+				System.out.printf("- %s | SL: %d | Giá: %s đ\n", plant.getName(), plant.getQuantity(),
+						String.format("%,.0f", plant.getPrice()));
+			}
+			System.out.println("Tổng nhóm: "
+					+ String.format(Locale.US, "%,.0f", groupShop.calculateTotalInventoryValue()) + " đồng");
+		}
+	}
+
+	/*
+	 * 4.2)
+	 */
+
+	protected void findMostValuableType() {
+		if (plantList.isEmpty()) {
+			System.out.println("Danh sách cây trống.");
+			return;
+		}
+
+		Map<String, PlantShop> plantsByType = groupPlantsByType();
+		String mostValuableType = null;
+		double highestValue = 0;
+		for (Map.Entry<String, PlantShop> entry : plantsByType.entrySet()) {
+			double totalValue = entry.getValue().calculateTotalInventoryValue();
+
+			if (mostValuableType == null || totalValue > highestValue) {
+				mostValuableType = entry.getKey();
+				highestValue = totalValue;
+
+			}
+
+		}
+		System.out.println("Loại cây hiệu quả nhất: " + mostValuableType);
+		System.out.println("Tổng giá trị: " + String.format(Locale.US, "%,.0f", highestValue) + " đồng");
+
+	}
+
+	protected void filterRecentPlants(int days) {
+		validateDays(days);
+		List<Plant> filteredPlants = new ArrayList<Plant>();
+		LocalDate today = LocalDate.now();
+		LocalDate fromDate = today.minusDays(days - 1);
+
+		for (Plant plant : plantList) {
+			LocalDate importedDate = plant.getImportedDate().toLocalDate();
+			if (!importedDate.isAfter(today) && !importedDate.isBefore(fromDate)) {
+				filteredPlants.add(plant);
+			}
+
+		}
+		if (filteredPlants.isEmpty()) {
+			System.out.println("Không có cây nào được nhập trong " + days + " ngày qua.");
+			return;
+		}
+
+		DateTimeFormatter formatter = DateTimeFormatter.ofPattern("dd/MM/yyyy HH:mm");
+
+		for (Plant plant : filteredPlants) {
+			System.out.println("- " + plant.getName() + " | Loại: " + plant.getType() + " | Nhập: "
+					+ plant.getImportedDate().format(formatter));
+		}
+
+	}
+
+	private void validatePlant(Plant plant) {
+		if (plant == null) {
+			throw new IllegalArgumentException("Plant must not be null");
+		}
+	}
+
+	private void validateName(String name) {
+		if (name == null || name.isBlank()) {
+			throw new IllegalArgumentException("Name must not be blank");
+		}
+	}
+
+	private void validateType(String type) {
+		if (type == null || type.isBlank()) {
+			throw new IllegalArgumentException("Type must not be blank");
+		}
+	}
+
+	private void validateQuantity(int quantity) {
+		if (quantity <= 0) {
+			throw new IllegalArgumentException("Quantity must be greater than 0");
+		}
+	}
+
+	private void validateDays(int days) {
+		if (days <= 0) {
+			throw new IllegalArgumentException("Days must be greater than 0");
+		}
+	}
+
+	private void validateCareLevel(CareLevel careLevel) {
+		if (careLevel == null) {
+			throw new IllegalArgumentException("Care level must not be null");
+		}
+	}
+
 }

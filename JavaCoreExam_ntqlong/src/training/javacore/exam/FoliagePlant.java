@@ -18,7 +18,7 @@ public class FoliagePlant extends Plant {
 	@Override
 	public String getType() {
 
-		return "Cây lá";
+		return "Cây Lá";
 	}
 
 	@Override

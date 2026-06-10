@@ -39,31 +39,60 @@ public class App {
 		shop.displaySaleReport();
 
 		// Gọi các method câu 3 ở đây
-		Plant mostExpensivePlant = shop.findMostExpensive();
 
-		if (mostExpensivePlant != null) {
-			System.out.println("\nCây đắt nhất:");
-			System.out.println(mostExpensivePlant.displayInfo());
-			shop.displayMostExpensivePlant();
-		} else {
-			System.out.println("\nDanh sách cây trống.");
-		}
+		printSection("3.1 - MOST EXPENSIVE PLANT");
+		shop.displayMostExpensivePlant();
 
-		double totalInventoryValue = shop.calculateTotalInventoryValue();
-
-		System.out.println("\nTổng giá trị tồn kho: " + totalInventoryValue);
-//		shop.displayEasyCarePlant();
-		shop.printSortedPlantListByPrice();
-		shop.deletePlantByName("Sen Hồng");
-		shop.displayAll();
-
-//		shop.updatePriceByPlantType("Cây Có Hoa", 10.0);
-
-		shop.sellPlant("Lan Hồ Điệp", 2);
-		shop.displayAll();
+		printSection("3.2 - TOTAL INVENTORY VALUE");
 		shop.printTotalInventoryValue();
+
+		printSection("3.3 - EASY_CARE PLANTS");
+		shop.displayEasyCarePlants();
+
+		printSection("3.4 - SORT PLANTS BY PRICE ASCENDING");
+		shop.printSortedPlantListByPrice();
+
+		printSection("CHECK ORIGINAL LIST AFTER SORTING");
+		shop.displayAll();
+
+		printSection("3.5 - DELETE PLANT BY NAME");
+		shop.deletePlantByName("Lưỡi Hổ");
+		shop.displayAll();
+
+		printSection("3.5 - TEST DELETE NON-EXISTING PLANT");
+		shop.deletePlantByName("Cây Không Có");
+
+		printSection("3.6 - UPDATE PRICE BY PLANT TYPE");
+		shop.updatePriceByPlantType("Cây Có Hoa", -10);
+
+		printSection("PLANT LIST AFTER INCREASING FLOWERING PLANT PRICE BY 10%");
+		shop.displayAll();
+
+		printSection("3.7 - SELL PLANT");
+		shop.sellPlant("Lan Hồ Điệp", 5);
+
+		printSection("PLANT LIST AFTER SELLING");
+		shop.displayAll();
+
+		printSection("SALES REPORT AFTER SELLING MORE PLANTS");
 		shop.displaySaleReport();
 
+		printSection("4.1 - INVENTORY BY PLANT TYPE");
+		shop.printInventoryByType();
+
+		printSection("4.2 - MOST VALUABLE PLANT TYPE");
+		shop.findMostValuableType();
+
+		printSection("4.3 - RECENTLY IMPORTED PLANTS");
+		shop.filterRecentPlants(1);
+
+	}
+
+	private static void printSection(String title) {
+		System.out.println();
+		System.out.println("==================================================");
+		System.out.println(title);
+		System.out.println("==================================================");
 	}
 
 }
