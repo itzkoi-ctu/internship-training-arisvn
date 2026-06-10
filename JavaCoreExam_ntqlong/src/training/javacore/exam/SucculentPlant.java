@@ -6,10 +6,10 @@ public class SucculentPlant extends Plant {
 
 	private int waterFrequencyDays;
 
-	public SucculentPlant(String name, double price, int quantity, CareLevel careLevel, int waterRequencyDays,
+	public SucculentPlant(String name, double price, int quantity, CareLevel careLevel, int waterFrequencyDays,
 			LocalDateTime importedDate) {
 		super(name, price, quantity, careLevel, importedDate);
-		this.waterFrequencyDays = waterRequencyDays;
+		this.waterFrequencyDays = waterFrequencyDays;
 	}
 
 	public int getWaterFrequencyDays() {

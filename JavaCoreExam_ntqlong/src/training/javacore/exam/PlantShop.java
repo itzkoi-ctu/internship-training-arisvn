@@ -1,7 +1,6 @@
 package training.javacore.exam;
 
 import java.time.LocalDate;
-import java.time.LocalDateTime;
 import java.time.format.DateTimeFormatter;
 import java.util.ArrayList;
 import java.util.HashMap;
@@ -128,6 +127,19 @@ public class PlantShop {
 				}
 			}
 
+			/*
+			 * If found is SucculentPlant -> Cây Mọng Nước Else if found is FloweringPlant
+			 * -> Cây Có Hoa Else -> Cây Lá
+			 * 
+			 * Problem is the final else is too general. When the plant was sold out and
+			 * removed from plantList, report could show the wrong plant type, we can check
+			 * each subclass explicitly and use "Không xác định" if no matching plant is
+			 * found.
+			 * 
+			 * String type;
+			 * 
+			 * if (found instanceof SucculentPlant) ... else { type = "Không xác định"; }
+			 */
 			String type = (found instanceof SucculentPlant) ? "Cây Mọng Nước"
 					: (found instanceof FloweringPlant) ? "Cây Có Hoa" : "Cây Lá";
 			System.out.printf("%s (%s): đã bán %d cây%n", entry.getKey(), type, entry.getValue());
@@ -365,6 +377,9 @@ public class PlantShop {
 
 	}
 
+	/*
+	 * 4.3)
+	 */
 	protected void filterRecentPlants(int days) {
 		validateDays(days);
 		List<Plant> filteredPlants = new ArrayList<Plant>();

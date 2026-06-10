@@ -63,7 +63,7 @@ public class App {
 		shop.deletePlantByName("Cây Không Có");
 
 		printSection("3.6 - UPDATE PRICE BY PLANT TYPE");
-		shop.updatePriceByPlantType("Cây Có Hoa", -10);
+		shop.updatePriceByPlantType("Cây Có Hoa", 10);
 
 		printSection("PLANT LIST AFTER INCREASING FLOWERING PLANT PRICE BY 10%");
 		shop.displayAll();
