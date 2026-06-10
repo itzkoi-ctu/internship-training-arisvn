@@ -44,6 +44,7 @@ public class App {
 		if (mostExpensivePlant != null) {
 			System.out.println("\nCây đắt nhất:");
 			System.out.println(mostExpensivePlant.displayInfo());
+			shop.displayMostExpensivePlant();
 		} else {
 			System.out.println("\nDanh sách cây trống.");
 		}
@@ -51,5 +52,18 @@ public class App {
 		double totalInventoryValue = shop.calculateTotalInventoryValue();
 
 		System.out.println("\nTổng giá trị tồn kho: " + totalInventoryValue);
+//		shop.displayEasyCarePlant();
+		shop.printSortedPlantListByPrice();
+		shop.deletePlantByName("Sen Hồng");
+		shop.displayAll();
+
+//		shop.updatePriceByPlantType("Cây Có Hoa", 10.0);
+
+		shop.sellPlant("Lan Hồ Điệp", 2);
+		shop.displayAll();
+		shop.printTotalInventoryValue();
+		shop.displaySaleReport();
+
 	}
+
 }
