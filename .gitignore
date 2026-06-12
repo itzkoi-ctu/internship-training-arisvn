@@ -15,12 +15,22 @@ pom.xml.releaseBackup
 pom.xml.versionsBackup
 dependency-reduced-pom.xml
 buildNumber.properties
+
+# --- Maven Wrapper ---
 .mvn/wrapper/maven-wrapper.jar
 
 # --- VS Code ---
 .vscode/
 .history/
 *.code-workspace
+
+# --- Eclipse ---
+bin/
+.metadata/
+.classpath
+.project
+.settings/
+**/.settings/
 
 # --- OS Files ---
 .DS_Store
@@ -29,9 +39,9 @@ Thumbs.db
 # --- Log files ---
 *.log
 *.tmp
-bin/
-/.metadata/
-.classpath
-**.settings/
-.project
+
+# --- Gradle cache if project was opened/built with Gradle before ---
+# --- Gradle build output ---
 .gradle/
+build/
+**/build/
