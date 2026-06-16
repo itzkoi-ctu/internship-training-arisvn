@@ -54,7 +54,10 @@
       
       <div class="search-card">
         <div class="search-bar-wrap">
-          <span class="search-icon">🔍</span>
+          <span class="search-icon">
+
+            <i class="fa-solid fa-magnifying-glass"></i>
+          </span>
           <input
             type="text"
             id="searchInput"
@@ -107,9 +110,16 @@
             <button class="clear-all-btn" id="clearAllBtn" style="margin-left: auto;">
               <span style="color: red; margin-right: 4px;">●</span> Clear all
             </button>
+            </div> <div style="display: flex; justify-content: flex-end; margin-top: 12px; width: 100%;">
+          <select id="sortSelect" class="sort-select">
+            <option value="asc">↓↑ Sort: A → Z</option>
+            <option value="desc">↓↑ Sort: Z → A</option>
+          </select>
+        </div>
           </div>
         </div>
       </div>
+      
       
     </div>
   </section>
@@ -135,8 +145,17 @@
       </div>
 
       <!-- Pagination -->
-      <div class="pagination" id="pagination"></div>
-    </div>
+<div class="pagination-container" id="paginationContainer">
+        <span class="total-items" id="totalItemsText">Total 0 items</span>
+        <div class="pagination" id="pagination"></div>
+        <select class="per-page-select" id="perPageSelect">
+          <option value="10">10 / page</option>
+          <option value="20">20 / page</option>
+          <option value="30">30 / page</option>
+          <option value="40">40 / page</option>
+          <option value="50">50 / page</option>
+        </select>
+      </div>    </div>
   </section>
 
   <!-- ══════════════ DETAIL VIEW ══════════════ -->
@@ -236,7 +255,7 @@
   <div class="toast" id="toast"></div>
 
   <footer class="footer">
-    <p>© 2025 Animal Explorer · Built with pure HTML / CSS / JS</p>
+    <p>© 2026 Animal Explorer · Built with pure HTML / CSS / JS</p>
   </footer>
 
 <script type="module" src="app.js"></script>
