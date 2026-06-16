@@ -1,0 +1,244 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Animal Explorer</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link href="https://fonts.googleapis.com/css2?family=Quicksand:wght@400;500;600;700&family=Inter:wght@300;400;500;600&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body>
+
+  <!-- ══════════════ NAVBAR ══════════════ -->
+  <nav class="navbar" id="navbar">
+    <div class="nav-inner">
+      <a class="nav-brand" href="#hero">
+        <span class="nav-logo">🌿</span>
+        <span>Animal Explorer</span>
+      </a>
+      <ul class="nav-links">
+        <li><a href="#search-section" class="nav-link">Search</a></li>
+        <li><a href="#list-section" class="nav-link">Animals</a></li>
+        <li>
+          <button class="btn-add-nav" id="btnOpenAddModal">+ Add Animal</button>
+        </li>
+      </ul>
+      <button class="nav-hamburger" id="navHamburger" aria-label="Menu">
+        <span></span><span></span><span></span>
+      </button>
+    </div>
+    <!-- Mobile menu -->
+    <div class="nav-mobile" id="navMobile">
+      <a href="#search-section" class="nav-mobile-link">Search</a>
+      <a href="#list-section" class="nav-mobile-link">Animals</a>
+      <button class="btn-add-nav mobile" id="btnOpenAddModalMobile">+ Add Animal</button>
+    </div>
+  </nav>
+
+  <!-- ══════════════ HERO ══════════════ -->
+  <section class="hero" id="hero">
+  <div class="background-track">
+    <img src="./assets/hero-bg.png" alt="background" />
+    <img src="./assets/hero-bg.png" alt="background" />
+  </div>
+
+  <div class="hero-elephant">
+    <img src="./assets/elephants.gif" alt="Elephant" />
+  </div>
+</section>
+
+  <!-- ══════════════ SEARCH & FILTER ══════════════ -->
+  <section class="search-section" id="search-section">
+    <div class="container">
+      
+      <div class="search-card">
+        <div class="search-bar-wrap">
+          <span class="search-icon">🔍</span>
+          <input
+            type="text"
+            id="searchInput"
+            class="search-input"
+            placeholder="Search for animals..."
+            autocomplete="off"
+          />
+          <button class="search-clear" id="searchClear" title="Clear">✕</button>
+        </div>
+      </div>
+
+      <div class="filter-row">
+        <div class="filter-categories">
+          <div class="filter-group">
+            <span class="filter-label">Species:</span>
+            <div class="filter-chips" id="typeFilters">
+              <button class="chip active" data-filter="type" data-value="all">All</button>
+              <button class="chip" data-filter="type" data-value="Mammal">Mammal</button>
+              <button class="chip" data-filter="type" data-value="Reptile">Reptile</button>
+              <button class="chip" data-filter="type" data-value="Fish">Fish</button>
+              <button class="chip" data-filter="type" data-value="Amphibian">Amphibian</button>
+              <button class="chip" data-filter="type" data-value="Insect">Insect</button>
+              <button class="chip" data-filter="type" data-value="Arachnids">Arachnids</button>
+            </div>
+          </div>
+
+          <div class="filter-group">
+            <span class="filter-label">Habitat:</span>
+            <div class="filter-chips" id="habitatFilters">
+              <button class="chip active" data-filter="habitat" data-value="all">All</button>
+              <button class="chip" data-filter="habitat" data-value="Forest">Forest</button>
+              <button class="chip" data-filter="habitat" data-value="Desert">Desert</button>
+              <button class="chip" data-filter="habitat" data-value="Ocean">Ocean</button>
+              <button class="chip" data-filter="habitat" data-value="Grassland">Grassland</button>
+              <button class="chip" data-filter="habitat" data-value="Mountain">Mountain</button>
+              <button class="chip" data-filter="habitat" data-value="Urban">Urban</button>
+            </div>
+          </div>
+
+          <div class="filter-group">
+            <span class="filter-label">Diet:</span>
+            <div class="filter-chips" id="dietFilters">
+              <button class="chip active" data-filter="diet" data-value="all">All</button>
+              <button class="chip" data-filter="diet" data-value="Herbivore">Herbivore</button>
+              <button class="chip" data-filter="diet" data-value="Carnivore">Carnivore</button>
+              <button class="chip" data-filter="diet" data-value="Omnivore">Omnivore</button>
+              <button class="chip" data-filter="diet" data-value="Insectivore">Insectivore</button>
+            </div>
+            
+            <button class="clear-all-btn" id="clearAllBtn" style="margin-left: auto;">
+              <span style="color: red; margin-right: 4px;">●</span> Clear all
+            </button>
+          </div>
+        </div>
+      </div>
+      
+    </div>
+  </section>
+
+  <!-- ══════════════ ANIMAL LIST ══════════════ -->
+  <section class="list-section" id="list-section">
+    <div class="container">
+      <div class="list-header">
+        <h2 class="list-title">Animals</h2>
+        <span class="list-count" id="listCount">— items</span>
+      </div>
+
+      <!-- Card grid -->
+      <div class="animal-grid" id="animalGrid">
+        <!-- Cards injected by JS -->
+      </div>
+
+      <!-- Empty state -->
+      <div class="empty-state hidden" id="emptyState">
+        <div class="empty-icon">🦕</div>
+        <p class="empty-title">No animals found</p>
+        <p class="empty-sub">Try adjusting your search or filters.</p>
+      </div>
+
+      <!-- Pagination -->
+      <div class="pagination" id="pagination"></div>
+    </div>
+  </section>
+
+  <!-- ══════════════ DETAIL VIEW ══════════════ -->
+  <div class="modal-overlay hidden" id="detailOverlay">
+    <div class="detail-modal" id="detailCard" role="dialog" aria-modal="true">
+      </div>
+  </div>
+
+  <!-- ══════════════ ADD / EDIT MODAL ══════════════ -->
+  <div class="modal-overlay hidden" id="modalOverlay">
+    <div class="modal" id="modal" role="dialog" aria-modal="true">
+      <div class="modal-header">
+        <h3 class="modal-title" id="modalTitle">Add Animal</h3>
+        <button class="modal-close" id="modalClose" aria-label="Close">✕</button>
+      </div>
+      <div class="modal-body">
+        <div class="form-group">
+          <label for="fieldName">Name <span class="req">*</span></label>
+          <input type="text" id="fieldName" class="form-input" placeholder="e.g. African Lion" />
+          <span class="field-error" id="errName"></span>
+        </div>
+        <div class="form-row">
+          <div class="form-group">
+            <label for="fieldType">Type <span class="req">*</span></label>
+            <select id="fieldType" class="form-input">
+              <option value="">Choose type…</option>
+              <option>Mammal</option>
+              <option>Reptile</option>
+              <option>Bird</option>
+              <option>Fish</option>
+              <option>Amphibian</option>
+              <option>Insect</option>
+            </select>
+            <span class="field-error" id="errType"></span>
+          </div>
+          <div class="form-group">
+            <label for="fieldAge">Age (years) <span class="req">*</span></label>
+            <input type="number" id="fieldAge" class="form-input" placeholder="e.g. 5" min="0" max="200" />
+            <span class="field-error" id="errAge"></span>
+          </div>
+        </div>
+        <div class="form-row">
+          <div class="form-group">
+            <label for="fieldHabitat">Habitat</label>
+            <select id="fieldHabitat" class="form-input">
+              <option value="">Choose habitat…</option>
+              <option>Forest</option>
+              <option>Savanna</option>
+              <option>Ocean</option>
+              <option>Desert</option>
+              <option>Arctic</option>
+              <option>Grassland</option>
+              <option>Wetland</option>
+            </select>
+          </div>
+          <div class="form-group">
+            <label for="fieldDiet">Diet</label>
+            <select id="fieldDiet" class="form-input">
+              <option value="">Choose diet…</option>
+              <option>Herbivore</option>
+              <option>Carnivore</option>
+              <option>Omnivore</option>
+              <option>Insectivore</option>
+            </select>
+          </div>
+        </div>
+        <div class="form-group">
+          <label for="fieldDesc">Description</label>
+          <textarea id="fieldDesc" class="form-input form-textarea" placeholder="Brief description of the animal…" rows="3"></textarea>
+        </div>
+        <div class="form-group">
+          <label for="fieldEmoji">Emoji Icon</label>
+          <input type="text" id="fieldEmoji" class="form-input" placeholder="e.g. 🦁" maxlength="4" />
+        </div>
+      </div>
+      <div class="modal-footer">
+        <button class="btn-cancel" id="btnCancel">Cancel</button>
+        <button class="btn-save" id="btnSave">Save Animal</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ══════════════ DELETE CONFIRM ══════════════ -->
+  <div class="modal-overlay hidden" id="confirmOverlay">
+    <div class="modal confirm-modal" role="dialog">
+      <div class="confirm-icon">🗑️</div>
+      <h3 class="confirm-title">Delete Animal?</h3>
+      <p class="confirm-msg" id="confirmMsg">This cannot be undone.</p>
+      <div class="confirm-actions">
+        <button class="btn-cancel" id="confirmCancel">Keep it</button>
+        <button class="btn-delete-confirm" id="confirmDelete">Yes, Delete</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Toast -->
+  <div class="toast" id="toast"></div>
+
+  <footer class="footer">
+    <p>© 2025 Animal Explorer · Built with pure HTML / CSS / JS</p>
+  </footer>
+
+<script type="module" src="app.js"></script>
+</body>
+</html>
