@@ -129,5 +129,6 @@ function buildPageNumbers(cur, total) {
 
 function updateCount() {
   const total = state.filtered.length;
-  document.getElementById("listCount").textContent = `${total} item${total !== 1 ? "s" : ""}`;
+  document.getElementById("totalItemsText").textContent = `${total} item${total !== 1 ? "s" : ""}`;
+
 }

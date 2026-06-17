@@ -166,7 +166,7 @@ function saveAnimal() {
   if (state.editingId !== null) {
     const idx = state.animals.findIndex(x => x.id === state.editingId);
     if (idx !== -1) state.animals[idx] = { ...state.animals[idx], ...animalData };
-    showToast(`✅ "${name}" updated!`);
+    showToast(` "${name}" updated!`);
   } else {
     state.animals.unshift({ id: generateId(), ...animalData });
     showToast(`🎉 "${name}" added!`);

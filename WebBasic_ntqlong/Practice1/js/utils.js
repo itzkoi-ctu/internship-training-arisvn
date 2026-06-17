@@ -32,3 +32,4 @@ export function hideModal(id) {
   document.getElementById(id).classList.add("hidden");
   document.body.style.overflow = "";
 }
+
