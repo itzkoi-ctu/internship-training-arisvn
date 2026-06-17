@@ -44,6 +44,7 @@ export function loadSettingsFromLS() {
         state.activeDiets = parsed.activeDiets || [];
         state.sortDir = parsed.sortDir || "asc";
         state.searchQuery = parsed.searchQuery || "";
+        state.perPage = parsed.perPage || 10
       }
     }
   } catch (e) { /* ignore */ }
@@ -56,7 +57,8 @@ export function saveSettingsToLS() {
       activeHabitats: state.activeHabitats,
       activeDiets: state.activeDiets,
       sortDir: state.sortDir,
-      searchQuery: state.searchQuery
+      searchQuery: state.searchQuery,
+      perPage: state.perPage
     };
     localStorage.setItem(LS_SETTINGS_KEY, JSON.stringify(settings));
   } catch (e) { /* ignore */ }

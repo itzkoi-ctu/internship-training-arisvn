@@ -56,7 +56,7 @@ button { cursor: pointer; font-family: var(--font-body); }
 input, select, textarea { font-family: var(--font-body); }
 
 .hidden { display: none !important; }
-.container { max-width: 1160px; margin: 0 auto; padding: 0 24px; }
+.container { max-width: 1360px; margin: 0 auto; padding: 0 24px; }
 
 /* ── Utility ── */
 .btn-primary {
@@ -213,7 +213,7 @@ input, select, textarea { font-family: var(--font-body); }
   left: 50%;
   transform: translateX(-50%);
   bottom: -10px;          
-  animation: elephantBounce 0.1s ease-in-out infinite;
+  animation: elephantBounce 1s ease-in-out infinite;
 }
 
 .hero-elephant img {
@@ -459,21 +459,21 @@ input, select, textarea { font-family: var(--font-body); }
 /* ── Card Grid ── */
 .animal-grid {
   display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(240px, 1fr));
+  grid-template-columns: repeat(auto-fill, minmax(300px, 1fr));
   gap: 24px;
 }
 
 .animal-card {
   background: #FFFFFF;
   border-radius: 12px;
-  border: 1px solid #F3F4F6;
+  border: 0px solid #F3F4F6;
   box-shadow: 0 4px 12px rgba(0,0,0,0.04);
   transition: box-shadow var(--transition);
   cursor: pointer;
   display: flex;
   flex-direction: column;
-  position: relative; /* Thêm position */
-  z-index: 1;         /* Thêm z-index cơ bản */
+  position: relative; 
+  z-index: 1;        
   animation: cardIn .35s ease both;
 }
 .animal-card:hover {
@@ -487,9 +487,8 @@ input, select, textarea { font-family: var(--font-body); }
   transition: transform 0.4s ease; 
 }
 
-/* Thêm đoạn này để phóng to ảnh khi di chuột vào Card */
 .animal-card:hover .card-img-wrap img {
- transform: scale(1.08); 
+ transform: scale(1.1); 
   border-radius: 12px; 
   box-shadow: 0 16px 32px rgba(0,0,0,0.15); 
 }

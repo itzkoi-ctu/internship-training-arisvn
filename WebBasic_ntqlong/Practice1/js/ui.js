@@ -27,12 +27,18 @@ export function syncUIWithState() {
   syncChips("habitatFilters", state.activeHabitats);
   syncChips("dietFilters", state.activeDiets);
 
-  const sortBtn = document.getElementById("sortBtn");
-  if (sortBtn) {
-    sortBtn.setAttribute("data-dir", state.sortDir);
-    sortBtn.querySelector(".sort-arrow").textContent = state.sortDir === "asc" ? "↑" : "↓";
-    sortBtn.classList.toggle("active", state.sortDir === "desc");
-  }
+  // const sortBtn = document.getElementById("sortBtn");
+  // if (sortBtn) {
+  //   sortBtn.setAttribute("data-dir", state.sortDir);
+  //   sortBtn.querySelector(".sort-arrow").textContent = state.sortDir === "asc" ? "↑" : "↓";
+  //   sortBtn.classList.toggle("active", state.sortDir === "desc");
+  // }
+
+  const sortSelect = document.getElementById("sortSelect");
+  if (sortSelect) sortSelect.value = state.sortDir;
+
+  const perPageSelect = document.getElementById("perPageSelect");
+  if(perPageSelect) perPageSelect.value = state.perPage.toString();
 }
 
 export function renderAll() {

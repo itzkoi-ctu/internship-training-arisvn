@@ -268,19 +268,27 @@ function bindEvents() {
   setupFilterChips("dietFilters", "activeDiets");
 
   // Sort & Clear
-  const sortBtn = document.getElementById("sortBtn");
-  if (sortBtn) {
-    sortBtn.addEventListener("click", () => {
-      state.sortDir = state.sortDir === "asc" ? "desc" : "asc";
-      sortBtn.setAttribute("data-dir", state.sortDir);
-      sortBtn.querySelector(".sort-arrow").textContent = state.sortDir === "asc" ? "↑" : "↓";
-      sortBtn.classList.toggle("active", true);
+  
+  const sortSelect = document.getElementById("sortSelect")
+  if(sortSelect) {
+    sortSelect.addEventListener("change", (e) => {
+      state.sortDir = e.target.value;
       applyFilters();
       renderAll();
       saveSettingsToLS();
-    });
+    })
   }
 
+  const perPageSelect = document.getElementById("perPageSelect");
+  if (perPageSelect) {
+    perPageSelect.addEventListener("change" , (e) => {
+      state.perPage = parseInt(e.target.value, 10);
+      state.currentPage = 1;
+      applyFilters();
+      renderAll();
+      saveSettingsToLS();
+    })
+  }
   const clearAllBtn = document.getElementById("clearAllBtn");
   if (clearAllBtn) {
     clearAllBtn.addEventListener("click", () => {
@@ -295,11 +303,11 @@ function bindEvents() {
         if (c.dataset.value === "all") c.classList.add("active");
       });
       state.sortDir = "asc";
-      if (sortBtn) {
-        sortBtn.setAttribute("data-dir", "asc");
-        sortBtn.querySelector(".sort-arrow").textContent = "↑";
-        sortBtn.classList.remove("active");
-      }
+      
+
+      state.sortDir = "asc";
+      if(sortSelect) sortSelect.value = "asc";
+
       applyFilters();
       renderAll();
       saveSettingsToLS();
