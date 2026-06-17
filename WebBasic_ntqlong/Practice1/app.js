@@ -49,6 +49,7 @@ function goPage(n) {
 /* ──────────────────────────────────────────
    2. DETAIL MODAL LOGIC
 ────────────────────────────────────────── */
+let mapInstance = null;
 function openDetail(id) {
   const a = state.animals.find(x => x.id === id);
   if (!a) return;
@@ -61,7 +62,7 @@ function openDetail(id) {
     <button class="detail-nav-btn prev-btn" onclick="navigateDetail(-1)">❮</button>
     <button class="detail-nav-btn next-btn" onclick="navigateDetail(1)">❯</button>
   ` : "";
-
+  const coords = a.coordinates || [-1.2921, 36.8219];
   detailCard.innerHTML = `
     <button class="detail-close-btn" onclick="closeDetail()">✕</button>
     <div class="detail-img-wrap">
@@ -77,12 +78,33 @@ function openDetail(id) {
         <div class="info-row"><span class="info-label">Type:</span><span class="info-value">${escHtml(a.type)}</span></div>
         <div class="info-row"><span class="info-label">Age:</span><span class="info-value">${a.age} years</span></div>
       </div>
+      <div style="margin-bottom: 24px;">
+        <span class="info-label" style="display: block; margin-bottom: 10px;">Habitat Map:</span>
+        <div id="detailMap" style="height: 220px; width: 100%; border-radius: 12px; z-index: 1; border: 1px solid #E5E7EB;"></div>
+      </div>
       <div class="detail-actions">
         <button class="btn-edit-detail" onclick="openEditModal(${a.id})">✏️ Edit</button>
         <button class="btn-delete-detail" onclick="openConfirmDelete(${a.id})">🗑️ Delete</button>
       </div>
     </div>`;
   showModal("detailOverlay");
+  if (mapInstance) {
+    mapInstance.remove()
+  }
+
+  mapInstance = L.map('detailMap').setView(coords, 4);
+
+  L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', {
+    attribution: '&copy; OpenStreetMap contributors'
+  }).addTo(mapInstance);
+
+  L.marker(coords).addTo(mapInstance)
+    .bindPopup(`<b>${escHtml(a.name)}</b><br>Habitat: ${escHtml(a.habitat)}`)
+    .openPopup();
+
+    setTimeout(() => {
+    mapInstance.invalidateSize();
+  }, 150);
 }
 
 function closeDetail() {
@@ -169,7 +191,7 @@ function saveAnimal() {
     showToast(` "${name}" updated!`);
   } else {
     state.animals.unshift({ id: generateId(), ...animalData });
-    showToast(`🎉 "${name}" added!`);
+    showToast(` "${name}" added!`);
   }
 
   saveToLS();
@@ -211,7 +233,7 @@ function confirmDeleteAnimal() {
   renderAll();
 }
 
-/* ──────────────────────────────────────────
+/* 
    5. BIND ALL EVENT LISTENERS
 ────────────────────────────────────────── */
 function bindEvents() {

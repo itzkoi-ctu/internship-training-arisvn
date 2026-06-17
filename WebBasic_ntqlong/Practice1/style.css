@@ -23,7 +23,7 @@
   --green-light: #74C69D;
   --amber      : #D4A017;
   --amber-hover: #B8890F;
-  --cream      : #ffffff;
+  --cream      : #f3f3f3;
   --card-bg    : #FFFFFF;
   --text-dark  : #1A202C;
   --text-mid   : #4A5568;
@@ -407,7 +407,7 @@ input, select, textarea { font-family: var(--font-body); }
   border: 1px solid #D1D5DB;
   border-radius: 4px;
   background: #fff;
-  color: #374151;
+  color: #3B82F6;
   font-size: 0.85rem;
   cursor: pointer;
   font-family: var(--font-body);
@@ -996,6 +996,15 @@ label {
   padding: 22px 24px;
   font-size: .82rem;
   font-family: var(--font-mono);
+}
+
+.hr {
+ 
+  border: 0;
+  height: 1px;
+  background: #ccc; /* Màu sắc của đường kẻ */
+  margin: 20px 0;    /* Khoảng cách trên và dưới đường kẻ */
+
 }
 
 /* ══════════════════════════════════════════

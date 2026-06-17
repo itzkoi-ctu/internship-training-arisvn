@@ -1,7 +1,82 @@
 /* ──────────────────────────────────────────
-   1. DEFAULT DATA
+   1. DEFAULT DATA (Tích hợp Tọa độ Bản đồ)
 ────────────────────────────────────────── */
 export const DEFAULT_ANIMALS = [
+  // ── CÁC CON VẬT TỪ BẢN THIẾT KẾ ──
+  {
+    id: 101,
+    name: "Jaguar",
+    type: "Mammal",
+    age: 8,
+    habitat: "Forest",
+    diet: "Carnivore",
+    emoji: "🐆",
+    image: "https://images.unsplash.com/photo-1550252133-72ce179795e8?w=600",
+    description: "The jaguar is a large felid species native to the Americas, primarily inhabiting forests and grasslands. It is easily recognized by its distinctive orange coat with black rosettes and spots...",
+    coordinates: [-3.4653, -62.2159] // Rừng Amazon, Brazil
+  },
+  {
+    id: 102,
+    name: "Bear",
+    type: "Mammal",
+    age: 10,
+    habitat: "Forest",
+    diet: "Omnivore",
+    emoji: "🐻",
+    image: "https://images.unsplash.com/photo-1530595467537-0b5996c41f2d?w=600",
+    description: "Bears are large, stocky mammals with shaggy fur, rounded ears, and a short tail. They are excellent climbers and swimmers, and possess a highly developed sense of smell.",
+    coordinates: [44.4280, -110.5885] // Vườn quốc gia Yellowstone, Mỹ
+  },
+  {
+    id: 103,
+    name: "Black Bear",
+    type: "Mammal",
+    age: 7,
+    habitat: "Forest",
+    diet: "Omnivore",
+    emoji: "🐻",
+    image: "https://images.unsplash.com/photo-1588101344445-560933ee6623?w=600",
+    description: "Black bears are medium-sized bears with a stocky build and a short tail. They are excellent tree climbers and highly adaptable to various environments.",
+    coordinates: [35.6532, -83.5070] // Great Smoky Mountains, Mỹ
+  },
+  {
+    id: 104,
+    name: "Chimpanzee",
+    type: "Mammal",
+    age: 15,
+    habitat: "Forest",
+    diet: "Omnivore",
+    emoji: "🐒",
+    image: "https://upload.wikimedia.org/wikipedia/commons/thumb/4/42/015_Chimpanzee_at_Kibale_forest_National_Park_Photo_by_Giles_Laurent.jpg/250px-015_Chimpanzee_at_Kibale_forest_National_Park_Photo_by_Giles_Laurent.jpg",
+    description: "Chimpanzees have a slender body, long arms, and no tail. They have a hairless face, fingers, palms of the hands, and soles of the feet, and are highly intelligent.",
+    coordinates: [-0.2280, 15.8277] // Lưu vực sông Congo, Châu Phi
+  },
+  {
+    id: 105,
+    name: "Giant Anteater",
+    type: "Mammal",
+    age: 6,
+    habitat: "Grassland",
+    diet: "Insectivore",
+    emoji: "🐜",
+    image: "https://images.unsplash.com/photo-1550186176-59aeb4ba068b?w=600",
+    description: "Giant anteaters have a long, tubular snout, long tongue, and distinctive black stripe on their shoulders. They use their specialized claws to tear open anthills.",
+    coordinates: [-19.3000, -57.0000] // Pantanal, Brazil
+  },
+  {
+    id: 106,
+    name: "Hippopotamus",
+    type: "Mammal",
+    age: 25,
+    habitat: "Wetland", 
+    diet: "Herbivore",
+    emoji: "🦛",
+    image: "https://images.unsplash.com/photo-1588636733221-5f25a1f6a15c?w=600",
+    description: "Hippos have a massive body, short legs, and a large head with a broad mouth. They spend most of their time in water to keep cool in the hot African sun.",
+    coordinates: [-19.2500, 22.5000] // Đồng bằng Okavango, Botswana
+  },
+
+  // ── DANH SÁCH 42 LOÀI VẬT GỐC ──
   {
     id: 1,
     name: "African Lion",
@@ -11,7 +86,8 @@ export const DEFAULT_ANIMALS = [
     diet: "Carnivore",
     emoji: "🦁",
     image: "https://images.unsplash.com/photo-1546182990-dffeafbe841d?w=600",
-    description: "Lions are large cats with a distinctive golden coat and a tuft of hair at the end of their tail. Males typically sport an impressive mane around their neck. They are the only truly social cat species, living in groups called prides."
+    description: "Lions are large cats with a distinctive golden coat and a tuft of hair at the end of their tail. Males typically sport an impressive mane around their neck. They are the only truly social cat species, living in groups called prides.",
+    coordinates: [-2.3333, 34.8333] // Serengeti, Tanzania
   },
   {
     id: 2,
@@ -22,7 +98,8 @@ export const DEFAULT_ANIMALS = [
     diet: "Herbivore",
     emoji: "🐘",
     image: "https://images.unsplash.com/photo-1557050543-4d5f4e07ef46?w=600",
-    description: "Elephants are the largest land animals on Earth. They possess remarkable intelligence, complex social structures, and strong family bonds. Their iconic trunk serves as a nose, hand, and tool all in one."
+    description: "Elephants are massive mammals with a long trunk, large ears, and tusks. They are highly intelligent and form strong social bonds. Their iconic trunk serves as a nose, hand, and tool all in one.",
+    coordinates: [-23.9884, 31.5547] // Kruger National Park, Nam Phi
   },
   {
     id: 3,
@@ -33,7 +110,8 @@ export const DEFAULT_ANIMALS = [
     diet: "Carnivore",
     emoji: "🐯",
     image: "https://images.unsplash.com/photo-1561731216-c3a4d99437d5?w=600",
-    description: "Tigers are the largest wild cat species. Their distinctive orange coat with black stripes provides excellent camouflage in dappled forest light. Each tiger's stripe pattern is as unique as a human fingerprint."
+    description: "Tigers are the largest wild cat species. Their distinctive orange coat with black stripes provides excellent camouflage in dappled forest light. Each tiger's stripe pattern is as unique as a human fingerprint.",
+    coordinates: [21.9497, 89.1833] // Sundarbans, Ấn Độ
   },
   {
     id: 4,
@@ -44,7 +122,8 @@ export const DEFAULT_ANIMALS = [
     diet: "Herbivore",
     emoji: "🐼",
     image: "https://images.unsplash.com/photo-1564349683136-77e08dba1ef7?w=600",
-    description: "Giant pandas are distinguished by their striking black-and-white coat. Despite being classified as carnivores, their diet consists almost entirely of bamboo. They spend up to 14 hours a day eating."
+    description: "Giant pandas are distinguished by their striking black-and-white coat. Despite being classified as carnivores, their diet consists almost entirely of bamboo. They spend up to 14 hours a day eating.",
+    coordinates: [30.9042, 103.1360] // Tứ Xuyên, Trung Quốc
   },
   {
     id: 5,
@@ -55,7 +134,8 @@ export const DEFAULT_ANIMALS = [
     diet: "Carnivore",
     emoji: "🐍",
     image: "https://images.unsplash.com/photo-1629814407335-df4be4df542c?w=600",
-    description: "The king cobra is the world's longest venomous snake, capable of reaching up to 5.5 metres. It is the only snake known to build nests for its eggs and actively guards them until they hatch."
+    description: "The king cobra is the world's longest venomous snake, capable of reaching up to 5.5 metres. It is the only snake known to build nests for its eggs and actively guards them until they hatch.",
+    coordinates: [10.8505, 76.2711] // Western Ghats, Ấn Độ
   },
   {
     id: 6,
@@ -66,7 +146,8 @@ export const DEFAULT_ANIMALS = [
     diet: "Carnivore",
     emoji: "🐻‍❄️",
     image: "https://images.unsplash.com/photo-1589656966895-2f33e7653819?w=600",
-    description: "Polar bears are the world's largest land carnivores. Their thick white fur and a layer of fat keep them warm in the harsh Arctic climate. They are powerful swimmers and can cover vast distances in search of food."
+    description: "Polar bears are the world's largest land carnivores. Their thick white fur and a layer of fat keep them warm in the harsh Arctic climate. They are powerful swimmers and can cover vast distances in search of food.",
+    coordinates: [77.8750, 20.9752] // Svalbard, Na Uy
   },
   {
     id: 7,
@@ -77,7 +158,8 @@ export const DEFAULT_ANIMALS = [
     diet: "Omnivore",
     emoji: "🐠",
     image: "https://images.unsplash.com/photo-1544551763-46a013bb70d5?w=600",
-    description: "Clownfish are famously known for their symbiotic relationship with sea anemones. Their bodies produce a special mucus that protects them from the anemone's stinging tentacles, giving them a safe home while they help keep the anemone clean."
+    description: "Clownfish are famously known for their symbiotic relationship with sea anemones. Their bodies produce a special mucus that protects them from the anemone's stinging tentacles, giving them a safe home while they help keep the anemone clean.",
+    coordinates: [-18.2871, 147.6992] // Great Barrier Reef, Úc
   },
   {
     id: 8,
@@ -88,7 +170,8 @@ export const DEFAULT_ANIMALS = [
     diet: "Carnivore",
     emoji: "🦅",
     image: "https://images.unsplash.com/photo-1611689225620-3e70248bc0f0?w=600",
-    description: "One of the most majestic birds of prey, golden eagles are renowned for their speed, agility, and powerful talons. They have been used in falconry for centuries and are national symbols in numerous countries."
+    description: "One of the most majestic birds of prey, golden eagles are renowned for their speed, agility, and powerful talons. They have been used in falconry for centuries and are national symbols in numerous countries.",
+    coordinates: [57.1200, -4.7100] // Scottish Highlands, Scotland
   },
   {
     id: 9,
@@ -98,19 +181,21 @@ export const DEFAULT_ANIMALS = [
     habitat: "Savanna",
     diet: "Carnivore",
     emoji: "🐊",
-    image: null,
-    description: "Nile crocodiles are formidable apex predators and one of the largest reptiles in the world. Despite their sluggish appearance on land, they are capable of explosive bursts of speed and can take down wildebeest with ease."
+    image: "https://images.unsplash.com/photo-1521404175333-6625da651276?w=600",
+    description: "Nile crocodiles are formidable apex predators and one of the largest reptiles in the world. Despite their sluggish appearance on land, they are capable of explosive bursts of speed and can take down wildebeest with ease.",
+    coordinates: [15.5000, 32.5333] // Sông Nile, Sudan/Ai Cập
   },
   {
     id: 10,
-    name: "Mountain Gorilla",
+    name: "Gorilla",
     type: "Mammal",
     age: 20,
     habitat: "Forest",
     diet: "Herbivore",
     emoji: "🦍",
-    image: "https://images.unsplash.com/photo-1533743983669-94fa5c4338ec?w=600",
-    description: "Mountain gorillas are critically endangered great apes that live in the high-altitude forests of central Africa. They live in cohesive family groups led by a dominant silverback male, and share approximately 98.3% of their DNA with humans."
+    image: "https://images.unsplash.com/photo-1541535881962-3bb380b08458?w=600",
+    description: "Gorillas are large primates with a muscular build, long arms, and a prominent chest. They are gentle giants that live in close-knit groups led by a dominant silverback male, and share approximately 98.3% of their DNA with humans.",
+    coordinates: [-1.0445, 29.6200] // Bwindi Impenetrable Forest, Uganda
   },
   {
     id: 11,
@@ -120,8 +205,9 @@ export const DEFAULT_ANIMALS = [
     habitat: "Arctic",
     diet: "Omnivore",
     emoji: "🦊",
-    image: "https://images.unsplash.com/photo-1517849845537-4d257902454a?w=600",
-    description: "Arctic foxes have a remarkable adaptation: their coat changes from white in winter for snow camouflage to brown in summer to blend with the tundra. They can withstand temperatures as low as −70°C (−94°F)."
+    image: "https://images.unsplash.com/photo-1474511320723-9a56873867b5?w=600",
+    description: "Arctic foxes have a remarkable adaptation: their coat changes from white in winter for snow camouflage to brown in summer to blend with the tundra. They can withstand temperatures as low as −70°C (−94°F).",
+    coordinates: [71.7069, -42.6043] // Greenland Tundra
   },
   {
     id: 12,
@@ -131,8 +217,9 @@ export const DEFAULT_ANIMALS = [
     habitat: "Ocean",
     diet: "Carnivore",
     emoji: "🐙",
-    image: null,
-    description: "Despite being only the size of a golf ball, the blue-ringed octopus carries enough venom to kill 26 adult humans within minutes. Its vivid blue rings appear as a warning signal when it feels threatened."
+    image: "https://images.unsplash.com/photo-1596484552834-6a58f850d0a1?w=600",
+    description: "Despite being only the size of a golf ball, the blue-ringed octopus carries enough venom to kill 26 adult humans within minutes. Its vivid blue rings appear as a warning signal when it feels threatened.",
+    coordinates: [-20.0000, 149.0000] // Bờ biển Thái Bình Dương, Úc
   },
   {
     id: 13,
@@ -143,7 +230,8 @@ export const DEFAULT_ANIMALS = [
     diet: "Insectivore",
     emoji: "🐸",
     image: "https://images.unsplash.com/photo-1550974514-48601878cfb1?w=600",
-    description: "One of the most iconic images of the rainforest, the red-eyed tree frog uses its dazzling red eyes as a defence mechanism. The sudden flash of colour can startle predators, giving the frog a split-second to escape."
+    description: "One of the most iconic images of the rainforest, the red-eyed tree frog uses its dazzling red eyes as a defence mechanism. The sudden flash of colour can startle predators, giving the frog a split-second to escape.",
+    coordinates: [9.7489, -83.7534] // Rừng nhiệt đới Costa Rica
   },
   {
     id: 14,
@@ -153,8 +241,9 @@ export const DEFAULT_ANIMALS = [
     habitat: "Grassland",
     diet: "Herbivore",
     emoji: "🦋",
-    image: "https://images.unsplash.com/photo-1551085254-e96b210db58a?w=600",
-    description: "Monarch butterflies undertake one of the most spectacular migrations in the animal kingdom, travelling up to 4,500 km from Canada and the US to their wintering grounds in Mexico. Their wings contain a toxic compound derived from milkweed."
+    image: "https://images.unsplash.com/photo-1552944150-6dd1180e5999?w=600",
+    description: "Monarch butterflies undertake one of the most spectacular migrations in the animal kingdom, travelling up to 4,500 km from Canada and the US to their wintering grounds in Mexico. Their wings contain a toxic compound derived from milkweed.",
+    coordinates: [19.6106, -100.2853] // Khu bảo tồn bướm Michoacán, Mexico
   },
   {
     id: 15,
@@ -165,7 +254,8 @@ export const DEFAULT_ANIMALS = [
     diet: "Herbivore",
     emoji: "🐟",
     image: "https://images.unsplash.com/photo-1582998319967-df5e1c0d4a99?w=600",
-    description: "Giant manta rays are the largest rays in the world, with wingspans reaching up to 7 metres. Despite their imposing size, they are gentle filter feeders, gliding through the ocean and consuming tiny plankton and small fish."
+    description: "Giant manta rays are the largest rays in the world, with wingspans reaching up to 7 metres. Despite their imposing size, they are gentle filter feeders, gliding through the ocean and consuming tiny plankton and small fish.",
+    coordinates: [3.2028, 73.2207] // Vùng biển Maldives
   },
   {
     id: 16,
@@ -176,7 +266,8 @@ export const DEFAULT_ANIMALS = [
     diet: "Carnivore",
     emoji: "🕷️",
     image: "https://images.unsplash.com/photo-1620371350502-999e9a7d80a4?w=600",
-    description: "The black widow spider is famous for its glossy black body and distinctive red hourglass marking. Its venom is highly potent, though bites are rarely fatal to healthy humans."
+    description: "The black widow spider is famous for its glossy black body and distinctive red hourglass marking. Its venom is highly potent, though bites are rarely fatal to healthy humans.",
+    coordinates: [35.0110, -115.4734] // Sa mạc Mojave, Mỹ
   },
   {
     id: 17,
@@ -187,7 +278,8 @@ export const DEFAULT_ANIMALS = [
     diet: "Carnivore",
     emoji: "🦂",
     image: "https://images.unsplash.com/photo-1613243555988-441166d4d6fd?w=600",
-    description: "One of the largest scorpion species in the world, the emperor scorpion is generally docile and uses its powerful pincers more often than its sting when hunting prey."
+    description: "One of the largest scorpion species in the world, the emperor scorpion is generally docile and uses its powerful pincers more often than its sting when hunting prey.",
+    coordinates: [7.5400, -5.5471] // Rừng nhiệt đới Bờ Biển Ngà, Châu Phi
   },
   {
     id: 18,
@@ -197,8 +289,9 @@ export const DEFAULT_ANIMALS = [
     habitat: "Desert",
     diet: "Carnivore",
     emoji: "🕷️",
-    image: null,
-    description: "This tarantula is a popular pet species known for its calm temperament. It spends much of its time hiding in burrows and ambushing insects."
+    image: "https://images.unsplash.com/photo-1583083162788-b27e69f88dcc?w=600",
+    description: "This tarantula is a popular pet species known for its calm temperament. It spends much of its time hiding in burrows and ambushing insects.",
+    coordinates: [-23.8634, -69.1328] // Sa mạc Atacama, Chile
   },
   {
     id: 19,
@@ -208,8 +301,9 @@ export const DEFAULT_ANIMALS = [
     habitat: "Grassland",
     diet: "Parasite",
     emoji: "🕷️",
-    image: "https://images.unsplash.com/photo-1576201836106-db1758fd1c97?w=600",
-    description: "The brown dog tick is a blood-feeding arachnid that primarily infests dogs. It can survive indoors and is known for transmitting several canine diseases."
+    image: "https://images.unsplash.com/photo-1632832962252-872f23f8cb20?w=600",
+    description: "The brown dog tick is a blood-feeding arachnid that primarily infests dogs. It can survive indoors and is known for transmitting several canine diseases.",
+    coordinates: [41.9028, 12.4964] // Phân bố toàn cầu (Mặc định: Địa Trung Hải)
   },
   {
     id: 20,
@@ -220,7 +314,8 @@ export const DEFAULT_ANIMALS = [
     diet: "Carnivore",
     emoji: "🕷️",
     image: "https://images.unsplash.com/photo-1550684848-fac1c5b4e853?w=600",
-    description: "Despite its name, the camel spider is neither a true spider nor a scorpion. It is a fast-moving arachnid equipped with large jaws used for capturing prey."
+    description: "Despite its name, the camel spider is neither a true spider nor a scorpion. It is a fast-moving arachnid equipped with large jaws used for capturing prey.",
+    coordinates: [33.3152, 44.3661] // Sa mạc Trung Đông, Iraq
   },
   {
     id: 21,
@@ -231,7 +326,8 @@ export const DEFAULT_ANIMALS = [
     diet: "Carnivore",
     emoji: "🕷️",
     image: "https://images.unsplash.com/photo-1502444330042-d1a1ddf9bb5b?w=600",
-    description: "The largest spider by mass in the world, capable of preying on insects, frogs, and small vertebrates."
+    description: "The largest spider by mass in the world, capable of preying on insects, frogs, and small vertebrates.",
+    coordinates: [4.8604, -58.9302] // Rừng nhiệt đới Guyana
   },
   {
     id: 22,
@@ -242,7 +338,8 @@ export const DEFAULT_ANIMALS = [
     diet: "Carnivore",
     emoji: "🦂",
     image: "https://images.unsplash.com/photo-1516426122078-c23e76319801?w=600",
-    description: "A highly venomous scorpion found in North Africa and the Middle East."
+    description: "A highly venomous scorpion found in North Africa and the Middle East.",
+    coordinates: [26.8206, 30.8025] // Sa mạc Sahara, Ai Cập
   },
   {
     id: 23,
@@ -253,7 +350,8 @@ export const DEFAULT_ANIMALS = [
     diet: "Carnivore",
     emoji: "🕷️",
     image: "https://images.unsplash.com/photo-1567014467343-4687fb2be1d6?w=600",
-    description: "Known for excellent vision and remarkable jumping ability."
+    description: "Known for excellent vision and remarkable jumping ability.",
+    coordinates: [39.0000, -80.0000] // Rừng ôn đới, Mỹ
   },
   {
     id: 24,
@@ -263,8 +361,9 @@ export const DEFAULT_ANIMALS = [
     habitat: "Rainforest",
     diet: "Carnivore",
     emoji: "🦂",
-    image: "https://images.unsplash.com/photo-1546182990-dffeafbe841d?w=600",
-    description: "A large black scorpion commonly found in Southeast Asian forests."
+    image: "https://images.unsplash.com/photo-1551887196-72e32cb1865b?w=600",
+    description: "A large black scorpion commonly found in Southeast Asian forests.",
+    coordinates: [4.2105, 101.9758] // Rừng nhiệt đới Malaysia
   },
   {
     id: 25,
@@ -275,7 +374,8 @@ export const DEFAULT_ANIMALS = [
     diet: "Carnivore",
     emoji: "🕷️",
     image: "https://images.unsplash.com/photo-1614088927909-54d5885fbf80?w=600",
-    description: "Famous for colorful courtship dances performed by males."
+    description: "Famous for colorful courtship dances performed by males.",
+    coordinates: [-33.8688, 151.2093] // Vùng bụi rậm Sydney, Úc
   },
   {
     id: 26,
@@ -286,7 +386,8 @@ export const DEFAULT_ANIMALS = [
     diet: "Carnivore",
     emoji: "🦎",
     image: "https://images.unsplash.com/photo-1545249390-6bdfa286032f?w=600",
-    description: "The world's largest lizard species, native to Indonesia."
+    description: "The world's largest lizard species, native to Indonesia.",
+    coordinates: [-8.5833, 119.4833] // Đảo Komodo, Indonesia
   },
   {
     id: 27,
@@ -296,8 +397,9 @@ export const DEFAULT_ANIMALS = [
     habitat: "Rainforest",
     diet: "Herbivore",
     emoji: "🦎",
-    image: "https://images.unsplash.com/photo-1504450758481-7338eba7524a?w=600",
-    description: "A large arboreal lizard that spends much of its life in trees."
+    image: "https://www.anywhere.com/img-a/flora-fauna/reptile/iguana-verde/green-iguana2.jpg",
+    description: "A large arboreal lizard that spends much of its life in trees.",
+    coordinates: [9.9281, -84.0907] // Costa Rica
   },
   {
     id: 28,
@@ -308,7 +410,8 @@ export const DEFAULT_ANIMALS = [
     diet: "Herbivore",
     emoji: "🐢",
     image: "https://images.unsplash.com/photo-1437622368342-7a3d73a34c8f?w=600",
-    description: "One of the longest-living vertebrates on Earth."
+    description: "One of the longest-living vertebrates on Earth.",
+    coordinates: [-0.9538, -90.9656] // Quần đảo Galápagos, Ecuador
   },
   {
     id: 29,
@@ -319,7 +422,8 @@ export const DEFAULT_ANIMALS = [
     diet: "Omnivore",
     emoji: "🦜",
     image: "https://images.unsplash.com/photo-1484557985045-edf25e08da73?w=600",
-    description: "A colorful parrot known for intelligence and social behavior."
+    description: "A colorful parrot known for intelligence and social behavior.",
+    coordinates: [-12.8396, -69.3369] // Rừng Amazon, Peru
   },
   {
     id: 30,
@@ -330,7 +434,8 @@ export const DEFAULT_ANIMALS = [
     diet: "Carnivore",
     emoji: "🐧",
     image: "https://images.unsplash.com/photo-1517783999520-f068d7431a60?w=600",
-    description: "The tallest and heaviest penguin species."
+    description: "The tallest and heaviest penguin species.",
+    coordinates: [-77.5000, 164.0000] // Biển Ross, Nam Cực
   },
   {
     id: 31,
@@ -341,7 +446,8 @@ export const DEFAULT_ANIMALS = [
     diet: "Carnivore",
     emoji: "🦉",
     image: "https://images.unsplash.com/photo-1509114397022-ed747cca3f65?w=600",
-    description: "A striking white owl adapted to life in the Arctic tundra."
+    description: "A striking white owl adapted to life in the Arctic tundra.",
+    coordinates: [73.0000, -85.0000] // Nunavut, Bắc Cực thuộc Canada
   },
   {
     id: 32,
@@ -351,8 +457,9 @@ export const DEFAULT_ANIMALS = [
     habitat: "Savanna",
     diet: "Carnivore",
     emoji: "🐆",
-    image: "https://images.unsplash.com/photo-1516426122078-c23e76319801?w=600",
-    description: "The fastest land animal, capable of reaching speeds over 100 km/h."
+    image: "https://images.unsplash.com/photo-1511195610817-640a6b41221b?w=600",
+    description: "The fastest land animal, capable of reaching speeds over 100 km/h.",
+    coordinates: [-1.4066, 34.9381] // Khu bảo tồn Maasai Mara, Kenya
   },
   {
     id: 33,
@@ -363,7 +470,8 @@ export const DEFAULT_ANIMALS = [
     diet: "Herbivore",
     emoji: "🦘",
     image: "https://images.unsplash.com/photo-1531315630201-bb15abeb1653?w=600",
-    description: "Australia's largest marsupial and an exceptional jumper."
+    description: "Australia's largest marsupial and an exceptional jumper.",
+    coordinates: [-23.6980, 133.8807] // Outback, Úc (gần Alice Springs)
   },
   {
     id: 34,
@@ -374,7 +482,8 @@ export const DEFAULT_ANIMALS = [
     diet: "Herbivore",
     emoji: "🦥",
     image: "https://images.unsplash.com/photo-1518131362479-913a4bc603ea?w=600",
-    description: "A slow-moving mammal that spends most of its life hanging in trees."
+    description: "A slow-moving mammal that spends most of its life hanging in trees.",
+    coordinates: [9.7489, -83.7534] // Rừng mưa nhiệt đới Panama/Costa Rica
   },
   {
     id: 35,
@@ -385,7 +494,8 @@ export const DEFAULT_ANIMALS = [
     diet: "Carnivore",
     emoji: "🐋",
     image: "https://images.unsplash.com/photo-1551244072-5d12893278ab?w=600",
-    description: "A highly intelligent apex predator often called the killer whale."
+    description: "A highly intelligent apex predator often called the killer whale.",
+    coordinates: [48.5000, -123.0000] // Vịnh Puget Sound, Thái Bình Dương
   },
   {
     id: 36,
@@ -396,7 +506,8 @@ export const DEFAULT_ANIMALS = [
     diet: "Carnivore",
     emoji: "🦈",
     image: "https://images.unsplash.com/photo-1568444438385-eee3366ed0a2?w=600",
-    description: "Recognized by its uniquely shaped head and wide-set eyes."
+    description: "Recognized by its uniquely shaped head and wide-set eyes.",
+    coordinates: [5.5283, -87.0574] // Đảo Cocos, Thái Bình Dương
   },
   {
     id: 37,
@@ -407,7 +518,8 @@ export const DEFAULT_ANIMALS = [
     diet: "Carnivore",
     emoji: "🐠",
     image: "https://images.unsplash.com/photo-1534447677768-be436bb09401?w=600",
-    description: "A small fish where males carry and give birth to offspring."
+    description: "A small fish where males carry and give birth to offspring.",
+    coordinates: [25.0343, -77.3963] // Rạn san hô Bahamas, Biển Caribbean
   },
   {
     id: 38,
@@ -418,7 +530,8 @@ export const DEFAULT_ANIMALS = [
     diet: "Insectivore",
     emoji: "🐸",
     image: "https://images.unsplash.com/photo-1601662528567-526cd06f6582?w=600",
-    description: "Brightly colored frogs containing powerful skin toxins."
+    description: "Brightly colored frogs containing powerful skin toxins.",
+    coordinates: [5.6946, -76.6611] // Chocó, Colombia
   },
   {
     id: 39,
@@ -429,7 +542,8 @@ export const DEFAULT_ANIMALS = [
     diet: "Carnivore",
     emoji: "🦎",
     image: "https://images.unsplash.com/photo-1508817628294-5a453fa0b8fb?w=600",
-    description: "A salamander famous for its ability to regenerate limbs."
+    description: "A salamander famous for its ability to regenerate limbs.",
+    coordinates: [19.2831, -99.1003] // Hồ Xochimilco, Mexico
   },
   {
     id: 40,
@@ -439,8 +553,9 @@ export const DEFAULT_ANIMALS = [
     habitat: "Grassland",
     diet: "Carnivore",
     emoji: "🦗",
-    image: "https://images.unsplash.com/photo-1576201836106-db1758fd1c97?w=600",
-    description: "An ambush predator with powerful grasping forelegs."
+    image: "https://images.unsplash.com/photo-1500331075727-b08d0e722513?w=600",
+    description: "An ambush predator with powerful grasping forelegs.",
+    coordinates: [46.2276, 2.2137] // Phân bố toàn cầu (Mặc định: Châu Âu)
   },
   {
     id: 41,
@@ -451,7 +566,8 @@ export const DEFAULT_ANIMALS = [
     diet: "Herbivore",
     emoji: "🐝",
     image: "https://images.unsplash.com/photo-1473186578172-c141e6798cf4?w=600",
-    description: "A social insect vital for pollination and honey production."
+    description: "A social insect vital for pollination and honey production.",
+    coordinates: [39.8283, -98.5795] // Phân bố toàn cầu (Mặc định: Bắc Mỹ)
   },
   {
     id: 42,
@@ -462,6 +578,7 @@ export const DEFAULT_ANIMALS = [
     diet: "Herbivore",
     emoji: "🪲",
     image: "https://images.unsplash.com/photo-1603533866301-475a7c063b77?w=600",
-    description: "One of the strongest insects relative to its body size."
+    description: "One of the strongest insects relative to its body size.",
+    coordinates: [-1.8312, -78.1834] // Amazon thuộc Ecuador
   }
 ];
