@@ -62,13 +62,27 @@ function goPage(n) {
 ────────────────────────────────────────── */
 let mapInstance = null;
 function openDetail(id) {
-  const a = state.animals.find(x => x.id === id);
-  if (!a) return;
+  const currentIndex = state.filtered.findIndex(x => x.id ===id);
+  if(currentIndex === -1 ) return;
+  
+  const a = state.filtered[currentIndex];
   state.currentDetailId = id;
 
-  const detailCard = document.getElementById("detailCard");
-  const imgSrc = a.image || "https://images.unsplash.com/photo-1564349683136-77e08dba1ef7?w=800&q=80";
+  let prevIndex = currentIndex - 1;
+  if(prevIndex < 0 ) prevIndex = state.filtered.length -1;
+  let nextIndex = currentIndex + 1;
+  if(nextIndex >= state.filtered.length) nextIndex = 0;
 
+  const prevA = state.filtered[prevIndex]
+  const nextA = state.filtered[nextIndex]
+
+
+  const defaultImg = "https://images.unsplash.com/photo-1564349683136-77e08dba1ef7?w=800&q=80";
+  const imgSrc = a.image || defaultImg;
+  const prevImgSrc = prevA.image || defaultImg;
+  const nextImgSrc = nextA.image || defaultImg;
+
+  const detailCard = document.getElementById("detailCard")
   const navHtml = state.filtered.length > 1 ? `
     <button class="detail-nav-btn prev-btn" onclick="navigateDetail(-1)">❮</button>
     <button class="detail-nav-btn next-btn" onclick="navigateDetail(1)">❯</button>
@@ -76,12 +90,24 @@ function openDetail(id) {
   const coords = a.coordinates || [-1.2921, 36.8219];
   detailCard.innerHTML = `
     <button class="detail-close-btn" onclick="closeDetail()">✕</button>
+    
     <div class="detail-img-wrap">
+      ${state.filtered.length > 1 ? `
+        <div class="side-preview prev-preview" onclick="navigateDetail(-1)">
+          <img src="${prevImgSrc}" alt="Previous" draggable="false" />
+        </div>
+        <div class="side-preview next-preview" onclick="navigateDetail(1)">
+          <img src="${nextImgSrc}" alt="Next" draggable="false" />
+        </div>
+      ` : ""}
+
       ${navHtml}
+      
       <div class="detail-img-inner">
-      <img src="${imgSrc}" alt="${escHtml(a.name)}" class="zoomable-image" />
+        <img src="${imgSrc}" alt="${escHtml(a.name)}" class="zoomable-image" draggable="false" />
       </div>
     </div>
+
     <div class="detail-body">
       <h2 class="detail-name">${escHtml(a.name)}</h2>
       <p class="detail-desc-text">${escHtml(a.description || "No description available.")}</p>

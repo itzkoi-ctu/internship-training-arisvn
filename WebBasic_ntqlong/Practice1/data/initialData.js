@@ -35,7 +35,7 @@ export const DEFAULT_ANIMALS = [
     habitat: "Forest",
     diet: "Omnivore",
     emoji: "🐻",
-    image: "https://images.unsplash.com/photo-1588101344445-560933ee6623?w=600",
+    image: null,
     description: "Black bears are medium-sized bears with a stocky build and a short tail. They are excellent tree climbers and highly adaptable to various environments.",
     coordinates: [35.6532, -83.5070] // Great Smoky Mountains, Mỹ
   },
@@ -59,7 +59,7 @@ export const DEFAULT_ANIMALS = [
     habitat: "Grassland",
     diet: "Insectivore",
     emoji: "🐜",
-    image: "https://images.unsplash.com/photo-1550186176-59aeb4ba068b?w=600",
+    image: null,
     description: "Giant anteaters have a long, tubular snout, long tongue, and distinctive black stripe on their shoulders. They use their specialized claws to tear open anthills.",
     coordinates: [-19.3000, -57.0000] // Pantanal, Brazil
   },
@@ -217,7 +217,7 @@ export const DEFAULT_ANIMALS = [
     habitat: "Ocean",
     diet: "Carnivore",
     emoji: "🐙",
-    image: "https://images.unsplash.com/photo-1596484552834-6a58f850d0a1?w=600",
+    image: null,
     description: "Despite being only the size of a golf ball, the blue-ringed octopus carries enough venom to kill 26 adult humans within minutes. Its vivid blue rings appear as a warning signal when it feels threatened.",
     coordinates: [-20.0000, 149.0000] // Bờ biển Thái Bình Dương, Úc
   },
@@ -289,7 +289,7 @@ export const DEFAULT_ANIMALS = [
     habitat: "Desert",
     diet: "Carnivore",
     emoji: "🕷️",
-    image: "https://images.unsplash.com/photo-1583083162788-b27e69f88dcc?w=600",
+    image: null,
     description: "This tarantula is a popular pet species known for its calm temperament. It spends much of its time hiding in burrows and ambushing insects.",
     coordinates: [-23.8634, -69.1328] // Sa mạc Atacama, Chile
   },
@@ -301,7 +301,7 @@ export const DEFAULT_ANIMALS = [
     habitat: "Grassland",
     diet: "Parasite",
     emoji: "🕷️",
-    image: "https://images.unsplash.com/photo-1632832962252-872f23f8cb20?w=600",
+    image: null,
     description: "The brown dog tick is a blood-feeding arachnid that primarily infests dogs. It can survive indoors and is known for transmitting several canine diseases.",
     coordinates: [41.9028, 12.4964] // Phân bố toàn cầu (Mặc định: Địa Trung Hải)
   },
@@ -361,7 +361,7 @@ export const DEFAULT_ANIMALS = [
     habitat: "Rainforest",
     diet: "Carnivore",
     emoji: "🦂",
-    image: "https://images.unsplash.com/photo-1551887196-72e32cb1865b?w=600",
+    image: null,
     description: "A large black scorpion commonly found in Southeast Asian forests.",
     coordinates: [4.2105, 101.9758] // Rừng nhiệt đới Malaysia
   },
@@ -457,7 +457,7 @@ export const DEFAULT_ANIMALS = [
     habitat: "Savanna",
     diet: "Carnivore",
     emoji: "🐆",
-    image: "https://images.unsplash.com/photo-1511195610817-640a6b41221b?w=600",
+    image: null,
     description: "The fastest land animal, capable of reaching speeds over 100 km/h.",
     coordinates: [-1.4066, 34.9381] // Khu bảo tồn Maasai Mara, Kenya
   },
@@ -505,7 +505,7 @@ export const DEFAULT_ANIMALS = [
     habitat: "Ocean",
     diet: "Carnivore",
     emoji: "🦈",
-    image: "https://images.unsplash.com/photo-1568444438385-eee3366ed0a2?w=600",
+    image: "https://upload.wikimedia.org/wikipedia/commons/b/bf/Scalloped_Hammerhead_Shark_Sphyrna_Lewini_%28226845659%29.jpeg",
     description: "Recognized by its uniquely shaped head and wide-set eyes.",
     coordinates: [5.5283, -87.0574] // Đảo Cocos, Thái Bình Dương
   },
@@ -577,7 +577,7 @@ export const DEFAULT_ANIMALS = [
     habitat: "Rainforest",
     diet: "Herbivore",
     emoji: "🪲",
-    image: "https://images.unsplash.com/photo-1603533866301-475a7c063b77?w=600",
+    image: "https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcRdFwIoPScBSbjO6nvOC6a_UFPFAt2L2Vw6zA&s",
     description: "One of the strongest insects relative to its body size.",
     coordinates: [-1.8312, -78.1834] // Amazon thuộc Ecuador
   }
