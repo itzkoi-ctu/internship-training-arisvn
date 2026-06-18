@@ -35,9 +35,9 @@
   --radius     : 14px;
   --radius-sm  : 8px;
   --transition : .22s cubic-bezier(.4,0,.2,1);
-  --font-display: 'Quicksand', sans-serif;
+  --font-display: 'Inter', sans-serif;
   --font-body   : 'Inter', sans-serif;
-  --font-mono   : 'JetBrains Mono', monospace;
+  --font-mono   : 'Inter', sans-serif;
 }
 
 html { scroll-behavior: smooth; }
@@ -705,6 +705,25 @@ width: 100%;
   object-position: center 50%; 
   
   border-radius: 12px;
+}
+
+.detail-img-inner {
+  width: 100%;
+  height: 100%;
+  border-radius: 12px;
+  overflow: hidden;
+  position: relative;
+  cursor: zoom-in;
+}
+
+.zoomable-image {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: center 20%;
+  will-change: transform;
+
+
 }
 
 .detail-body {

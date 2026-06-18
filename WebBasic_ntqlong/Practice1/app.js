@@ -67,7 +67,9 @@ function openDetail(id) {
     <button class="detail-close-btn" onclick="closeDetail()">✕</button>
     <div class="detail-img-wrap">
       ${navHtml}
-      <img src="${imgSrc}" alt="${escHtml(a.name)}" />
+      <div class="detail-img-inner">
+      <img src="${imgSrc}" alt="${escHtml(a.name)}" class="zoomable-image" />
+      </div>
     </div>
     <div class="detail-body">
       <h2 class="detail-name">${escHtml(a.name)}</h2>
@@ -105,6 +107,69 @@ function openDetail(id) {
     setTimeout(() => {
     mapInstance.invalidateSize();
   }, 150);
+
+  const imageInner = detailCard.querySelector('.detail-img-inner')
+  const zoomImg = detailCard.querySelector('.zoomable-image')
+  let isZooming = false;
+
+  if(imageInner && zoomImg) {
+    const startZoom = (e) => {
+      isZooming = true;
+      zoomImg.style.transition = ' transform 0.2s ease-out';
+      zoomImg.style.transform = 'scale(2.5)'
+      moveZoom(e);
+
+      setTimeout(() => {
+        if(isZooming){
+          zoomImg.style.transition = 'none';
+        }
+      },200)
+    };
+    const moveZoom = (e) => {
+      if(!isZooming) return;
+      const rect = imageInner.getBoundingClientRect();
+      const clientX = e.touches ? e.touch[0].clientX : e.clientX
+      const clientY = e.touches ? e.touch[0].clientX : e.clientY
+
+      let x = clientX - rect.left;
+      let y = clientY - rect.top;
+
+      const xPercent = (x / rect.width) * 100;
+      const yPercent = (y/ rect.height) * 100;
+
+      zoomImg.style.transformOrigin = `${xPercent}% ${yPercent}%`;
+
+
+    };
+
+    const stopZoom = () => {
+      isZooming = false;
+      zoomImg.style.transition = 'transform 0.2s ease-out';
+      zoomImg.style.transform = 'scale(1)';
+
+      setTimeout(() => {
+        if(!isZooming) zoomImg.style.transformOrigin = 'center 20%';
+      },250)
+    }
+
+
+    imageInner.addEventListener('mousedown', startZoom);
+    imageInner.addEventListener('mousemove', moveZoom);
+    imageInner.addEventListener('mouseup', stopZoom);
+    imageInner.addEventListener('mouseleave', stopZoom);
+
+    imageInner.addEventListener('touchstart', (e) => {
+      e.preventDefault();
+      startZoom(e);
+    });
+    imageInner.addEventListener('touchmove', (e) => {
+      e.preventDefault();
+      moveZoom(e);
+
+    })
+    imageInner.addEventListener('touchend', stopZoom);
+  }
+
 }
 
 function closeDetail() {
@@ -343,12 +408,12 @@ function bindEvents() {
   document.getElementById("btnCancel").addEventListener("click", closeModal);
   document.getElementById("btnSave").addEventListener("click", saveAnimal);
 
-  document.getElementById("modalOverlay").addEventListener("click", e => {
-    if (e.target === document.getElementById("modalOverlay")) closeModal();
-  });
-  document.getElementById("detailOverlay").addEventListener("click", e => {
-    if (e.target === document.getElementById("detailOverlay")) closeDetail();
-  });
+  // document.getElementById("modalOverlay").addEventListener("click", e => {
+  //   if (e.target === document.getElementById("modalOverlay")) closeModal();
+  // });
+  // document.getElementById("detailOverlay").addEventListener("click", e => {
+  //   if (e.target === document.getElementById("detailOverlay")) closeDetail();
+  // });
 
   document.getElementById("confirmCancel").addEventListener("click", () => { hideModal("confirmOverlay"); state.deletingId = null; });
   document.getElementById("confirmDelete").addEventListener("click", confirmDeleteAnimal);
@@ -381,9 +446,7 @@ function bindEvents() {
   }, { passive: true });
 }
 
-/* ──────────────────────────────────────────
-   6. EXPOSE GLOBALS USED IN INLINE HTML
-────────────────────────────────────────── */
+
 window.openDetail      = openDetail;
 window.closeDetail     = closeDetail;
 window.navigateDetail  = navigateDetail;

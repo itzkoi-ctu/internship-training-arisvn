@@ -8,6 +8,7 @@
   <link href="https://fonts.googleapis.com/css2?family=Quicksand:wght@400;500;600;700&family=Inter:wght@300;400;500;600&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet" />
   <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" />
   <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+  <link rel="icon" type="image/png" href="./assets/favicon.ico">
   <link rel="stylesheet" href="style.css" />
 </head>
 <body>
@@ -19,7 +20,9 @@
         <span class="nav-logo">
           
         </span>
-        <span>Animal Explorer</span>
+        <span>
+          
+          Animal Explorer</span>
       </a>
       <ul class="nav-links">
         <li><a href="#search-section" class="nav-link">Search</a></li>
@@ -110,7 +113,15 @@
               <button class="chip" data-filter="diet" data-value="Omnivore">Omnivore</button>
               <button class="chip" data-filter="diet" data-value="Insectivore">Insectivore</button>
             </div>
-            
+          <div class="filter-group">
+            <span class="filter-label">Lifespan:</span>
+            <div class="age-range-wrap">
+              <input type="number" id="minAge" class="age-input" placeholder="Min" min="0">
+              <span class="age-separtor">-</span>
+              <input type="number" id="maxAge" class="age-input" placeholder="Max" min="0">
+              <button id="btnApplyAge" class="btn-age-apply">OK</button>
+            </div>
+          </div>
             <button class="clear-all-btn" id="clearAllBtn" style="margin-left: auto;">
               <span style="color: red; margin-right: 4px;">●</span> Clear all
             </button>
