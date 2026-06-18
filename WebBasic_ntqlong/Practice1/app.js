@@ -24,6 +24,17 @@ function applyFilters() {
     if (state.activeHabitats.length > 0 && !state.activeHabitats.includes(a.habitat)) return false;
     if (state.activeDiets.length > 0 && !state.activeDiets.includes(a.diet)) return false;
     
+    if (state.activeAges.length > 0){
+      const matchAge = state.activeAges.some(range => {
+        if(range === "0-5") return a.age >= 0 && a.age <= 5;
+        if(range === "6-15") return a.age >= 6 && a.age <= 15;
+        if (range === "16-50") return a.age >= 16 && a.age <= 50;
+        if (range === "51+")  return a.age > 50;
+        return false;
+      });
+      if (!matchAge) return false;
+    }
+
     if (q) {
       const searchable = [a.name, a.type, a.habitat ?? "", a.diet ?? "", a.description ?? ""].join(" ").toLowerCase();
       if (!searchable.includes(q)) return false;
@@ -85,8 +96,8 @@ function openDetail(id) {
         <div id="detailMap" style="height: 220px; width: 100%; border-radius: 12px; z-index: 1; border: 1px solid #E5E7EB;"></div>
       </div>
       <div class="detail-actions">
-        <button class="btn-edit-detail" onclick="openEditModal(${a.id})">✏️ Edit</button>
-        <button class="btn-delete-detail" onclick="openConfirmDelete(${a.id})">🗑️ Delete</button>
+        <button class="btn-edit-detail" onclick="openEditModal(${a.id})">Edit</button>
+        <button class="btn-delete-detail" onclick="openConfirmDelete(${a.id})">Delete</button>
       </div>
     </div>`;
   showModal("detailOverlay");
@@ -290,7 +301,7 @@ function confirmDeleteAnimal() {
   state.animals = state.animals.filter(x => x.id !== state.deletingId);
   saveToLS();
   hideModal("confirmOverlay");
-  showToast(`🗑️ "${a?.name ?? "Animal"}" deleted.`, true);
+  showToast(` "${a?.name ?? "Animal"}" deleted.`, true);
 
   if (state.currentDetailId === state.deletingId) closeDetail();
   state.deletingId = null;
@@ -353,6 +364,7 @@ function bindEvents() {
   setupFilterChips("typeFilters", "activeTypes");
   setupFilterChips("habitatFilters", "activeHabitats");
   setupFilterChips("dietFilters", "activeDiets");
+  setupFilterChips("ageFilters","activeAges");
 
   // Sort & Clear
   
@@ -385,6 +397,7 @@ function bindEvents() {
       state.activeTypes = [];
       state.activeHabitats = [];
       state.activeDiets = [];
+      state.activeAges = [];
       document.querySelectorAll(".filter-chips .chip").forEach(c => {
         c.classList.remove("active");
         if (c.dataset.value === "all") c.classList.add("active");

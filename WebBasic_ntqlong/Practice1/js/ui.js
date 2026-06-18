@@ -26,6 +26,7 @@ export function syncUIWithState() {
   syncChips("typeFilters", state.activeTypes);
   syncChips("habitatFilters", state.activeHabitats);
   syncChips("dietFilters", state.activeDiets);
+  syncChips("ageFilters", state.activeAges)
 
   // const sortBtn = document.getElementById("sortBtn");
   // if (sortBtn) {

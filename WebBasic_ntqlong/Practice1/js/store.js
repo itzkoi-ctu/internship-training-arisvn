@@ -8,6 +8,7 @@ export const state = {
   activeTypes: [],      
   activeHabitats: [],
   activeDiets: [], 
+  activeAges: [],
   sortDir: "asc",
   currentPage: 1,
   perPage: 10,
@@ -42,6 +43,7 @@ export function loadSettingsFromLS() {
         state.activeTypes = parsed.activeTypes || [];
         state.activeHabitats = parsed.activeHabitats || [];
         state.activeDiets = parsed.activeDiets || [];
+        state.activeAges = parsed.activeAges || [];
         state.sortDir = parsed.sortDir || "asc";
         state.searchQuery = parsed.searchQuery || "";
         state.perPage = parsed.perPage || 10
@@ -56,6 +58,7 @@ export function saveSettingsToLS() {
       activeTypes: state.activeTypes,
       activeHabitats: state.activeHabitats,
       activeDiets: state.activeDiets,
+      activeAges: state.activeAges,
       sortDir: state.sortDir,
       searchQuery: state.searchQuery,
       perPage: state.perPage

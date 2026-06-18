@@ -113,15 +113,16 @@
               <button class="chip" data-filter="diet" data-value="Omnivore">Omnivore</button>
               <button class="chip" data-filter="diet" data-value="Insectivore">Insectivore</button>
             </div>
-          <div class="filter-group">
-            <span class="filter-label">Lifespan:</span>
-            <div class="age-range-wrap">
-              <input type="number" id="minAge" class="age-input" placeholder="Min" min="0">
-              <span class="age-separtor">-</span>
-              <input type="number" id="maxAge" class="age-input" placeholder="Max" min="0">
-              <button id="btnApplyAge" class="btn-age-apply">OK</button>
-            </div>
           </div>
+          <div class="filter-group">
+  <span class="filter-label">Lifespan:</span>
+  <div class="filter-chips" id="ageFilters">
+    <button class="chip active" data-filter="age" data-value="all">All</button>
+    <button class="chip" data-filter="age" data-value="0-5">0 - 5 yrs</button>
+    <button class="chip" data-filter="age" data-value="6-15">6 - 15 yrs</button>
+    <button class="chip" data-filter="age" data-value="16-50">16 - 50 yrs</button>
+    <button class="chip" data-filter="age" data-value="51+">50+ yrs</button>
+  </div>
             <button class="clear-all-btn" id="clearAllBtn" style="margin-left: auto;">
               <span style="color: red; margin-right: 4px;">●</span> Clear all
             </button>
@@ -162,7 +163,7 @@
       </div>
 
       <!-- Pagination -->
-<div class="pagination-container" id="paginationContainer">
+  <div class="pagination-container" id="paginationContainer">
         <span class="total-items" id="totalItemsText">Total — items</span>
         <div class="pagination" id="pagination"></div>
         <select class="per-page-select" id="perPageSelect">
