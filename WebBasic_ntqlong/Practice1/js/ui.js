@@ -28,12 +28,6 @@ export function syncUIWithState() {
   syncChips("dietFilters", state.activeDiets);
   syncChips("ageFilters", state.activeAges)
 
-  // const sortBtn = document.getElementById("sortBtn");
-  // if (sortBtn) {
-  //   sortBtn.setAttribute("data-dir", state.sortDir);
-  //   sortBtn.querySelector(".sort-arrow").textContent = state.sortDir === "asc" ? "↑" : "↓";
-  //   sortBtn.classList.toggle("active", state.sortDir === "desc");
-  // }
 
   const sortSelect = document.getElementById("sortSelect");
   if (sortSelect) sortSelect.value = state.sortDir;

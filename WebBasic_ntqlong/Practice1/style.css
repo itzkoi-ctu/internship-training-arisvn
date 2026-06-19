@@ -1,4 +1,4 @@
-/* ═══════════════════════════════════════════
+/* 
    ANIMAL EXPLORER — style.css
    Palette:
      --green-dark  : #1B4332  (navbar, footer)
@@ -12,7 +12,7 @@
      --text-light  : #718096
      --sage        : #A8C5A0  (tags)
      --shadow      : rgba(27,67,50,.12)
-   ═══════════════════════════════════════════ */
+    */
 
 /* ── Reset & Base ── */
 *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
@@ -41,6 +41,25 @@
 }
 
 html { scroll-behavior: smooth; }
+
+.logo {
+  width: 32px;              
+  height: 32px;            
+  object-fit: contain;    
+  transition: transform 0.3s ease; 
+}
+.brand-container {
+  display: inline-flex;
+  align-items: center;    
+  gap: 10px;              
+  font-weight: 700;        
+  font-size: 1.2rem;        
+  cursor: pointer;
+}
+.brand-container:hover .logo {
+  transform: scale(1.1) rotate(-5deg);
+}
+
 
 body {
   font-family: var(--font-body);
@@ -71,14 +90,14 @@ input, select, textarea { font-family: var(--font-body); }
 }
 .btn-primary:hover { background: var(--amber-hover); transform: translateY(-1px); }
 
-/* ══════════════════════════════════════════
+/*
    NAVBAR
-══════════════════════════════════════════ */
+*/
 .navbar {
   position: fixed;
   top: 0; left: 0; right: 0;
   z-index: 1000;
-  background: var(--green-dark);
+  background: var(--green-light);
   box-shadow: 0 2px 16px rgba(0,0,0,.25);
   transition: background var(--transition);
 }
@@ -159,7 +178,7 @@ input, select, textarea { font-family: var(--font-body); }
   flex-direction: column;
   gap: 4px;
   padding: 12px 24px 16px;
-  background: var(--green-dark);
+  background: var(--green-light);
   border-top: 1px solid rgba(255,255,255,.1);
 }
 .nav-mobile.open { display: flex; }
@@ -258,9 +277,9 @@ input, select, textarea { font-family: var(--font-body); }
   to   { transform: scaleX(-1) rotate( 1.5deg); }
 }
 
-/* ══════════════════════════════════════════
+/* 
    SEARCH SECTION
-══════════════════════════════════════════ */
+ */
 .search-section {
   background: transparent;
   padding: 0 0 14px; 
@@ -350,7 +369,7 @@ input, select, textarea { font-family: var(--font-body); }
 
 .filter-label {
   font-family: var(--font-body);
-  font-size: 0.85rem;
+  font-size: 1rem;
   font-weight: 700;
   color: #111827;
   min-width: 70px;
@@ -365,7 +384,7 @@ input, select, textarea { font-family: var(--font-body); }
   border-radius: 20px;
   border: 1.5px solid #D8E4DC;
   background: transparent;
-  font-size: .8rem;
+  font-size: .9rem;
   font-weight: 500;
   color: var(--text-mid);
   font-family: var(--font-body);
@@ -421,16 +440,16 @@ input, select, textarea { font-family: var(--font-body); }
   border-radius: 20px;
   border: none;
   background: none;
-  font-size: .8rem;
+  font-size: .9rem;
   font-weight: 500;
   color: #E53E3E;
   transition: background var(--transition);
 }
 .clear-all-btn:hover { background: #FFF5F5; }
 
-/* ══════════════════════════════════════════
+/* 
    LIST SECTION
-══════════════════════════════════════════ */
+ */
 .list-section { padding: 48px 0 80px; }
 
 .list-header {
@@ -580,7 +599,7 @@ width: 100%;
 
 .empty-state {
   text-align: center;
-  padding: 60px 24px; /* Giảm padding một chút cho cân đối với ảnh GIF */
+  padding: 60px 24px; 
 }
 
 .empty-icon { 
@@ -591,7 +610,7 @@ width: 100%;
   width: 140px; 
   height: auto;
   opacity: 0.9; 
-  border-radius: 16px; /* Bo góc nếu ảnh GIF là hình vuông */
+  border-radius: 16px; 
 }
 
 .empty-title { font-family: var(--font-display); font-size: 1.3rem; font-weight: 700; color: var(--text-mid); }
@@ -1093,11 +1112,11 @@ label {
 }
 .toast.error-toast { background: var(--red); }
 
-/* ══════════════════════════════════════════
+/* 
    FOOTER
-══════════════════════════════════════════ */
+ */
 .footer {
-  background: var(--green-dark);
+  background: var(--green-light);
   color: rgba(255,255,255,.55);
   text-align: center;
   padding: 22px 24px;
@@ -1109,14 +1128,14 @@ label {
  
   border: 0;
   height: 1px;
-  background: #ccc; /* Màu sắc của đường kẻ */
-  margin: 20px 0;    /* Khoảng cách trên và dưới đường kẻ */
+  background: #ccc; 
+  margin: 20px 0;    
 
 }
 
-/* ══════════════════════════════════════════
+/* 
    RESPONSIVE
-══════════════════════════════════════════ */
+ */
 @media (max-width: 900px) {
   .detail-card { grid-template-columns: 1fr; }
   .detail-emoji-wrap { min-height: 200px; font-size: 5rem; }

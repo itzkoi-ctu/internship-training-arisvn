@@ -22,7 +22,6 @@ export function showToast(msg, isError = false) {
   toastTimer = setTimeout(() => toast.classList.remove("show"), 3200);
 }
 
-// Bật/tắt Modal
 export function showModal(id) {
   document.getElementById(id).classList.remove("hidden");
   document.body.style.overflow = "hidden";

@@ -1,8 +1,7 @@
 /* ──────────────────────────────────────────
-   1. DEFAULT DATA (Tích hợp Tọa độ Bản đồ)
+   1. DEFAULT DATA 
 ────────────────────────────────────────── */
 export const DEFAULT_ANIMALS = [
-  // ── CÁC CON VẬT TỪ BẢN THIẾT KẾ ──
   {
     id: 101,
     name: "Jaguar",
@@ -11,7 +10,7 @@ export const DEFAULT_ANIMALS = [
     habitat: "Forest",
     diet: "Carnivore",
     emoji: "🐆",
-    image: "https://images.unsplash.com/photo-1550252133-72ce179795e8?w=600",
+    image: "https://reidparkzoo.org/wp-content/uploads/2025/01/bella-jaguar-close-up-focused-scaled.webp",
     description: "The jaguar is a large felid species native to the Americas, primarily inhabiting forests and grasslands. It is easily recognized by its distinctive orange coat with black rosettes and spots...",
     coordinates: [-3.4653, -62.2159] // Rừng Amazon, Brazil
   },
@@ -47,7 +46,7 @@ export const DEFAULT_ANIMALS = [
     habitat: "Forest",
     diet: "Omnivore",
     emoji: "🐒",
-    image: "https://upload.wikimedia.org/wikipedia/commons/thumb/4/42/015_Chimpanzee_at_Kibale_forest_National_Park_Photo_by_Giles_Laurent.jpg/250px-015_Chimpanzee_at_Kibale_forest_National_Park_Photo_by_Giles_Laurent.jpg",
+    image: "https://www.bornfree.org.uk/wp-content/uploads/2025/07/Sara-Jan-2022-1920x1080-1.jpg",
     description: "Chimpanzees have a slender body, long arms, and no tail. They have a hairless face, fingers, palms of the hands, and soles of the feet, and are highly intelligent.",
     coordinates: [-0.2280, 15.8277] // Lưu vực sông Congo, Châu Phi
   },
@@ -59,7 +58,7 @@ export const DEFAULT_ANIMALS = [
     habitat: "Grassland",
     diet: "Insectivore",
     emoji: "🐜",
-    image: null,
+    image: "https://s28164.pcdn.co/files/giant-anteater-1920x1080-2024-600x400.jpg",
     description: "Giant anteaters have a long, tubular snout, long tongue, and distinctive black stripe on their shoulders. They use their specialized claws to tear open anthills.",
     coordinates: [-19.3000, -57.0000] // Pantanal, Brazil
   },
@@ -71,7 +70,7 @@ export const DEFAULT_ANIMALS = [
     habitat: "Wetland", 
     diet: "Herbivore",
     emoji: "🦛",
-    image: "https://images.unsplash.com/photo-1588636733221-5f25a1f6a15c?w=600",
+    image: "https://animalfactguide.com/wp-content/uploads/2020/12/hippo.jpg",
     description: "Hippos have a massive body, short legs, and a large head with a broad mouth. They spend most of their time in water to keep cool in the hot African sun.",
     coordinates: [-19.2500, 22.5000] // Đồng bằng Okavango, Botswana
   },
@@ -133,7 +132,7 @@ export const DEFAULT_ANIMALS = [
     habitat: "Forest",
     diet: "Carnivore",
     emoji: "🐍",
-    image: "https://images.unsplash.com/photo-1629814407335-df4be4df542c?w=600",
+    image: "https://upload.wikimedia.org/wikipedia/commons/4/4d/12_-_The_Mystical_King_Cobra_and_Coffee_Forests.jpg",
     description: "The king cobra is the world's longest venomous snake, capable of reaching up to 5.5 metres. It is the only snake known to build nests for its eggs and actively guards them until they hatch.",
     coordinates: [10.8505, 76.2711] // Western Ghats, Ấn Độ
   },
@@ -157,7 +156,7 @@ export const DEFAULT_ANIMALS = [
     habitat: "Ocean",
     diet: "Omnivore",
     emoji: "🐠",
-    image: "https://images.unsplash.com/photo-1544551763-46a013bb70d5?w=600",
+    image: "https://upload.wikimedia.org/wikipedia/commons/thumb/a/ad/Amphiprion_ocellaris_%28Clown_anemonefish%29_by_Nick_Hobgood.jpg/1280px-Amphiprion_ocellaris_%28Clown_anemonefish%29_by_Nick_Hobgood.jpg",
     description: "Clownfish are famously known for their symbiotic relationship with sea anemones. Their bodies produce a special mucus that protects them from the anemone's stinging tentacles, giving them a safe home while they help keep the anemone clean.",
     coordinates: [-18.2871, 147.6992] // Great Barrier Reef, Úc
   },
@@ -169,7 +168,7 @@ export const DEFAULT_ANIMALS = [
     habitat: "Grassland",
     diet: "Carnivore",
     emoji: "🦅",
-    image: "https://images.unsplash.com/photo-1611689225620-3e70248bc0f0?w=600",
+    image: "https://www.allaboutbirds.org/guide/assets/photo/305364411-480px.jpg",
     description: "One of the most majestic birds of prey, golden eagles are renowned for their speed, agility, and powerful talons. They have been used in falconry for centuries and are national symbols in numerous countries.",
     coordinates: [57.1200, -4.7100] // Scottish Highlands, Scotland
   },
@@ -181,7 +180,7 @@ export const DEFAULT_ANIMALS = [
     habitat: "Savanna",
     diet: "Carnivore",
     emoji: "🐊",
-    image: "https://images.unsplash.com/photo-1521404175333-6625da651276?w=600",
+    image: "https://b-cdn.springnest.com/media/img/9u/1b4b1371.jpg?aspect_ratio=1200%3A630&width=1200",
     description: "Nile crocodiles are formidable apex predators and one of the largest reptiles in the world. Despite their sluggish appearance on land, they are capable of explosive bursts of speed and can take down wildebeest with ease.",
     coordinates: [15.5000, 32.5333] // Sông Nile, Sudan/Ai Cập
   },
@@ -217,7 +216,7 @@ export const DEFAULT_ANIMALS = [
     habitat: "Ocean",
     diet: "Carnivore",
     emoji: "🐙",
-    image: null,
+    image: "https://passportocean.com/wp-content/uploads/2019/05/blue-ringed-octopus-facts-min.jpg",
     description: "Despite being only the size of a golf ball, the blue-ringed octopus carries enough venom to kill 26 adult humans within minutes. Its vivid blue rings appear as a warning signal when it feels threatened.",
     coordinates: [-20.0000, 149.0000] // Bờ biển Thái Bình Dương, Úc
   },
@@ -229,7 +228,7 @@ export const DEFAULT_ANIMALS = [
     habitat: "Forest",
     diet: "Insectivore",
     emoji: "🐸",
-    image: "https://images.unsplash.com/photo-1550974514-48601878cfb1?w=600",
+    image: "https://leaphabitats.com/cdn/shop/articles/red-eyed_tree_frog.jpg?v=1648836812",
     description: "One of the most iconic images of the rainforest, the red-eyed tree frog uses its dazzling red eyes as a defence mechanism. The sudden flash of colour can startle predators, giving the frog a split-second to escape.",
     coordinates: [9.7489, -83.7534] // Rừng nhiệt đới Costa Rica
   },
@@ -253,7 +252,7 @@ export const DEFAULT_ANIMALS = [
     habitat: "Ocean",
     diet: "Herbivore",
     emoji: "🐟",
-    image: "https://images.unsplash.com/photo-1582998319967-df5e1c0d4a99?w=600",
+    image: "https://transcode-v2.app.engoo.com/image/fetch/f_auto,c_lfill,w_300,dpr_3/https://assets.app.engoo.com/organizations/5d2656f1-9162-461d-88c7-b2505623d8cb/images/5vgFAjM0u3TOIiHmMvf0Kn.jpeg",
     description: "Giant manta rays are the largest rays in the world, with wingspans reaching up to 7 metres. Despite their imposing size, they are gentle filter feeders, gliding through the ocean and consuming tiny plankton and small fish.",
     coordinates: [3.2028, 73.2207] // Vùng biển Maldives
   },
@@ -265,7 +264,7 @@ export const DEFAULT_ANIMALS = [
     habitat: "Forest",
     diet: "Carnivore",
     emoji: "🕷️",
-    image: "https://images.unsplash.com/photo-1620371350502-999e9a7d80a4?w=600",
+    image: "https://i.natgeofe.com/k/d499d81e-57f0-4ff3-b3dd-8627451beaeb/black-widow-leaves_3x2.jpg",
     description: "The black widow spider is famous for its glossy black body and distinctive red hourglass marking. Its venom is highly potent, though bites are rarely fatal to healthy humans.",
     coordinates: [35.0110, -115.4734] // Sa mạc Mojave, Mỹ
   },
@@ -277,7 +276,7 @@ export const DEFAULT_ANIMALS = [
     habitat: "Rainforest",
     diet: "Carnivore",
     emoji: "🦂",
-    image: "https://images.unsplash.com/photo-1613243555988-441166d4d6fd?w=600",
+    image: "https://davethebugguy.org/wp-content/uploads/2026/01/original.jpeg",
     description: "One of the largest scorpion species in the world, the emperor scorpion is generally docile and uses its powerful pincers more often than its sting when hunting prey.",
     coordinates: [7.5400, -5.5471] // Rừng nhiệt đới Bờ Biển Ngà, Châu Phi
   },
@@ -325,7 +324,7 @@ export const DEFAULT_ANIMALS = [
     habitat: "Rainforest",
     diet: "Carnivore",
     emoji: "🕷️",
-    image: "https://images.unsplash.com/photo-1502444330042-d1a1ddf9bb5b?w=600",
+    image: "https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcSEUdz3C1UHHviGQUDfSMPhFVvQN8rDwOBBTynLImL5MKTN65YTJ_XTszM&s=10",
     description: "The largest spider by mass in the world, capable of preying on insects, frogs, and small vertebrates.",
     coordinates: [4.8604, -58.9302] // Rừng nhiệt đới Guyana
   },
@@ -349,7 +348,7 @@ export const DEFAULT_ANIMALS = [
     habitat: "Forest",
     diet: "Carnivore",
     emoji: "🕷️",
-    image: "https://images.unsplash.com/photo-1567014467343-4687fb2be1d6?w=600",
+    image: "https://www.onegreenplanet.org/wp-content/uploads/2025/09/shutterstock_2519612597-e1759221484768.jpg",
     description: "Known for excellent vision and remarkable jumping ability.",
     coordinates: [39.0000, -80.0000] // Rừng ôn đới, Mỹ
   },
@@ -373,7 +372,7 @@ export const DEFAULT_ANIMALS = [
     habitat: "Grassland",
     diet: "Carnivore",
     emoji: "🕷️",
-    image: "https://images.unsplash.com/photo-1614088927909-54d5885fbf80?w=600",
+    image: "https://i.ytimg.com/vi/d_yYC5r8xMI/hq720.jpg?sqp=-oaymwEhCK4FEIIDSFryq4qpAxMIARUAAAAAGAElAADIQj0AgKJD&rs=AOn4CLD8mSut3FnOy-NMcifxnJZTAbT7RQ",
     description: "Famous for colorful courtship dances performed by males.",
     coordinates: [-33.8688, 151.2093] // Vùng bụi rậm Sydney, Úc
   },
@@ -469,7 +468,7 @@ export const DEFAULT_ANIMALS = [
     habitat: "Desert",
     diet: "Herbivore",
     emoji: "🦘",
-    image: "https://images.unsplash.com/photo-1531315630201-bb15abeb1653?w=600",
+    image: "https://www.worldanimalprotection.us/siteassets/images/wildlife/kangaroos/kangaroo-strong-getty.jpg",
     description: "Australia's largest marsupial and an exceptional jumper.",
     coordinates: [-23.6980, 133.8807] // Outback, Úc (gần Alice Springs)
   },
@@ -481,7 +480,7 @@ export const DEFAULT_ANIMALS = [
     habitat: "Rainforest",
     diet: "Herbivore",
     emoji: "🦥",
-    image: "https://images.unsplash.com/photo-1518131362479-913a4bc603ea?w=600",
+    image: "https://animalfactguide.com/wp-content/uploads/2015/09/sloth4_full.jpg",
     description: "A slow-moving mammal that spends most of its life hanging in trees.",
     coordinates: [9.7489, -83.7534] // Rừng mưa nhiệt đới Panama/Costa Rica
   },
@@ -493,7 +492,7 @@ export const DEFAULT_ANIMALS = [
     habitat: "Ocean",
     diet: "Carnivore",
     emoji: "🐋",
-    image: "https://images.unsplash.com/photo-1551244072-5d12893278ab?w=600",
+    image: "https://upload.wikimedia.org/wikipedia/commons/3/37/Killerwhales_jumping.jpg",
     description: "A highly intelligent apex predator often called the killer whale.",
     coordinates: [48.5000, -123.0000] // Vịnh Puget Sound, Thái Bình Dương
   },
@@ -529,7 +528,7 @@ export const DEFAULT_ANIMALS = [
     habitat: "Rainforest",
     diet: "Insectivore",
     emoji: "🐸",
-    image: "https://images.unsplash.com/photo-1601662528567-526cd06f6582?w=600",
+    image: "https://www.aquariumofpacific.org/images/olc/Anthony%E2%80%99s_Poison_Dart_Frog_1500_4_3.jpg",
     description: "Brightly colored frogs containing powerful skin toxins.",
     coordinates: [5.6946, -76.6611] // Chocó, Colombia
   },
@@ -553,7 +552,7 @@ export const DEFAULT_ANIMALS = [
     habitat: "Grassland",
     diet: "Carnivore",
     emoji: "🦗",
-    image: "https://images.unsplash.com/photo-1500331075727-b08d0e722513?w=600",
+    image: "https://upload.wikimedia.org/wikipedia/commons/1/10/Mantis_%28European%29.jpg",
     description: "An ambush predator with powerful grasping forelegs.",
     coordinates: [46.2276, 2.2137] // Phân bố toàn cầu (Mặc định: Châu Âu)
   },
@@ -565,7 +564,7 @@ export const DEFAULT_ANIMALS = [
     habitat: "Grassland",
     diet: "Herbivore",
     emoji: "🐝",
-    image: "https://images.unsplash.com/photo-1473186578172-c141e6798cf4?w=600",
+    image: "https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcRkA_9SgEHjypDIND35QoUHH0MM2jB4UHgzevhn1m-DGvhuWgVug9ADgmY&s=10",
     description: "A social insect vital for pollination and honey production.",
     coordinates: [39.8283, -98.5795] // Phân bố toàn cầu (Mặc định: Bắc Mỹ)
   },
