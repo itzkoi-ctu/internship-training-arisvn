@@ -23,7 +23,7 @@
   --green-light: #74C69D;
   --amber      : #D4A017;
   --amber-hover: #B8890F;
-  --cream      : #f3f3f3;
+  --cream      : #FAFBFC;
   --card-bg    : #FFFFFF;
   --text-dark  : #1A202C;
   --text-mid   : #4A5568;
@@ -481,7 +481,7 @@ input, select, textarea { font-family: var(--font-body); }
 }
 
 .animal-card {
-  background: #FFFFFF;
+  background: var(--cream);
   border-radius: 12px;
   border: 0px solid #F3F4F6;
   box-shadow: 0 4px 12px rgba(0,0,0,0.04);
@@ -542,7 +542,7 @@ width: 100%;
   display: flex;
   flex-direction: column;
   flex: 1;
-  background: #FFFFFF;
+  background: var(--cream);
   border-radius: 0 0 12px 12px; 
 }
 
@@ -573,7 +573,7 @@ width: 100%;
 }
 
 .tag {
-  background: #F3F4F6;
+  background: #eeeeee;
   color: #4B5563;
   padding: 4px 12px;
   border-radius: 20px;

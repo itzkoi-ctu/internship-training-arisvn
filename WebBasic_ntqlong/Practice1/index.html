@@ -1,27 +1,31 @@
 <!DOCTYPE html>
 <html lang="en">
+
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>Animal Explorer</title>
   <link rel="preconnect" href="https://fonts.googleapis.com" />
-  <link href="https://fonts.googleapis.com/css2?family=Quicksand:wght@400;500;600;700&family=Inter:wght@300;400;500;600&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet" />
+  <link
+    href="https://fonts.googleapis.com/css2?family=Quicksand:wght@400;500;600;700&family=Inter:wght@300;400;500;600&family=JetBrains+Mono:wght@400;500&display=swap"
+    rel="stylesheet" />
   <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" />
   <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
   <link rel="icon" type="image/png" href="./assets/habitat.png">
   <link rel="stylesheet" href="style.css" />
 </head>
+
 <body>
 
-  <!-- ══════════════ NAVBAR ══════════════ -->
+  <!--  NAVBAR-->
   <nav class="navbar" id="navbar">
     <div class="nav-inner">
       <a class="nav-brand" href="#hero">
         <span class="nav-logo">
-          
+
         </span>
         <span class="brand-container">
-          <img src="./assets//habitat.png" class="logo"/>
+          <img src="./assets//habitat.png" class="logo" />
           Animal Explorer
         </span>
       </a>
@@ -46,33 +50,28 @@
 
   <!-- ══════════════ HERO ══════════════ -->
   <section class="hero" id="hero">
-  <div class="background-track">
-    <img src="./assets/hero-bg.png" alt="background" />
-    <img src="./assets/hero-bg.png" alt="background" />
-  </div>
+    <div class="background-track">
+      <img src="./assets/hero-bg.png" alt="background" />
+      <img src="./assets/hero-bg.png" alt="background" />
+    </div>
 
-  <div class="hero-elephant">
-    <img src="./assets/elephants.gif" alt="Elephant" />
-  </div>
- 
-</section>
+    <div class="hero-elephant">
+      <img src="./assets/elephants.gif" alt="Elephant" />
+    </div>
+
+  </section>
 
   <!-- ══════════════ SEARCH & FILTER ══════════════ -->
   <section class="search-section" id="search-section">
     <div class="container">
-      
+
       <div class="search-card">
         <div class="search-bar-wrap">
           <span class="search-icon">
 
           </span>
-          <input
-            type="text"
-            id="searchInput"
-            class="search-input"
-            placeholder="Search for animals..."
-            autocomplete="off"
-          />
+          <input type="text" id="searchInput" class="search-input" placeholder="Search for animals..."
+            autocomplete="off" />
           <button class="search-clear" id="searchClear" title="Clear">✕</button>
         </div>
       </div>
@@ -104,7 +103,7 @@
               <button class="chip" data-filter="habitat" data-value="Grassland">Grassland</button>
               <button class="chip" data-filter="habitat" data-value="Mountain">Mountain</button>
               <button class="chip" data-filter="habitat" data-value="Urban">Urban</button>
-              
+
             </div>
           </div>
 
@@ -119,29 +118,30 @@
             </div>
           </div>
           <div class="filter-group">
-  <span class="filter-label">Lifespan:</span>
-  <div class="filter-chips" id="ageFilters">
-    <button class="chip active" data-filter="age" data-value="all">All</button>
-    <button class="chip" data-filter="age" data-value="0-5">0 - 5 yrs</button>
-    <button class="chip" data-filter="age" data-value="6-15">6 - 15 yrs</button>
-    <button class="chip" data-filter="age" data-value="16-50">16 - 50 yrs</button>
-    <button class="chip" data-filter="age" data-value="51+">50+ yrs</button>
-  </div>
+            <span class="filter-label">Lifespan:</span>
+            <div class="filter-chips" id="ageFilters">
+              <button class="chip active" data-filter="age" data-value="all">All</button>
+              <button class="chip" data-filter="age" data-value="0-5">0 - 5 yrs</button>
+              <button class="chip" data-filter="age" data-value="6-15">6 - 15 yrs</button>
+              <button class="chip" data-filter="age" data-value="16-50">16 - 50 yrs</button>
+              <button class="chip" data-filter="age" data-value="51+">50+ yrs</button>
+            </div>
             <button class="clear-all-btn" id="clearAllBtn" style="margin-left: auto;">
               <span style="color: red; margin-right: 4px;">●</span> Clear all
             </button>
-            </div> <div style="display: flex; justify-content: flex-end; margin-top: 12px; width: 100%;">
-          <select id="sortSelect" class="sort-select">
-            <option value="asc">↓↑ Sort: A → Z</option>
-            <option value="desc">↓↑ Sort: Z → A</option>
-          </select>
-        </div>
+          </div>
+          <div style="display: flex; justify-content: flex-end; margin-top: 12px; width: 100%;">
+            <select id="sortSelect" class="sort-select">
+              <option value="asc">↓↑ Sort: A → Z</option>
+              <option value="desc">↓↑ Sort: Z → A</option>
+            </select>
           </div>
         </div>
-              <hr class="hr">
-
       </div>
-      
+      <hr class="hr">
+
+    </div>
+
 
     </div>
   </section>
@@ -162,14 +162,15 @@
       <!-- Empty state -->
       <div class="empty-state hidden" id="emptyState">
         <div class="empty-icon">
-          <img src="https://media2.giphy.com/media/v1.Y2lkPTc5MGI3NjExa2I4bGFkY3VndW03NGY1Z3ljZ205amUxZWphN2diMDIzajl0NGltNyZlcD12MV9zdGlja2Vyc19zZWFyY2gmY3Q9cw/lG0Tw8fIGQb6w/giphy.webp">
+          <img
+            src="https://media2.giphy.com/media/v1.Y2lkPTc5MGI3NjExa2I4bGFkY3VndW03NGY1Z3ljZ205amUxZWphN2diMDIzajl0NGltNyZlcD12MV9zdGlja2Vyc19zZWFyY2gmY3Q9cw/lG0Tw8fIGQb6w/giphy.webp">
         </div>
         <p class="empty-title">No animals found</p>
         <p class="empty-sub">Try adjusting your search or filters.</p>
       </div>
 
       <!-- Pagination -->
-  <div class="pagination-container" id="paginationContainer">
+      <div class="pagination-container" id="paginationContainer">
         <span class="total-items" id="totalItemsText">Total — items</span>
         <div class="pagination" id="pagination"></div>
         <select class="per-page-select" id="perPageSelect">
@@ -179,14 +180,14 @@
           <option value="20">20 / page</option>
           <option value="30">30 / page</option>
         </select>
-      </div>    
+      </div>
     </div>
   </section>
 
   <!-- ══════════════ DETAIL VIEW ══════════════ -->
   <div class="modal-overlay hidden" id="detailOverlay">
     <div class="detail-modal" id="detailCard" role="dialog" aria-modal="true">
-        
+
     </div>
   </div>
 
@@ -250,11 +251,12 @@
         </div>
         <div class="form-group">
           <label for="fieldDesc">Description</label>
-          <textarea id="fieldDesc" class="form-input form-textarea" placeholder="Brief description of the animal…" rows="3"></textarea>
+          <textarea id="fieldDesc" class="form-input form-textarea" placeholder="Brief description of the animal…"
+            rows="3"></textarea>
         </div>
         <div class="form-group">
           <label for="fieldImg">Image Url</label>
-          <input type="text" id="fieldImg" class="form-input" placeholder="e.g. https://images.unspla..."  />
+          <input type="text" id="fieldImg" class="form-input" placeholder="e.g. https://images.unspla..." />
         </div>
       </div>
       <div class="modal-footer">
@@ -284,7 +286,8 @@
     <p>© 2026 Animal Explorer · InternUSE-Nguyen Tran Quang Long</p>
   </footer>
 
-  
-<script type="module" src="app.js"></script>
+
+  <script type="module" src="app.js"></script>
 </body>
+
 </html>

@@ -17,7 +17,7 @@ function init() {
   bindEvents();
 }
 
-function applyFilters() {
+function applyFilters(resetPage = true) {
   const q = state.searchQuery.toLowerCase().trim();
   let result = state.animals.filter(a => {
     if (state.activeTypes.length > 0 && !state.activeTypes.includes(a.type)) return false;
@@ -48,7 +48,9 @@ function applyFilters() {
   });
 
   state.filtered = result;
-  state.currentPage = 1; 
+  if(resetPage) {
+    state.currentPage = 1; 
+  }
 }
 
 function goPage(n) {
@@ -286,22 +288,25 @@ function saveAnimal() {
   if (!valid) return;
 
   const animalData = { name, type, age, habitat: habit || null, diet: diet || null, description: desc || null, image: image || "https://images.unsplash.com/photo-1564349683136-77e08dba1ef7?w=800&q=80" };
+  let savedId = null;
 
   if (state.editingId !== null) {
     const idx = state.animals.findIndex(x => x.id === state.editingId);
     if (idx !== -1) state.animals[idx] = { ...state.animals[idx], ...animalData };
+    savedId = state.editingId;
     showToast(` "${name}" updated!`);
   } else {
+    savedId = generateId();
     state.animals.unshift({ id: generateId(), ...animalData });
     showToast(` "${name}" added!`);
   }
 
   saveToLS();
   closeModal();
-  applyFilters();
+  applyFilters(false);
   renderAll();
 
-  if (state.currentDetailId !== null && state.editingId === state.currentDetailId) {
+  if (state.currentDetailId !== null && savedId === state.currentDetailId) {
     openDetail(state.currentDetailId);
   }
 }
@@ -331,7 +336,7 @@ function confirmDeleteAnimal() {
 
   if (state.currentDetailId === state.deletingId) closeDetail();
   state.deletingId = null;
-  applyFilters();
+  applyFilters(false);
   renderAll();
 }
 
