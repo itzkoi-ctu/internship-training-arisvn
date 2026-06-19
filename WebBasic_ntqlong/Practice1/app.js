@@ -248,7 +248,7 @@ function openEditModal(id) {
   document.getElementById("fieldHabitat").value = a.habitat ?? "";
   document.getElementById("fieldDiet").value    = a.diet    ?? "";
   document.getElementById("fieldDesc").value    = a.description ?? "";
-  document.getElementById("fieldEmoji").value   = a.emoji ?? "";
+  document.getElementById("fieldImg").value   = a.image ?? "";
   clearFieldErrors();
   showModal("modalOverlay");
 }
@@ -259,7 +259,7 @@ function closeModal() {
 }
 
 function clearModalForm() {
-  ["fieldName","fieldType","fieldAge","fieldHabitat","fieldDiet","fieldDesc","fieldEmoji"].forEach(id => { document.getElementById(id).value = ""; });
+  ["fieldName","fieldType","fieldAge","fieldHabitat","fieldDiet","fieldDesc","fieldImg"].forEach(id => { document.getElementById(id).value = ""; });
   clearFieldErrors();
 }
 
@@ -275,7 +275,7 @@ function saveAnimal() {
   const habit = document.getElementById("fieldHabitat").value;
   const diet  = document.getElementById("fieldDiet").value;
   const desc  = document.getElementById("fieldDesc").value.trim();
-  const emoji = document.getElementById("fieldEmoji").value.trim();
+  const image = document.getElementById("fieldImg").value.trim();
 
   let valid = true;
   clearFieldErrors();
@@ -285,7 +285,7 @@ function saveAnimal() {
   if (isNaN(age) || age < 0 || age > 200) { showFieldError("fieldAge", "errAge", "Enter a valid age (0–200)."); valid = false; }
   if (!valid) return;
 
-  const animalData = { name, type, age, habitat: habit || null, diet: diet || null, description: desc || null, emoji: emoji || "🐾" };
+  const animalData = { name, type, age, habitat: habit || null, diet: diet || null, description: desc || null, image: image || "https://images.unsplash.com/photo-1564349683136-77e08dba1ef7?w=800&q=80" };
 
   if (state.editingId !== null) {
     const idx = state.animals.findIndex(x => x.id === state.editingId);

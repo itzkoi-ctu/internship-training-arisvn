@@ -219,10 +219,8 @@ input, select, textarea { font-family: var(--font-body); }
 .hero-elephant img {
   width: clamp(360px, 22vw, 500px);
   display: block;
-  /* Mirror elephant: nhìn sang trái */
   transform: scaleX(-1);
   animation: elephantTilt 0.8s ease-in-out infinite alternate;
-  /* Đặt transform-origin ở đáy để tilt trông tự nhiên hơn */
   transform-origin: bottom center;
 }
 
@@ -669,12 +667,14 @@ width: 100%;
   background: #fff;
   border-radius: 16px;
   width: 100%;
+  display: flex;
   max-width: 800px;
   max-height: 90vh;
-  overflow-y: auto;
+  overflow: hidden;
   box-shadow: 0 24px 64px rgba(0,0,0,.22);
   animation: modalUp .28s cubic-bezier(.4,0,.2,1);
   position: relative;
+  flex-direction: column;
 }
 
 .detail-close-btn {
@@ -710,6 +710,7 @@ width: 100%;
   position: relative; 
   overflow: hidden;
   border-radius: 16px 16px 0 0;
+  flex-shrink: 0;
 }
 
 
@@ -778,6 +779,9 @@ width: 100%;
 }
 .detail-body {
   padding: 24px 32px 36px;
+  overflow-y: auto;
+  flex: 1;
+  min-height: 0;
 }
 
 .detail-name {
