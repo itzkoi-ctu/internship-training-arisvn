@@ -67,12 +67,27 @@ function initEvents() {
 
   /* Pagination */
 
+  qs('#pagination').addEventListener('click', e => {
+    const btn = e.target.closest('button[data-page]');
+    if (!btn || btn.disabled) return;
+    const val = btn.dataset.page;
+    const totalPages = Math.ceil(state.filtered.length / state.pageSize);
+    if (val === 'prev') state.currentPage = Math.max(1, state.currentPage - 1);
+    else if (val === 'next') state.currentPage = Math.min(totalPages, state.currentPage + 1);
+    else state.currentPage = +val;
+
+    saveToStorage();
+    renderAllWithFeedback({
+      retainScroll: false,
+      afterRender: () => qs('#danh-sach').scrollIntoView({ behavior: 'smooth', block: 'start' })
+    });
+  });
 
 
-  
+
   qs('#closeConfirmModal').addEventListener('click', () => closeModal('confirmModal'));
-  qs('#cancelDeleteBtn').addEventListener('click',   () => closeModal('confirmModal'));
-  qs('#confirmDeleteBtn').addEventListener('click',  confirmDelete);
+  qs('#cancelDeleteBtn').addEventListener('click', () => closeModal('confirmModal'));
+  qs('#confirmDeleteBtn').addEventListener('click', confirmDelete);
   /* Detail modal buttons */
   qs('#closeDetailModal').addEventListener('click', () => closeModal('detailModal'));
   qs('#detailEditBtn').addEventListener('click', e => {
@@ -87,6 +102,7 @@ function initEvents() {
   /* Form modal */
   qs('#closeFormModal').addEventListener('click', () => closeModal('formModal'));
   qs('#cancelFormBtn').addEventListener('click', () => closeModal('formModal'));
+  qs('#saveFormBtn').addEventListener('click', savePlant);
 
   qs('#fieldPrice').addEventListener('input', e => {
     formatCurrencyField(e.target);

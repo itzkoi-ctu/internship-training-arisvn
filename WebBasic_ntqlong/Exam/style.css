@@ -431,6 +431,7 @@ tr:hover td { background: #f0faf3; }
   font-size: .72rem;
   font-weight: 700;
   white-space: nowrap;
+
 }
 .badge-indoor  { background: #e8f5e9; color: #2e7d32; }
 .badge-outdoor { background: #fff3e0; color: #e65100; }

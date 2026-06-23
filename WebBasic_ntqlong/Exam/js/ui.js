@@ -271,7 +271,53 @@ function clearFormErrors() {
     });
 }
 
+function validateForm() {
+    clearFormErrors();
+    let valid = true;
+    const name = qs('#fieldName').value.trim();
+    const cat = qs('#fieldCat').value;
+    const price = parseCurrencyInput(qs('#fieldPrice').value);
+    const date = qs('#fieldDate').value;
 
+    if (!name) { setError('errName', 'fieldName', 'Tên cây không được để trống.'); valid = false; }
+    if (!cat) { setError('errCat', 'fieldCat', 'Vui lòng chọn danh mục.'); valid = false; }
+    if (!price || Number.isNaN(price) || price <= 0) { setError('errPrice', 'fieldPrice', 'Giá phải là số dương.'); valid = false; }
+    if (!date) { setError('errDate', 'fieldDate', 'Ngày trồng không được để trống.'); valid = false; }
+    return valid;
+}
+
+function setError(errId, fieldId, msg) {
+    const errEl = qs(`#${errId}`);
+    const fieldEl = qs(`#${fieldId}`);
+    if (errEl) errEl.textContent = msg;
+    if (fieldEl) fieldEl.classList.add('invalid');
+}
+
+function savePlant() {
+    if (!validateForm()) return;
+    const name = qs('#fieldName').value.trim();
+    const cat = qs('#fieldCat').value;
+    const price = Math.round(parseCurrencyInput(qs('#fieldPrice').value));
+    const date = qs('#fieldDate').value;
+    const desc = qs('#fieldDesc').value.trim();
+    const image = qs('#fieldImg').value.trim();
+
+    if (state.editingId !== null) {
+        const idx = state.plants.findIndex(p => p.id === state.editingId);
+        if (idx !== -1) {
+            state.plants[idx] = { ...state.plants[idx], name, category: cat, price, datePlanted: date, description: desc, image };
+        }
+        showToast('✅ Đã cập nhật cây thành công!');
+    } else {
+        const newPlant = { id: state.nextId++, name, category: cat, price, datePlanted: date, description: desc, image };
+        state.plants.push(newPlant);
+        state.currentPage = Math.ceil(state.plants.length / state.pageSize);
+        showToast('🌱 Đã thêm cây mới thành công!');
+    }
+    saveToStorage();
+    closeModal('formModal');
+    applyFilters({ retainScroll: true });
+}
 
 function openDeleteConfirm(id) {
     const plant = findPlant(id);
