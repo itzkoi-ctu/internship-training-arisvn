@@ -63,6 +63,18 @@ function renderStats() {
     qs('#statIndoor').textContent = state.plants.filter(p => p.category === 'indoor').length;
     qs('#statOutdoor').textContent = state.plants.filter(p => p.category === 'outdoor').length;
     qs('#statFruit').textContent = state.plants.filter(p => p.category === 'fruit').length;
+
+    const statLastest = qs('#statLatest');
+    if(statLastest) {
+        if(state.plants.length > 0){
+            const latestPlant = state.plants.reduce((max, p) => p.id > max.id ? p : max, state.plants[0]);
+            statLastest.textContent = latestPlant.name;
+            statLastest.title = latestPlant.name;
+
+        }else{
+            statLastest.textContent= "-"
+        }
+    }
 }
 
 function renderTable() {
