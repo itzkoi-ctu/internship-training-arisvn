@@ -32,7 +32,7 @@ function initEvents() {
 
   /* View toggle */
   qs('#btnTableView').addEventListener('click', () => setView('table'));
-  qs('#btnGridView').addEventListener('click',  () => setView('grid'));
+  qs('#btnGridView').addEventListener('click', () => setView('grid'));
 
   /* Filter pills */
   qs('.filter-pills').addEventListener('click', e => {
@@ -40,24 +40,20 @@ function initEvents() {
     if (!pill) return;
     qsAll('.pill').forEach(p => p.classList.remove('active'));
     pill.classList.add('active');
-    state.category    = pill.dataset.cat;
+    state.category = pill.dataset.cat;
     state.currentPage = 1;
     applyFilters({ retainScroll: true });
   });
 
   /* Add plant buttons */
   qs('#openAddModal').addEventListener('click', openAddModal);
-//   qs('#navAddBtn').addEventListener('click', e => {
-//     e.preventDefault();
-//     openAddModal();
-//     closeNavMenu();
-//   });
+
 
   qs('#openAddModalSection')?.addEventListener('click', openAddModal);
-qs('#navSearchBtn').addEventListener('click', e => {
-    e.preventDefault(); 
-    
-    closeNavMenu(); 
+  qs('#navSearchBtn').addEventListener('click', e => {
+    e.preventDefault();
+
+    closeNavMenu();
 
     qs('#danh-sach').scrollIntoView({ behavior: 'smooth', block: 'start' });
 
@@ -67,11 +63,16 @@ qs('#navSearchBtn').addEventListener('click', e => {
   });
   /* Table & Grid click delegation */
   qs('#tableBody').addEventListener('click', onListClick);
-  qs('#gridView').addEventListener('click',  onListClick);
+  qs('#gridView').addEventListener('click', onListClick);
 
   /* Pagination */
 
 
+
+  
+  qs('#closeConfirmModal').addEventListener('click', () => closeModal('confirmModal'));
+  qs('#cancelDeleteBtn').addEventListener('click',   () => closeModal('confirmModal'));
+  qs('#confirmDeleteBtn').addEventListener('click',  confirmDelete);
   /* Detail modal buttons */
   qs('#closeDetailModal').addEventListener('click', () => closeModal('detailModal'));
   qs('#detailEditBtn').addEventListener('click', e => {
@@ -85,8 +86,7 @@ qs('#navSearchBtn').addEventListener('click', e => {
 
   /* Form modal */
   qs('#closeFormModal').addEventListener('click', () => closeModal('formModal'));
-  qs('#cancelFormBtn').addEventListener('click',  () => closeModal('formModal'));
-  qs('#saveFormBtn').addEventListener('click', savePlant);
+  qs('#cancelFormBtn').addEventListener('click', () => closeModal('formModal'));
 
   qs('#fieldPrice').addEventListener('input', e => {
     formatCurrencyField(e.target);
@@ -112,7 +112,7 @@ qs('#navSearchBtn').addEventListener('click', e => {
   /* Keyboard Shortcuts */
   document.addEventListener('keydown', e => {
     if (e.key === 'Escape') {
-      ['confirmModal','formModal','detailModal'].forEach(id => {
+      ['confirmModal', 'formModal', 'detailModal'].forEach(id => {
         const el = qs(`#${id}`);
         if (el && el.style.display !== 'none') closeModal(id);
       });
@@ -120,7 +120,7 @@ qs('#navSearchBtn').addEventListener('click', e => {
   });
 
   /* Enter key in form */
-  qs('#fieldName').addEventListener('keydown',  e => { if (e.key === 'Enter') qs('#fieldCat').focus(); });
+  qs('#fieldName').addEventListener('keydown', e => { if (e.key === 'Enter') qs('#fieldCat').focus(); });
   qs('#fieldPrice').addEventListener('keydown', e => { if (e.key === 'Enter') qs('#fieldDate').focus(); });
 }
 
@@ -130,7 +130,7 @@ function onListClick(e) {
 
   if (action) {
     const id = +action.dataset.id;
-    if (action.dataset.action === 'edit')   openEditModal(id);
+    if (action.dataset.action === 'edit') openEditModal(id);
     if (action.dataset.action === 'delete') openDeleteConfirm(id);
     return;
   }
