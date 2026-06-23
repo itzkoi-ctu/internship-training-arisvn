@@ -5,17 +5,19 @@ const STORAGE_KEY = 'plantManager_plants_v1';
    STATE
  */
 const state = {
-  plants: [],         
-  filtered: [],        
+  plants: [],
+  filtered: [],
   currentPage: 1,
   pageSize: 5,
-  viewMode: 'table',    
+  viewMode: 'table',
   search: '',
   category: 'all',     // 'all' | 'indoor' | 'outdoor' | 'fruit'
   sort: 'name-az',
-  editingId: null,     
+  editingId: null,
   deletingId: null,
   nextId: null,
+  dateFrom: '',
+  dateTo: ''
 };
 
 /* 
@@ -27,12 +29,14 @@ function loadFromStorage() {
     if (raw) {
       const data = JSON.parse(raw);
       state.plants = data.plants || [];
-      state.nextId  = data.nextId  || (maxId(state.plants) + 1);
+      state.nextId = data.nextId || (maxId(state.plants) + 1);
       if (data.viewMode) state.viewMode = data.viewMode;
       if (data.search !== undefined) state.search = data.search;
       if (data.category) state.category = data.category;
       if (data.sort) state.sort = data.sort;
       if (data.currentPage) state.currentPage = data.currentPage;
+      if (data.dateFrom !== undefined) state.dateFrom = data.dateFrom;
+      if (data.dateTo !== undefined) state.dateTo = data.dateTo;
     } else {
       state.plants = DEFAULT_PLANTS.map(p => ({ ...p }));
       state.nextId = maxId(state.plants) + 1;
@@ -53,7 +57,9 @@ function saveToStorage() {
       search: state.search,
       category: state.category,
       sort: state.sort,
-      currentPage: state.currentPage
+      currentPage: state.currentPage,
+      dateFrom: state.dateFrom,
+      dateTo: state.dateTo
     }));
   } catch (e) {
     console.warn('localStorage không khả dụng:', e);
@@ -73,11 +79,16 @@ function applyFilters(renderOptions = {}) {
 
   let result = state.plants.filter(p => {
     const matchCat = cat === 'all' || p.category === cat;
-    const matchQ   = !q
+    const matchQ = !q
       || p.name.toLowerCase().includes(q)
       || categoryLabel(p.category).toLowerCase().includes(q);
-    return matchCat && matchQ;
+
+    let matchDate = true;
+    if (state.dateFrom && p.datePlanted < state.dateFrom) matchDate = false;
+    if (state.dateTo && p.datePlanted > state.dateTo) matchDate = false;
+    return matchCat && matchQ && matchDate;
   });
+
 
   // sort
   result = sortPlants(result, state.sort);
@@ -94,13 +105,13 @@ function applyFilters(renderOptions = {}) {
 function sortPlants(arr, mode) {
   return [...arr].sort((a, b) => {
     switch (mode) {
-      case 'name-az':    return a.name.localeCompare(b.name, 'vi');
-      case 'name-za':    return b.name.localeCompare(a.name, 'vi');
-      case 'price-asc':  return a.price - b.price;
+      case 'name-az': return a.name.localeCompare(b.name, 'vi');
+      case 'name-za': return b.name.localeCompare(a.name, 'vi');
+      case 'price-asc': return a.price - b.price;
       case 'price-desc': return b.price - a.price;
-      case 'date-new':   return new Date(b.datePlanted) - new Date(a.datePlanted);
-      case 'date-old':   return new Date(a.datePlanted) - new Date(b.datePlanted);
-      default:           return 0;
+      case 'date-new': return new Date(b.datePlanted) - new Date(a.datePlanted);
+      case 'date-old': return new Date(a.datePlanted) - new Date(b.datePlanted);
+      default: return 0;
     }
   });
 }

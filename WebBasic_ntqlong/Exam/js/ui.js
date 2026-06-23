@@ -65,14 +65,14 @@ function renderStats() {
     qs('#statFruit').textContent = state.plants.filter(p => p.category === 'fruit').length;
 
     const statLastest = qs('#statLatest');
-    if(statLastest) {
-        if(state.plants.length > 0){
+    if (statLastest) {
+        if (state.plants.length > 0) {
             const latestPlant = state.plants.reduce((max, p) => p.id > max.id ? p : max, state.plants[0]);
             statLastest.textContent = latestPlant.name;
             statLastest.title = latestPlant.name;
 
-        }else{
-            statLastest.textContent= "-"
+        } else {
+            statLastest.textContent = "-"
         }
     }
 }
@@ -293,7 +293,7 @@ function validateForm() {
 
     if (!name) { setError('errName', 'fieldName', 'Tên cây không được để trống.'); valid = false; }
     if (!cat) { setError('errCat', 'fieldCat', 'Vui lòng chọn danh mục.'); valid = false; }
-    if (!price || Number.isNaN(price) || price <= 0) { setError('errPrice', 'fieldPrice', 'Giá phải là số dương.'); valid = false; }
+    if (!price || Number.isNaN(price) || price < 1000) { setError('errPrice', 'fieldPrice', 'Giá phải từ 1.000 trở lên.'); valid = false; }
     if (!date) { setError('errDate', 'fieldDate', 'Ngày trồng không được để trống.'); valid = false; }
     return valid;
 }
@@ -368,7 +368,7 @@ function closeModal(id) {
 }
 
 function onOverlayClick(e) {
-   return;
+    return;
 }
 
 function updateImgPreview(url) {

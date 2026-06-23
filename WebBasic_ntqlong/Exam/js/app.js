@@ -45,6 +45,17 @@ function initEvents() {
     applyFilters({ retainScroll: true });
   });
 
+  qs('#filterDateFrom').addEventListener('change', e => {
+    state.dateFrom = e.target.value;
+    state.currentPage = 1;
+    applyFilters({ retainScroll: true })
+  })
+  qs('#filterDateTo').addEventListener('change', e => {
+    state.dateTo = e.target.value;
+    state.currentPage = 1;
+    applyFilters({ retainScroll: true })
+  })
+
   /* Add plant buttons */
   qs('#openAddModal').addEventListener('click', openAddModal);
 
@@ -160,6 +171,8 @@ function syncUIWithState() {
 
   qs('#sortSelect').value = state.sort;
 
+  qs('#filterDateFrom').value = state.dateFrom;
+  qs('#filterDateTo').value = state.dateTo;
   qsAll('.pill').forEach(p => p.classList.remove('active'));
   const activePill = qs(`.pill[data-cat="${state.category}"]`);
   if (activePill) activePill.classList.add('active');
