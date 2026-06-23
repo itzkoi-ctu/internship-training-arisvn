@@ -1,17 +1,25 @@
+/* 
+   EVENT LISTENERS & INIT
+    */
 function initEvents() {
+  const debouncedSearch = debounce(() => {
+    applyFilters({ retainScroll: true });
+  }, 300);
+
   /* Search */
   qs('#searchInput').addEventListener('input', e => {
     state.search = e.target.value;
     state.currentPage = 1;
     qs('#searchClear').style.display = state.search ? '' : 'none';
-    applyFilters();
+    debouncedSearch();
   });
   qs('#searchClear').addEventListener('click', () => {
+    debouncedSearch.cancel();
     qs('#searchInput').value = '';
     state.search = '';
     qs('#searchClear').style.display = 'none';
     state.currentPage = 1;
-    applyFilters();
+    applyFilters({ retainScroll: true });
     qs('#searchInput').focus();
   });
 
@@ -19,7 +27,7 @@ function initEvents() {
   qs('#sortSelect').addEventListener('change', e => {
     state.sort = e.target.value;
     state.currentPage = 1;
-    applyFilters();
+    applyFilters({ retainScroll: true });
   });
 
   /* View toggle */
@@ -34,24 +42,35 @@ function initEvents() {
     pill.classList.add('active');
     state.category    = pill.dataset.cat;
     state.currentPage = 1;
-    applyFilters();
+    applyFilters({ retainScroll: true });
   });
 
   /* Add plant buttons */
   qs('#openAddModal').addEventListener('click', openAddModal);
-  qs('#navAddBtn').addEventListener('click', e => {
-    e.preventDefault();
-    openAddModal();
-    closeNavMenu();
-  });
-  qs('#openAddModalSection')?.addEventListener('click', openAddModal);
+//   qs('#navAddBtn').addEventListener('click', e => {
+//     e.preventDefault();
+//     openAddModal();
+//     closeNavMenu();
+//   });
 
+  qs('#openAddModalSection')?.addEventListener('click', openAddModal);
+qs('#navSearchBtn').addEventListener('click', e => {
+    e.preventDefault(); 
+    
+    closeNavMenu(); 
+
+    qs('#danh-sach').scrollIntoView({ behavior: 'smooth', block: 'start' });
+
+    setTimeout(() => {
+      qs('#searchInput').focus();
+    }, 300);
+  });
   /* Table & Grid click delegation */
   qs('#tableBody').addEventListener('click', onListClick);
   qs('#gridView').addEventListener('click',  onListClick);
 
   /* Pagination */
-  
+
 
   /* Detail modal buttons */
   qs('#closeDetailModal').addEventListener('click', () => closeModal('detailModal'));
@@ -64,6 +83,14 @@ function initEvents() {
     openDeleteConfirm(+e.currentTarget.dataset.id);
   });
 
+  /* Form modal */
+  qs('#closeFormModal').addEventListener('click', () => closeModal('formModal'));
+  qs('#cancelFormBtn').addEventListener('click',  () => closeModal('formModal'));
+  qs('#saveFormBtn').addEventListener('click', savePlant);
+
+  qs('#fieldPrice').addEventListener('input', e => {
+    formatCurrencyField(e.target);
+  });
 
   /* Image URL input preview */
   qs('#fieldImg').addEventListener('input', e => {
@@ -96,6 +123,7 @@ function initEvents() {
   qs('#fieldName').addEventListener('keydown',  e => { if (e.key === 'Enter') qs('#fieldCat').focus(); });
   qs('#fieldPrice').addEventListener('keydown', e => { if (e.key === 'Enter') qs('#fieldDate').focus(); });
 }
+
 function onListClick(e) {
   const action = e.target.closest('[data-action]');
   const nameEl = e.target.closest('[data-id]:not([data-action])');
@@ -125,11 +153,12 @@ function closeNavMenu() {
   qs('#navLinks').classList.remove('open');
 }
 
-
 function init() {
   loadFromStorage();
   syncUIWithState();
   initEvents();
+  setView(state.viewMode, { render: false });
+  applyFilters({ loading: false, retainScroll: false });
 }
 
 // Khởi chạy ứng dụng
