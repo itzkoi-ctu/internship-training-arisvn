@@ -56,6 +56,21 @@ function initEvents() {
     applyFilters({ retainScroll: true })
   })
 
+
+   qs('#filterPriceMin').addEventListener('input', e => {
+    formatCurrencyField(e.target);
+    state.priceMin = e.target.value;
+    state.currentPage = 1;
+    debouncedSearch();
+  });
+
+  qs('#filterPriceMax').addEventListener('input', e => {
+    formatCurrencyField(e.target);
+    state.priceMax = e.target.value;
+    state.currentPage = 1;
+    debouncedSearch();
+  });
+
   /* Add plant buttons */
   qs('#openAddModal').addEventListener('click', openAddModal);
 
@@ -131,7 +146,7 @@ function initEvents() {
     qs('#navLinks').classList.toggle('open');
   });
 
-  /* Close nav on link click (mobile) */
+  /* Close nav on link click  */
   qsAll('.nav-link').forEach(link => {
     link.addEventListener('click', closeNavMenu);
   });
@@ -173,6 +188,12 @@ function syncUIWithState() {
 
   qs('#filterDateFrom').value = state.dateFrom;
   qs('#filterDateTo').value = state.dateTo;
+
+  qs('#filterPriceMin').value = state.priceMin || '';
+  qs('#filterPriceMax').value = state.priceMax || '';
+
+
+
   qsAll('.pill').forEach(p => p.classList.remove('active'));
   const activePill = qs(`.pill[data-cat="${state.category}"]`);
   if (activePill) activePill.classList.add('active');
@@ -190,5 +211,4 @@ function init() {
   applyFilters({ loading: false, retainScroll: false });
 }
 
-// Khởi chạy ứng dụng
 document.addEventListener('DOMContentLoaded', init);

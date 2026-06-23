@@ -88,7 +88,7 @@ const DEFAULT_PLANTS = [
     price: 45000,
     datePlanted: '2026-05-01',
     description: 'Hoa cúc vạn thọ màu vàng cam rực rỡ, thường trồng dịp Tết. Dễ trồng, hoa bền màu.',
-    image: 'https://images.unsplash.com/photo-1490750967868-88df5691a461?w=600&q=80'
+    image: 'https://cdn2.fptshop.com.vn/unsafe/1920x0/filters:format(webp):quality(75)/cuc_van_tho_dbb3f2eb18.jpg'
   },
   {
     id: 11,

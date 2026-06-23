@@ -27,7 +27,7 @@
     <div class="container">
       <p class="hero-eyebrow">Quản lý vườn cây của bạn</p>
       <h1 class="hero-title">🌿 Plant Manager</h1>
-      <p class="hero-sub">Theo dõi, chăm sóc và quản lý toàn bộ danh sách cây cảnh một cách dễ dàng.</p>
+      <p class="hero-sub">Vườn cây ARIS.</p>
       <div class="hero-stats" id="heroStats">
         <div class="stat-item"><span class="stat-num" id="statTotal">0</span><span class="stat-label">Tổng cây</span>
         </div>
@@ -37,8 +37,8 @@
             trời</span></div>
         <div class="stat-item"><span class="stat-num" id="statFruit">0</span><span class="stat-label">Cây ăn quả</span>
         </div>
-        <div class="stat-item"><span class="stat-num" id="statLatest">-</span><span class="stat-label">Mới thêm
-            nhất</span></div>
+        <div class="stat-item"><span class="stat-num" id="statLatest">-</span><span class="stat-label">Vừa được
+            thêm</span></div>
 
       </div>
     </div>
@@ -63,6 +63,12 @@
             <input type="date" id="filterDateTo" title="Đến ngày" />
           </div>
 
+          <div class="price-filter">
+            <input type="text" id="filterPriceMin" placeholder="Giá từ..." aria-label="Giá từ" autocomplete="off" />
+            <span class="price-sep">-</span>
+            <input type="text" id="filterPriceMax" placeholder="Đến..." aria-label="Giá đến" autocomplete="off" />
+          </div>
+
           <select id="sortSelect" aria-label="Sắp xếp">
             <option value="name-az">Tên A → Z</option>
             <option value="name-za">Tên Z → A</option>
@@ -77,6 +83,9 @@
           </div>
           <button class="btn btn-primary" id="openAddModal">➕ Thêm cây</button>
         </div>
+
+
+
 
         <!-- Filter pills -->
         <div class="filter-pills" role="group" aria-label="Lọc theo danh mục">

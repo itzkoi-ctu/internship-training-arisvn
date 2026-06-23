@@ -204,9 +204,9 @@ function setView(mode, options = {}) {
     }
 }
 
-/* ══════════════════════════════════════════════
+/* 
    MODALS
-   ══════════════════════════════════════════════ */
+   */
 function openDetailModal(id) {
     const plant = findPlant(id);
     if (!plant) return;
@@ -319,7 +319,7 @@ function savePlant() {
         if (idx !== -1) {
             state.plants[idx] = { ...state.plants[idx], name, category: cat, price, datePlanted: date, description: desc, image };
         }
-        showToast('✅ Đã cập nhật cây thành công!');
+        showToast(' Đã cập nhật cây thành công!');
     } else {
         const newPlant = { id: state.nextId++, name, category: cat, price, datePlanted: date, description: desc, image };
         state.plants.push(newPlant);
@@ -349,7 +349,7 @@ function confirmDelete() {
     state.deletingId = null;
     closeModal('confirmModal');
     applyFilters({ retainScroll: true });
-    showToast(`🗑️ Đã xóa "${name}".`, 'warn');
+    showToast(`Đã xóa "${name}".`, 'warn');
 }
 
 function openModal(id) {

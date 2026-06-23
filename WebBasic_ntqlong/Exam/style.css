@@ -319,6 +319,30 @@ body {
   color: var(--text-muted)
 }
 
+.price-filter {
+  display: flex;
+  align-items: center;
+  gap: 0.4rem;
+}
+.price-filter input[type="text"] {
+  width: 90px; /* Độ rộng nhỏ gọn cho ô nhập giá */
+  padding: 0.55rem;
+  border: 1px solid var(--border);
+  border-radius: var(--radius-sm);
+  font-size: 0.85rem;
+  outline: none;
+  background: var(--white);
+  color: var(--text);
+  transition: border-color var(--transition);
+  font-family: inherit;
+}
+.price-filter input[type="text"]:focus {
+  border-color: var(--green-mid);
+}
+.price-sep {
+  font-size: 0.85rem;
+  color: var(--text-muted);
+}
 /* sort select */
 select {
   padding: .6rem 1rem;
@@ -463,6 +487,9 @@ select:focus {
   background: var(--green-pale);
   color: var(--green-dark);
 }
+
+
+
 
 /* result info */
 .result-info {
@@ -668,7 +695,7 @@ tr:hover td {
 
 .card-img-wrap {
   width: 100%;
-  height: 150px;
+  height: 180px;
   background: var(--green-pale);
   display: flex;
   align-items: center;
@@ -860,7 +887,7 @@ tr:hover td {
 /* detail modal */
 .modal-img {
   width: 100%;
-  height: 200px;
+  height: 300px;
   object-fit: cover;
   border-radius: var(--radius-md);
   margin-bottom: 1.25rem;
@@ -1248,6 +1275,9 @@ footer {
     left: 1rem;
   }
 
+  .card-img-wrap {
+    height: 150px;
+  }
   .toast {
     max-width: 100%;
   }
@@ -1259,7 +1289,6 @@ footer {
   }
 }
 
-/* Reduce motion */
 @media (prefers-reduced-motion: reduce) {
 
   *,

@@ -17,7 +17,9 @@ const state = {
   deletingId: null,
   nextId: null,
   dateFrom: '',
-  dateTo: ''
+  dateTo: '',
+  priceMin: '',
+  priceMax: ''
 };
 
 /* 
@@ -37,6 +39,9 @@ function loadFromStorage() {
       if (data.currentPage) state.currentPage = data.currentPage;
       if (data.dateFrom !== undefined) state.dateFrom = data.dateFrom;
       if (data.dateTo !== undefined) state.dateTo = data.dateTo;
+
+      if (data.priceMin !== undefined) state.priceMin = data.priceMin;
+      if (data.priceMax !== undefined) state.priceMax = data.priceMax;
     } else {
       state.plants = DEFAULT_PLANTS.map(p => ({ ...p }));
       state.nextId = maxId(state.plants) + 1;
@@ -59,7 +64,9 @@ function saveToStorage() {
       sort: state.sort,
       currentPage: state.currentPage,
       dateFrom: state.dateFrom,
-      dateTo: state.dateTo
+      dateTo: state.dateTo,
+      priceMin: state.priceMin,
+      priceMax: state.priceMax
     }));
   } catch (e) {
     console.warn('localStorage không khả dụng:', e);
@@ -86,7 +93,18 @@ function applyFilters(renderOptions = {}) {
     let matchDate = true;
     if (state.dateFrom && p.datePlanted < state.dateFrom) matchDate = false;
     if (state.dateTo && p.datePlanted > state.dateTo) matchDate = false;
-    return matchCat && matchQ && matchDate;
+
+    let matchPrice = true;
+    if (state.priceMin) {
+      const minVal = parseCurrencyInput(state.priceMin);
+      if (p.price < minVal) matchPrice = false;
+    }
+    if (state.priceMax) {
+      const maxVal = parseCurrencyInput(state.priceMax);
+      if (p.price > maxVal) matchPrice = false;
+    }
+    return matchCat && matchQ && matchDate && matchPrice;
+
   });
 
 
