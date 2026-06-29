@@ -1,4 +1,24 @@
 package training.javaweb.practice.dto.response;
 
-public class ApiResponse {
+
+import lombok.Data;
+
+@Data
+public class ApiResponse<T> {
+    private int status;
+    private String message;
+    private T data;
+
+    public ApiResponse(int status, String message, T data) {
+        this.status = status;
+        this.message = message;
+        this.data = data;
+    }
+
+    public ApiResponse(int status, String message) {
+        this.status = status;
+        this.message = message;
+    }
+
 }
+

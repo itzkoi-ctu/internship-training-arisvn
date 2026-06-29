@@ -1,0 +1,59 @@
+<?xml version="1.0" encoding="UTF-8"?>
+
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "https://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="training.javaweb.practice.mapper.PlantMapper">
+
+    <insert id="insert" useGeneratedKeys="true" keyProperty="id">
+
+        INSERT INTO plants (
+        name,
+        category_id,
+        price,
+        planted_date,
+        description,
+        image_url
+        ) VALUE (
+        #{name},
+        #{category.id},
+        #{price},
+        #{plantedDate},
+        #{description},
+        #{imageUrl}
+        )
+
+    </insert>
+    <select id="findById" resultMap="PlantResultMap">
+        SELECT
+        p.id AS plant_id,
+        p.name AS plant_name,
+        p.price,
+        p.planted_date,
+        p.description,
+        p.image_url,
+        p.created_at,
+
+        c.id AS category_id,
+        c.name AS category_name,
+        c.code AS category_code
+
+        FROM plants p
+        LEFT JOIN categories c ON p.category_id = c.id
+        WHERE p.id = #{id}
+    </select>
+
+    <resultMap id="PlantResultMap" type="training.javaweb.practice.model.Plant">
+        <id property="id" column="plant_id"/>
+        <result property="name" column="plant_name"/>
+        <result property="price" column="price"/>
+        <result property="plantedDate" column="planted_date"/>
+        <result property="description" column="description"/>
+        <result property="imageUrl" column="image_url"/>
+        <result property="createdAt" column="created_at"/>
+
+        <association property="category" javaType="training.javaweb.practice.model.Category">
+            <id property="id" column="category_id"/>
+            <result property="name" column="category_name"/>
+            <result property="code" column="category_code"/>
+        </association>
+    </resultMap>
+</mapper>
