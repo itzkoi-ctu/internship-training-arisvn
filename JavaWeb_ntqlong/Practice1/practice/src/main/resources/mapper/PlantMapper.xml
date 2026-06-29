@@ -61,6 +61,24 @@
         ORDER BY p.created_at DESC
 
     </select>
+    <select id="findByName" resultType="training.javaweb.practice.dto.response.PlantResponse">
+        SELECT
+        p.id,
+        p.name,
+        p.price,
+        p.planted_date AS plantedDate,
+        p.description,
+        p.image_url AS imageUrl,
+        p.created_at AS createdAt,
+
+        c.id AS categoryId,
+        c.name AS categoryName,
+        c.code AS categoryCode
+        FROM plants p
+        LEFT JOIN categories c ON p.category_id = c.id
+        WHERE p.name = #{name}
+
+    </select>
 
 
     <resultMap id="PlantResultMap" type="training.javaweb.practice.model.Plant">

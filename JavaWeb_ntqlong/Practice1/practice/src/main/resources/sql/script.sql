@@ -1,0 +1,74 @@
+CREATE TABLE categories (
+    id BIGINT AUTO_INCREMENT PRIMARY KEY,
+    name VARCHAR(100) NOT NULL,      
+    code VARCHAR(50) UNIQUE NOT NULL, 
+    description TEXT,
+    created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
+    updated_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP
+);
+
+CREATE TABLE plants (
+    id BIGINT AUTO_INCREMENT PRIMARY KEY,
+    name VARCHAR(255) NOT NULL,
+    category_id BIGINT NOT NULL,     
+    price DECIMAL(15, 2) NOT NULL,
+    planted_date DATE NOT NULL,
+    description TEXT,
+    image_url VARCHAR(500),
+    created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
+    
+
+    CONSTRAINT fk_plant_category FOREIGN KEY (category_id) REFERENCES categories(id)
+);
+
+
+CREATE INDEX idx_plant_category_id ON plants(category_id);
+
+INSERT INTO categories (id, name, code, description) VALUES
+(1, 'Cây trong nhà', 'INDOOR', 'Các loại cây trồng trong nhà, ưa bóng râm hoặc ánh sáng yếu, giúp lọc không khí.'),
+(2, 'Cây ngoài trời', 'OUTDOOR', 'Các loại cây chịu nắng tốt, trồng ngoài sân vườn hoặc ban công.'),
+(3, 'Cây ăn quả', 'FRUIT', 'Cây cho trái thu hoạch, cần không gian và nhiều ánh sáng.');
+
+
+-- Chú ý cột ngày tháng (planted_date) trong MySQL phải tuân theo chuẩn YYYY-MM-DD
+INSERT INTO plants (name, category_id, price, planted_date, description, image_url) VALUES
+(
+    'Sen đá', 
+    1, -- Cây trong nhà
+    85000, 
+    '2026-01-10', 
+    'Cây mọng nước dễ chăm, ưa sáng gián tiếp.', 
+    'https://images.unsplash.com/photo-1611735341450-74d61e660ad2?w=400&q=80'
+),
+(
+    'Trầu bà', 
+    1, -- Cây trong nhà
+    120000, 
+    '2026-02-15', 
+    'Giúp thanh lọc không khí cực kỳ hiệu quả, phát triển nhanh, dễ nhân giống.', 
+    'https://images.unsplash.com/photo-1593691509543-c55fb32d8de5?w=400&q=80'
+),
+(
+    'Hoa hồng', 
+    2, -- Cây ngoài trời
+    250000, 
+    '2026-03-03', 
+    'Cho hoa đẹp, có mùi hương nhẹ, cần tưới nước đều đặn và nhiều nắng.', 
+    'https://images.unsplash.com/photo-1525310072745-f49212b5ac6d?w=400&q=80'
+),
+(
+    'Xoài cát Hòa Lộc', 
+    3, -- Cây ăn quả
+    450000, 
+    '2026-04-01', 
+    'Giống xoài nổi tiếng đặc sản, cho trái to, màu vàng ươm và cực kỳ ngọt.', 
+    'https://images.unsplash.com/photo-1601493700631-2b16ec4b4716?w=400&q=80'
+),
+(
+    'Xương rồng', 
+    2, -- Cây ngoài trời
+    60000, 
+    '2026-05-20', 
+    'Chịu hạn cực tốt, thích hợp trồng ở những nơi nhiều nắng gắt, không cần tưới nhiều.', 
+    'https://images.unsplash.com/photo-1416879595882-3373a0480b5b?w=400&q=80'
+);

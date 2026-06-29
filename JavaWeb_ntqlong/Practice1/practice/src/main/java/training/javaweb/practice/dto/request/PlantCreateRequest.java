@@ -9,7 +9,6 @@ import java.math.BigDecimal;
 import java.time.LocalDate;
 
 
-@Getter
 public class PlantCreateRequest {
     @NotBlank(message = "Plant name must not be blank")
     private String name;
@@ -22,4 +21,28 @@ public class PlantCreateRequest {
     private LocalDate plantedDate;
     private String description;
     private String imageUrl;
+
+    public String getName() {
+        return name;
+    }
+
+    public Long getCategoryId() {
+        return categoryId;
+    }
+
+    public BigDecimal getPrice() {
+        return price;
+    }
+
+    public LocalDate getPlantedDate() {
+        return plantedDate;
+    }
+
+    public String getDescription() {
+        return description;
+    }
+
+    public String getImageUrl() {
+        return imageUrl;
+    }
 }

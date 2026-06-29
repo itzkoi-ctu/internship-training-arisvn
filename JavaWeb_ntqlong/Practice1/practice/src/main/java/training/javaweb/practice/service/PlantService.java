@@ -1,5 +1,6 @@
 package training.javaweb.practice.service;
 
+import jakarta.persistence.EntityNotFoundException;
 import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Service;
 import training.javaweb.practice.dto.request.PlantCreateRequest;
@@ -23,15 +24,7 @@ public class PlantService implements IPlantService {
         Category category = new Category();
         category.setId((request.getCategoryId()));
 
-        Plant plant = Plant.builder()
-                .name(request.getName())
-                .price(request.getPrice())
-                .plantedDate(request.getPlantedDate())
-                .description(request.getDescription())
-                .imageUrl(request.getImageUrl())
-                .category(category)
-
-                .build();
+        Plant plant = new Plant(request.getName(), request.getPrice(), request.getPlantedDate(), request.getDescription(), request.getImageUrl(), category);
         plantMapper.insert(plant);
         Plant insertedPlant = plantMapper.findById(plant.getId());
 
@@ -49,22 +42,51 @@ public class PlantService implements IPlantService {
         return responses;
     }
 
+    @Override
+    public PlantResponse findById(Long id) {
+        Plant plant = plantMapper.findById(id);
+        if (plant == null) {
+            throw new EntityNotFoundException("Plant not found with ID " + id);
+        }
+
+        return toResponse(plant);
+    }
+
+    @Override
+    public PlantResponse findByName(String name) {
+        PlantResponse plant = plantMapper.findByName(name);
+        if(plant == null){
+            throw new EntityNotFoundException("Plant not found with name " + name);
+
+        }
+        return plant;
+    }
+
 
     private PlantResponse toResponse(Plant plant) {
-        return PlantResponse.builder()
-                .id(plant.getId())
-                .name(plant.getName())
-                .price(plant.getPrice())
-                .description(plant.getDescription())
-                .imageUrl(plant.getImageUrl())
-                .plantedDate(plant.getPlantedDate())
-                .createdAt(plant.getCreatedAt())
-                .categoryId(Optional.ofNullable(plant.getCategory())
 
-                        .map(Category::getId).orElse(null))
+        PlantResponse response = new PlantResponse();
 
-                .categoryName(Optional.ofNullable(plant.getCategory())
-                        .map(Category::getName).orElse("Undefine category"))
-                .build();
+        response.setId(plant.getId());
+        response.setName(plant.getName());
+        response.setPrice(plant.getPrice());
+        response.setDescription(plant.getDescription());
+        response.setImageUrl(plant.getImageUrl());
+        response.setCreatedAt(plant.getCreatedAt());
+        response.setPlantedDate(plant.getPlantedDate());
+        response.setCategoryId(
+                Optional.ofNullable(plant.getCategory())
+                        .map(Category::getId)
+                        .orElse(null)
+        );
+        response.setCategoryName(
+                Optional.ofNullable(plant.getCategory())
+                        .map(Category::getName)
+                        .orElse(null)
+        );
+
+
+        return response;
+
     }
 }

@@ -9,6 +9,11 @@ import java.util.List;
 
 @Service
 public interface IPlantService {
-    public PlantResponse createdPlant(PlantCreateRequest request);
-    public List<PlantResponse> findAllPlants();
+    PlantResponse createdPlant(PlantCreateRequest request);
+
+    List<PlantResponse> findAllPlants();
+
+    PlantResponse findById(Long id);
+
+    PlantResponse findByName(String name);
 }

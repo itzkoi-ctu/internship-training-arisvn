@@ -3,6 +3,7 @@ package training.javaweb.practice.controller;
 
 import jakarta.validation.Valid;
 import lombok.RequiredArgsConstructor;
+import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
@@ -12,9 +13,9 @@ import training.javaweb.practice.service.IPlantService;
 
 @RestController
 @RequestMapping("${api.prefix}/plants")
-@RequiredArgsConstructor
 public class PlantController {
-    private final IPlantService plantService;
+    @Autowired
+    private  IPlantService plantService;
 
 
     @PostMapping("")
@@ -25,5 +26,11 @@ public class PlantController {
     @GetMapping("")
     public ResponseEntity<ApiResponse> findALlPlants(){
         return  ResponseEntity.ok().body(new ApiResponse(HttpStatus.OK.value(), "Get plants successfully",plantService.findAllPlants()));
+    }
+
+
+    @GetMapping("/{name}")
+    public ResponseEntity<ApiResponse> findByName(@PathVariable String name){
+        return ResponseEntity.ok(new ApiResponse(200, " ", plantService.findByName(name)));
     }
 }
