@@ -26,4 +26,6 @@ public class Plant {
     private LocalDateTime updatedAt;
 
     private Category category;
+
+
 }

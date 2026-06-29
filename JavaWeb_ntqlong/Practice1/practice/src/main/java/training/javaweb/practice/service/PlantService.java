@@ -8,11 +8,13 @@ import training.javaweb.practice.mapper.PlantMapper;
 import training.javaweb.practice.model.Category;
 import training.javaweb.practice.model.Plant;
 
+import java.util.ArrayList;
+import java.util.List;
 import java.util.Optional;
 
 @Service
 @RequiredArgsConstructor
-public class PlantService implements IPlantService{
+public class PlantService implements IPlantService {
     private final PlantMapper plantMapper;
 
     @Override
@@ -36,8 +38,19 @@ public class PlantService implements IPlantService{
         return toResponse(insertedPlant);
     }
 
+    @Override
+    public List<PlantResponse> findAllPlants() {
+        List<Plant> plants = plantMapper.findAllPlants();
+        List<PlantResponse> responses = new ArrayList<>();
+        for (Plant p : plants) {
+            responses.add(toResponse(p));
+        }
 
-    private PlantResponse toResponse(Plant plant){
+        return responses;
+    }
+
+
+    private PlantResponse toResponse(Plant plant) {
         return PlantResponse.builder()
                 .id(plant.getId())
                 .name(plant.getName())
