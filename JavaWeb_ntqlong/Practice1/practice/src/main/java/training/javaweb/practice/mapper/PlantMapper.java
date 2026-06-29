@@ -2,6 +2,8 @@ package training.javaweb.practice.mapper;
 
 
 import org.apache.ibatis.annotations.Mapper;
+import org.apache.ibatis.annotations.Param;
+import training.javaweb.practice.dto.request.PlantUpdateRequest;
 import training.javaweb.practice.dto.response.PlantResponse;
 import training.javaweb.practice.model.Plant;
 
@@ -10,8 +12,13 @@ import java.util.List;
 @Mapper
 public interface PlantMapper {
     int insert(Plant plant);
+
     Plant findById(Long id);
+
     PlantResponse findByName(String name);
+
     List<Plant> findAllPlants();
+
+    int update(@Param("name") String name, @Param("req") PlantUpdateRequest request);
 
 }

@@ -8,6 +8,7 @@ import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
 import training.javaweb.practice.dto.request.PlantCreateRequest;
+import training.javaweb.practice.dto.request.PlantUpdateRequest;
 import training.javaweb.practice.dto.response.ApiResponse;
 import training.javaweb.practice.service.IPlantService;
 
@@ -32,5 +33,10 @@ public class PlantController {
     @GetMapping("/{name}")
     public ResponseEntity<ApiResponse> findByName(@PathVariable String name){
         return ResponseEntity.ok(new ApiResponse(200, " ", plantService.findByName(name)));
+    }
+
+    @PutMapping("/{name}")
+    public ResponseEntity<ApiResponse> updatePlant(@PathVariable String name, @RequestBody PlantUpdateRequest request){
+        return ResponseEntity.ok().body(new ApiResponse(HttpStatus.OK.value(), "Plant updated successfully",plantService.updatedPlant(name, request)));
     }
 }

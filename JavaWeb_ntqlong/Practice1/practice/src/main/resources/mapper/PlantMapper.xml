@@ -22,6 +22,17 @@
         )
 
     </insert>
+    <update id="update">
+        UPDATE plants
+        <set>
+            <if test="req.categoryId != null">category_id = #{req.categoryId},</if>
+            <if test="req.price != null">price = #{req.price},</if>
+            <if test="req.plantedDate != null">planted_date = #{req.plantedDate},</if>
+            <if test="req.description != null">description = #{req.description},</if>
+            <if test="req.imageUrl != null">image_url = #{req.imageUrl},</if>
+        </set>
+        WHERE name = #{name}
+    </update>
     <select id="findById" resultMap="PlantResultMap">
         SELECT
         p.id AS plant_id,
@@ -39,6 +50,7 @@
         FROM plants p
         LEFT JOIN categories c ON p.category_id = c.id
         WHERE p.id = #{id}
+        LIMIT 1
     </select>
     <select id="findAllPlants" resultMap="PlantResultMap">
 

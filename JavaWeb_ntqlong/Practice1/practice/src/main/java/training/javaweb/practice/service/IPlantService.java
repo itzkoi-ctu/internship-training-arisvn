@@ -2,6 +2,7 @@ package training.javaweb.practice.service;
 
 import org.springframework.stereotype.Service;
 import training.javaweb.practice.dto.request.PlantCreateRequest;
+import training.javaweb.practice.dto.request.PlantUpdateRequest;
 import training.javaweb.practice.dto.response.PlantResponse;
 import training.javaweb.practice.model.Plant;
 
@@ -16,4 +17,7 @@ public interface IPlantService {
     PlantResponse findById(Long id);
 
     PlantResponse findByName(String name);
+
+
+    PlantResponse updatedPlant(String name, PlantUpdateRequest request);
 }

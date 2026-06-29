@@ -4,6 +4,7 @@ import jakarta.persistence.EntityNotFoundException;
 import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Service;
 import training.javaweb.practice.dto.request.PlantCreateRequest;
+import training.javaweb.practice.dto.request.PlantUpdateRequest;
 import training.javaweb.practice.dto.response.PlantResponse;
 import training.javaweb.practice.mapper.PlantMapper;
 import training.javaweb.practice.model.Category;
@@ -55,11 +56,24 @@ public class PlantService implements IPlantService {
     @Override
     public PlantResponse findByName(String name) {
         PlantResponse plant = plantMapper.findByName(name);
-        if(plant == null){
+        if (plant == null) {
             throw new EntityNotFoundException("Plant not found with name " + name);
 
         }
         return plant;
+    }
+
+    @Override
+    public PlantResponse updatedPlant(String name, PlantUpdateRequest request) {
+        int rows = plantMapper.update(name, request);
+        if (rows == 0) {
+            throw new EntityNotFoundException("Plant not found with name " + name);
+
+        }
+
+        return plantMapper.findByName(name);
+
+
     }
 
 

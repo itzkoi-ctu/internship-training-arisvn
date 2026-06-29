@@ -2,13 +2,12 @@ spring:
   application:
     name: plant-shop
   datasource:
-    # Truyền động Host, Port và Tên DB
     url: jdbc:mysql://${DB_HOST:localhost}:${DB_PORT:3306}/${DB_NAME:plant_shop_db}
     username: ${DB_USERNAME:root}
     password: ${DB_PASSWORD:root}
 
 server:
-  port: ${SERVER_PORT:8089}
+  port: ${SERVER_PORT:8086}
 
 mybatis:
   mapper-locations: classpath:mapper/*.xml
