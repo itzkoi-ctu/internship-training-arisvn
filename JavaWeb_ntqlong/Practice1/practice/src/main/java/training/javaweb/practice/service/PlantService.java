@@ -1,7 +1,6 @@
 package training.javaweb.practice.service;
 
 import jakarta.persistence.EntityNotFoundException;
-import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Service;
 import training.javaweb.practice.dto.request.PlantCreateRequest;
 import training.javaweb.practice.dto.request.PlantUpdateRequest;
@@ -14,6 +13,7 @@ import training.javaweb.practice.model.Plant;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Optional;
+import java.util.stream.Collectors;
 
 @Service
 public class PlantService implements IPlantService {
@@ -29,7 +29,7 @@ public class PlantService implements IPlantService {
     public PlantResponse createdPlant(PlantCreateRequest request) {
 
         boolean categoryExists = categoryMapper.existsById(request.getCategoryId());
-        if(!categoryExists){
+        if (!categoryExists) {
             throw new EntityNotFoundException("Cannot create plant, category not found");
         }
 
@@ -90,14 +90,23 @@ public class PlantService implements IPlantService {
     @Override
     public void deleteByName(String name) {
         int rows = plantMapper.deleteByName(name);
-        if(rows == 0){
+        if (rows == 0) {
             throw new EntityNotFoundException("Cannot delete, plant not found");
         }
     }
 
+    @Override
+    public List<PlantResponse> searchPlant(String keyword, Long categoryId) {
+        List<Plant> response = plantMapper.searchPlants(keyword, categoryId);
+
+        return response.stream()
+                .map(this::toResponse)
+                .collect(Collectors.toList());
+    }
+
 
     private PlantResponse toResponse(Plant plant) {
-
+        System.out.println(plant);
         PlantResponse response = new PlantResponse();
 
         response.setId(plant.getId());

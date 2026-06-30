@@ -10,13 +10,17 @@ import org.springframework.web.bind.annotation.*;
 import training.javaweb.practice.dto.request.PlantCreateRequest;
 import training.javaweb.practice.dto.request.PlantUpdateRequest;
 import training.javaweb.practice.dto.response.ApiResponse;
+import training.javaweb.practice.dto.response.PlantResponse;
+import training.javaweb.practice.model.Plant;
 import training.javaweb.practice.service.IPlantService;
+
+import java.util.List;
 
 @RestController
 @RequestMapping("${api.prefix}/plants")
 public class PlantController {
     @Autowired
-    private  IPlantService plantService;
+    private IPlantService plantService;
 
 
     @PostMapping("")
@@ -24,25 +28,37 @@ public class PlantController {
         return ResponseEntity.status(HttpStatus.CREATED.value()).body(new ApiResponse<>(HttpStatus.CREATED.value(), "Plant created successfully", plantService.createdPlant(request)));
 
     }
+
     @GetMapping("")
-    public ResponseEntity<ApiResponse> findALlPlants(){
-        return  ResponseEntity.ok().body(new ApiResponse(HttpStatus.OK.value(), "Get plants successfully",plantService.findAllPlants()));
+    public ResponseEntity<ApiResponse> findALlPlants() {
+        return ResponseEntity.ok().body(new ApiResponse(HttpStatus.OK.value(), "Get plants successfully", plantService.findAllPlants()));
     }
 
 
     @GetMapping("/{name}")
-    public ResponseEntity<ApiResponse> findByName(@PathVariable String name){
+    public ResponseEntity<ApiResponse> findByName(@PathVariable String name) {
         return ResponseEntity.ok(new ApiResponse(200, " ", plantService.findByName(name)));
     }
 
     @PutMapping("/{name}")
-    public ResponseEntity<ApiResponse> updatePlant(@PathVariable String name, @RequestBody PlantUpdateRequest request){
-        return ResponseEntity.ok().body(new ApiResponse(HttpStatus.OK.value(), "Plant updated successfully",plantService.updatedPlant(name, request)));
+    public ResponseEntity<ApiResponse> updatePlant(@PathVariable String name, @RequestBody PlantUpdateRequest request) {
+        return ResponseEntity.ok().body(new ApiResponse(HttpStatus.OK.value(), "Plant updated successfully", plantService.updatedPlant(name, request)));
     }
 
     @DeleteMapping("/{name}")
-    public ResponseEntity<ApiResponse> deletePlant(@PathVariable String name){
+    public ResponseEntity<ApiResponse> deletePlant(@PathVariable String name) {
         plantService.deleteByName(name);
         return ResponseEntity.ok().body(new ApiResponse(HttpStatus.OK.value(), "Delete successfully"));
+    }
+
+
+    @GetMapping("/search")
+    public ResponseEntity<ApiResponse> searchAndFilterPlant(
+            @RequestParam(required = false) String keyword,
+            @RequestParam(value = "category", required = false)
+            Long categoryId
+    ) {
+        List<PlantResponse> responses = plantService.searchPlant(keyword, categoryId);
+        return ResponseEntity.ok().body(new ApiResponse(HttpStatus.OK.value(), "Plant search and filter", responses));
     }
 }
