@@ -20,4 +20,6 @@ public interface IPlantService {
 
 
     PlantResponse updatedPlant(String name, PlantUpdateRequest request);
+
+    void deleteByName(String name);
 }

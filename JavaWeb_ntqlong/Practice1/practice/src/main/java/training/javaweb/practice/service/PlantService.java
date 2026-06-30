@@ -87,6 +87,14 @@ public class PlantService implements IPlantService {
 
     }
 
+    @Override
+    public void deleteByName(String name) {
+        int rows = plantMapper.deleteByName(name);
+        if(rows == 0){
+            throw new EntityNotFoundException("Cannot delete, plant not found");
+        }
+    }
+
 
     private PlantResponse toResponse(Plant plant) {
 

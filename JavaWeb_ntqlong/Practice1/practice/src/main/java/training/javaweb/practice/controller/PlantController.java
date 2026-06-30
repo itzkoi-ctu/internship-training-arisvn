@@ -39,4 +39,10 @@ public class PlantController {
     public ResponseEntity<ApiResponse> updatePlant(@PathVariable String name, @RequestBody PlantUpdateRequest request){
         return ResponseEntity.ok().body(new ApiResponse(HttpStatus.OK.value(), "Plant updated successfully",plantService.updatedPlant(name, request)));
     }
+
+    @DeleteMapping("/{name}")
+    public ResponseEntity<ApiResponse> deletePlant(@PathVariable String name){
+        plantService.deleteByName(name);
+        return ResponseEntity.ok().body(new ApiResponse(HttpStatus.OK.value(), "Delete successfully"));
+    }
 }

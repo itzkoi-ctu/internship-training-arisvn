@@ -33,6 +33,9 @@
         </set>
         WHERE name = #{name}
     </update>
+    <delete id="deleteByName">
+        DELETE FROM plants WHERE name = #{name}
+    </delete>
     <select id="findById" resultMap="PlantResultMap">
         SELECT
         p.id AS plant_id,

@@ -21,4 +21,6 @@ public interface PlantMapper {
 
     int update(@Param("name") String name, @Param("req") PlantUpdateRequest request);
 
+    int deleteByName(String name);
+
 }
