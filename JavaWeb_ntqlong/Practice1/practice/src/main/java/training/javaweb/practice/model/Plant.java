@@ -7,11 +7,15 @@ import lombok.*;
 import java.math.BigDecimal;
 import java.time.LocalDate;
 import java.time.LocalDateTime;
+
 @ToString
 public class Plant {
     private Long id;
     private String name;
     private BigDecimal price;
+    private Integer quantity;
+
+
     private LocalDate plantedDate;
     private String description;
     private String imageUrl;
@@ -23,14 +27,23 @@ public class Plant {
     public Plant() {
     }
 
-    public Plant(String name, BigDecimal price, LocalDate plantedDate, String description, String imageUrl, Category category) {
+    public Plant(String name, BigDecimal price, Integer quantity,LocalDate plantedDate, String description, String imageUrl, Category category) {
 
         this.name = name;
         this.price = price;
+        this.quantity = quantity;
         this.plantedDate = plantedDate;
         this.description = description;
         this.imageUrl = imageUrl;
         this.category = category;
+    }
+
+    public Integer getQuantity() {
+        return quantity;
+    }
+
+    public void setQuantity(Integer quantity) {
+        this.quantity = quantity;
     }
 
     public Long getId() {

@@ -11,9 +11,9 @@ import training.javaweb.practice.dto.request.PlantCreateRequest;
 import training.javaweb.practice.dto.request.PlantUpdateRequest;
 import training.javaweb.practice.dto.response.ApiResponse;
 import training.javaweb.practice.dto.response.PlantResponse;
-import training.javaweb.practice.model.Plant;
 import training.javaweb.practice.service.IPlantService;
 
+import java.math.BigDecimal;
 import java.util.List;
 
 @RestController
@@ -41,7 +41,7 @@ public class PlantController {
     }
 
     @PutMapping("/{name}")
-    public ResponseEntity<ApiResponse> updatePlant(@PathVariable String name, @RequestBody PlantUpdateRequest request) {
+    public ResponseEntity<ApiResponse> updatePlant(@PathVariable String name, @Valid @RequestBody PlantUpdateRequest request) {
         return ResponseEntity.ok().body(new ApiResponse(HttpStatus.OK.value(), "Plant updated successfully", plantService.updatedPlant(name, request)));
     }
 
@@ -70,5 +70,19 @@ public class PlantController {
 
         return ResponseEntity.ok().body(new ApiResponse(HttpStatus.OK.value(), "Plants list after sort", responses));
     }
-    
+
+    @GetMapping("/most-expensive")
+    public ResponseEntity<ApiResponse> getMostExpensivePlant(){
+        PlantResponse response = plantService.getMostExpensivePlant();
+
+        return ResponseEntity.ok().body(new ApiResponse(HttpStatus.OK.value(), "Get most expensive plant successfully",response));
+    }
+
+    @GetMapping("/inventory-value")
+    public ResponseEntity<ApiResponse> getInventoryValue(){
+        BigDecimal response = plantService.getInventoryValue();
+
+        return ResponseEntity.ok().body(new ApiResponse(HttpStatus.OK.value(), "Get inventory value successfully", response));
+    }
+
 }

@@ -10,8 +10,10 @@ import training.javaweb.practice.mapper.PlantMapper;
 import training.javaweb.practice.model.Category;
 import training.javaweb.practice.model.Plant;
 
+import java.math.BigDecimal;
 import java.util.ArrayList;
 import java.util.List;
+import java.util.Objects;
 import java.util.Optional;
 import java.util.stream.Collectors;
 
@@ -36,7 +38,7 @@ public class PlantService implements IPlantService {
         Category category = new Category();
         category.setId((request.getCategoryId()));
 
-        Plant plant = new Plant(request.getName(), request.getPrice(), request.getPlantedDate(), request.getDescription(), request.getImageUrl(), category);
+        Plant plant = new Plant(request.getName(), request.getPrice(), request.getQuantity(),request.getPlantedDate(), request.getDescription(), request.getImageUrl(), category);
         plantMapper.insert(plant);
         Plant insertedPlant = plantMapper.findById(plant.getId());
 
@@ -82,7 +84,7 @@ public class PlantService implements IPlantService {
 
         }
 
-        return plantMapper.findByName(name);
+        return plantMapper.findByName(request.getName());
 
 
     }
@@ -127,13 +129,33 @@ public class PlantService implements IPlantService {
             default:
                 sortColumn = "p.name";
                 break;
+
+
         }
 
         List<Plant> plants = plantMapper.sortPlants(sortColumn, sortDirection);
 
         return plants.stream()
-                .map(this :: toResponse)
+                .map(this::toResponse)
                 .collect(Collectors.toList());
+    }
+
+    @Override
+    public PlantResponse getMostExpensivePlant() {
+        Plant plant = plantMapper.findMostExpensivePlant();
+
+        if(plant == null){
+            throw new EntityNotFoundException("No data in inventory");
+
+        }
+
+        return toResponse(plant);
+    }
+
+    @Override
+    public BigDecimal getInventoryValue() {
+        BigDecimal totalValue = plantMapper.calcTotalInventoryValue();
+        return Objects.requireNonNullElse(totalValue, BigDecimal.ZERO);
     }
 
 
@@ -144,6 +166,7 @@ public class PlantService implements IPlantService {
         response.setId(plant.getId());
         response.setName(plant.getName());
         response.setPrice(plant.getPrice());
+        response.setQuantity(plant.getQuantity());
         response.setDescription(plant.getDescription());
         response.setImageUrl(plant.getImageUrl());
         response.setCreatedAt(plant.getCreatedAt());

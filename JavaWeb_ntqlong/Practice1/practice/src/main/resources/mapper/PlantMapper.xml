@@ -9,6 +9,7 @@
         name,
         category_id,
         price,
+        quantity,
         planted_date,
         description,
         image_url
@@ -16,6 +17,7 @@
         #{name},
         #{category.id},
         #{price},
+        #{quantity},
         #{plantedDate},
         #{description},
         #{imageUrl}
@@ -25,8 +27,10 @@
     <update id="update">
         UPDATE plants
         <set>
+            <if test="req.name != null">name = #{req.name},</if>
             <if test="req.categoryId != null">category_id = #{req.categoryId},</if>
             <if test="req.price != null">price = #{req.price},</if>
+            <if test="req.quantity != null">quantity = #{req.quantity},</if>
             <if test="req.plantedDate != null">planted_date = #{req.plantedDate},</if>
             <if test="req.description != null">description = #{req.description},</if>
             <if test="req.imageUrl != null">image_url = #{req.imageUrl},</if>
@@ -41,6 +45,8 @@
         p.id AS plant_id,
         p.name AS plant_name,
         p.price,
+        p.quantity,
+
         p.planted_date,
         p.description,
         p.image_url,
@@ -61,6 +67,8 @@
         p.id AS plant_id,
         p.name AS plant_name,
         p.price,
+        p.quantity,
+
         p.planted_date,
         p.description,
         p.image_url,
@@ -81,6 +89,8 @@
         p.id,
         p.name,
         p.price,
+        p.quantity,
+
         p.planted_date AS plantedDate,
         p.description,
         p.image_url AS imageUrl,
@@ -98,6 +108,8 @@
         SELECT
         p.id AS plant_id, p.name AS plant_name,
         p.price,
+        p.quantity,
+
         p.planted_date,
         p.description,
         p.image_url,
@@ -122,6 +134,7 @@
         SELECT
         p.id AS plant_id, p.name AS plant_name,
         p.price,
+        p.quantity,
         p.planted_date,
         p.description,
         p.image_url,
@@ -135,12 +148,28 @@
 
         ORDER BY ${sortColumn} ${sortDirection}
     </select>
+    <select id="findMostExpensivePlant" resultMap="PlantResultMap">
+
+        SELECT
+        p.id AS plant_id, p.name AS plant_name, p.price, p.quantity,
+        p.planted_date, p.description, p.image_url, p.created_at,
+        c.id AS category_id, c.name AS category_name, c.code AS category_code
+        FROM plants p
+        LEFT JOIN categories c ON p.category_id = c.id
+        ORDER BY p.price DESC
+        LIMIT 1
+
+    </select>
+    <select id="calcTotalInventoryValue" resultType="java.math.BigDecimal">
+        SELECT SUM(price*quantity) FROM plants
+    </select>
 
 
     <resultMap id="PlantResultMap" type="training.javaweb.practice.model.Plant">
         <id property="id" column="plant_id"/>
         <result property="name" column="plant_name"/>
         <result property="price" column="price"/>
+        <result property="quantity" column="quantity"/>
         <result property="plantedDate" column="planted_date"/>
         <result property="description" column="description"/>
         <result property="imageUrl" column="image_url"/>

@@ -6,6 +6,7 @@ import training.javaweb.practice.dto.request.PlantUpdateRequest;
 import training.javaweb.practice.dto.response.PlantResponse;
 import training.javaweb.practice.model.Plant;
 
+import java.math.BigDecimal;
 import java.util.List;
 
 @Service
@@ -26,4 +27,8 @@ public interface IPlantService {
     List<PlantResponse> searchPlant(String keyword, Long categoryId);
 
     List<PlantResponse> sortPlants(String by, String order);
+
+    PlantResponse getMostExpensivePlant();
+
+    BigDecimal getInventoryValue();
 }

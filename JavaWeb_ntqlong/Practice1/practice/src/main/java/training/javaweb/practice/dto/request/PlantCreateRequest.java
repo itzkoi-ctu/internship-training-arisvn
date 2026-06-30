@@ -17,10 +17,18 @@ public class PlantCreateRequest {
     @NotNull(message = "Price must not be blank")
     @Min(value = 1000, message = "Price must start with 1000 vnđ")
     private BigDecimal price;
+
+    private Integer quantity;
+
     @NotNull(message = "Planted date must not be blank")
     private LocalDate plantedDate;
     private String description;
     private String imageUrl;
+
+    public Integer getQuantity() {
+        return quantity;
+    }
+
 
     public String getName() {
         return name;

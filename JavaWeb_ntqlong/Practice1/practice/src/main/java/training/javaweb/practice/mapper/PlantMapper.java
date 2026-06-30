@@ -7,6 +7,7 @@ import training.javaweb.practice.dto.request.PlantUpdateRequest;
 import training.javaweb.practice.dto.response.PlantResponse;
 import training.javaweb.practice.model.Plant;
 
+import java.math.BigDecimal;
 import java.util.List;
 
 @Mapper
@@ -23,6 +24,11 @@ public interface PlantMapper {
 
     int deleteByName(String name);
 
-    List<Plant> searchPlants(@Param("keyword") String keyword,@Param("categoryId") Long categoryId);
+    List<Plant> searchPlants(@Param("keyword") String keyword, @Param("categoryId") Long categoryId);
+
     List<Plant> sortPlants(@Param("sortColumn") String sortColumn, @Param("sortDirection") String sortDirection);
+
+
+    Plant findMostExpensivePlant();
+    BigDecimal calcTotalInventoryValue();
 }

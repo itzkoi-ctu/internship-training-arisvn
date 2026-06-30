@@ -15,6 +15,7 @@ public class PlantResponse {
     private Long id;
     private String name;
     private BigDecimal price;
+    private Integer quantity;
     private LocalDate plantedDate;
     private String description;
     private String imageUrl;
@@ -34,6 +35,14 @@ public class PlantResponse {
         this.createdAt = createdAt;
         this.categoryId = categoryId;
         this.categoryName = categoryName;
+    }
+
+    public Integer getQuantity() {
+        return quantity;
+    }
+
+    public void setQuantity(Integer quantity) {
+        this.quantity = quantity;
     }
 
     public Long getId() {
