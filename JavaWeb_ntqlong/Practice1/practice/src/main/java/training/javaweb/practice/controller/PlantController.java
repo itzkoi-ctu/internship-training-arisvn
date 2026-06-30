@@ -61,4 +61,14 @@ public class PlantController {
         List<PlantResponse> responses = plantService.searchPlant(keyword, categoryId);
         return ResponseEntity.ok().body(new ApiResponse(HttpStatus.OK.value(), "Plant search and filter", responses));
     }
+
+    @GetMapping("/sort")
+    public ResponseEntity<ApiResponse> sortPlants(
+            @RequestParam(defaultValue = "name") String by,
+            @RequestParam(defaultValue = "asc") String order) {
+        List<PlantResponse> responses = plantService.sortPlants(by, order);
+
+        return ResponseEntity.ok().body(new ApiResponse(HttpStatus.OK.value(), "Plants list after sort", responses));
+    }
+    
 }

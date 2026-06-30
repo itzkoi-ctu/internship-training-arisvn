@@ -118,6 +118,23 @@
         </where>
         ORDER BY p.created_at DESC
     </select>
+    <select id="sortPlants" resultMap="PlantResultMap">
+        SELECT
+        p.id AS plant_id, p.name AS plant_name,
+        p.price,
+        p.planted_date,
+        p.description,
+        p.image_url,
+        p.created_at,
+
+        c.id AS category_id,
+        c.name AS category_name,
+        c.code AS category_code
+        FROM plants p
+        LEFT JOIN categories c ON p.category_id = c.id
+
+        ORDER BY ${sortColumn} ${sortDirection}
+    </select>
 
 
     <resultMap id="PlantResultMap" type="training.javaweb.practice.model.Plant">
