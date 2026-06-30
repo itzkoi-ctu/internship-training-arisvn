@@ -1,9 +1,6 @@
 package training.javaweb.practice.dto.response;
 
 
-import lombok.Data;
-
-
 public class ApiResponse<T> {
     private int status;
     private String message;

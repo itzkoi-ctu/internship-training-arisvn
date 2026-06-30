@@ -6,6 +6,7 @@ import org.springframework.stereotype.Service;
 import training.javaweb.practice.dto.request.PlantCreateRequest;
 import training.javaweb.practice.dto.request.PlantUpdateRequest;
 import training.javaweb.practice.dto.response.PlantResponse;
+import training.javaweb.practice.mapper.CategoryMapper;
 import training.javaweb.practice.mapper.PlantMapper;
 import training.javaweb.practice.model.Category;
 import training.javaweb.practice.model.Plant;
@@ -15,12 +16,22 @@ import java.util.List;
 import java.util.Optional;
 
 @Service
-@RequiredArgsConstructor
 public class PlantService implements IPlantService {
-    private final PlantMapper plantMapper;
+    private PlantMapper plantMapper;
+    private CategoryMapper categoryMapper;
+
+    public PlantService(PlantMapper plantMapper, CategoryMapper categoryMapper) {
+        this.plantMapper = plantMapper;
+        this.categoryMapper = categoryMapper;
+    }
 
     @Override
     public PlantResponse createdPlant(PlantCreateRequest request) {
+
+        boolean categoryExists = categoryMapper.existsById(request.getCategoryId());
+        if(!categoryExists){
+            throw new EntityNotFoundException("Cannot create plant, category not found");
+        }
 
         Category category = new Category();
         category.setId((request.getCategoryId()));
