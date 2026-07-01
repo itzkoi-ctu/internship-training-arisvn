@@ -2,7 +2,6 @@ package training.javaweb.practice.controller;
 
 
 import jakarta.validation.Valid;
-import lombok.RequiredArgsConstructor;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
@@ -14,7 +13,9 @@ import training.javaweb.practice.dto.response.PlantResponse;
 import training.javaweb.practice.service.IPlantService;
 
 import java.math.BigDecimal;
+import java.util.HashMap;
 import java.util.List;
+import java.util.Map;
 
 @RestController
 @RequestMapping("${api.prefix}/plants")
@@ -72,17 +73,23 @@ public class PlantController {
     }
 
     @GetMapping("/most-expensive")
-    public ResponseEntity<ApiResponse> getMostExpensivePlant(){
+    public ResponseEntity<ApiResponse> getMostExpensivePlant() {
         PlantResponse response = plantService.getMostExpensivePlant();
 
-        return ResponseEntity.ok().body(new ApiResponse(HttpStatus.OK.value(), "Get most expensive plant successfully",response));
+        return ResponseEntity.ok().body(new ApiResponse(HttpStatus.OK.value(), "Get most expensive plant successfully", response));
     }
 
     @GetMapping("/inventory-value")
-    public ResponseEntity<ApiResponse> getInventoryValue(){
+    public ResponseEntity<ApiResponse> getInventoryValue() {
         BigDecimal response = plantService.getInventoryValue();
 
         return ResponseEntity.ok().body(new ApiResponse(HttpStatus.OK.value(), "Get inventory value successfully", response));
     }
 
+    @DeleteMapping("/category/{categoryId}")
+    public ResponseEntity<ApiResponse> deleteByCategory(@PathVariable Long categoryId) {
+        Map<String, Integer> deletedPlants = new HashMap<>();
+        deletedPlants.put("deletedPlants", plantService.deleteByCategory(categoryId));
+        return ResponseEntity.ok().body(new ApiResponse(HttpStatus.OK.value(), "Deleted plants successfully", deletedPlants));
+    }
 }

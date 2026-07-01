@@ -2,6 +2,7 @@ package training.javaweb.practice.service;
 
 import jakarta.persistence.EntityNotFoundException;
 import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
 import training.javaweb.practice.dto.request.PlantCreateRequest;
 import training.javaweb.practice.dto.request.PlantUpdateRequest;
 import training.javaweb.practice.dto.response.PlantResponse;
@@ -38,7 +39,7 @@ public class PlantService implements IPlantService {
         Category category = new Category();
         category.setId((request.getCategoryId()));
 
-        Plant plant = new Plant(request.getName(), request.getPrice(), request.getQuantity(),request.getPlantedDate(), request.getDescription(), request.getImageUrl(), category);
+        Plant plant = new Plant(request.getName(), request.getPrice(), request.getQuantity(), request.getPlantedDate(), request.getDescription(), request.getImageUrl(), category);
         plantMapper.insert(plant);
         Plant insertedPlant = plantMapper.findById(plant.getId());
 
@@ -52,7 +53,6 @@ public class PlantService implements IPlantService {
         for (Plant p : plants) {
             responses.add(toResponse(p));
         }
-
         return responses;
     }
 
@@ -62,7 +62,6 @@ public class PlantService implements IPlantService {
         if (plant == null) {
             throw new EntityNotFoundException("Plant not found with ID " + id);
         }
-
         return toResponse(plant);
     }
 
@@ -83,10 +82,7 @@ public class PlantService implements IPlantService {
             throw new EntityNotFoundException("Plant not found with name " + name);
 
         }
-
         return plantMapper.findByName(request.getName());
-
-
     }
 
     @Override
@@ -144,7 +140,7 @@ public class PlantService implements IPlantService {
     public PlantResponse getMostExpensivePlant() {
         Plant plant = plantMapper.findMostExpensivePlant();
 
-        if(plant == null){
+        if (plant == null) {
             throw new EntityNotFoundException("No data in inventory");
 
         }
@@ -158,9 +154,26 @@ public class PlantService implements IPlantService {
         return Objects.requireNonNullElse(totalValue, BigDecimal.ZERO);
     }
 
+    @Transactional
+    @Override
+    public int deleteByCategory(Long categoryId) {
+
+        List<Plant> plantsToDelete = plantMapper.findByCategoryId(categoryId);
+        if (plantsToDelete.isEmpty()) {
+            throw new EntityNotFoundException("There are no trees belonging to the category.");
+        }
+
+
+        List<Long> plantIds = plantsToDelete.stream()
+                .map(Plant::getId)
+                .toList();
+
+
+        return plantMapper.deleteByIds(plantIds);
+    }
+
 
     private PlantResponse toResponse(Plant plant) {
-        System.out.println(plant);
         PlantResponse response = new PlantResponse();
 
         response.setId(plant.getId());

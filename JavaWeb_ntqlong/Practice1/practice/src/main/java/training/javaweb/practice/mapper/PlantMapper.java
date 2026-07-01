@@ -30,5 +30,10 @@ public interface PlantMapper {
 
 
     Plant findMostExpensivePlant();
+
     BigDecimal calcTotalInventoryValue();
+
+    List<Plant> findByCategoryId(Long categoryId);
+
+    int deleteByIds(List<Long> id);
 }

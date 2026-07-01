@@ -40,6 +40,13 @@
     <delete id="deleteByName">
         DELETE FROM plants WHERE name = #{name}
     </delete>
+    <delete id="deleteByIds">
+        DELETE FROM plants
+        WHERE id IN
+        <foreach  item="id" collection="list" open="(" separator="," close=")">
+            #{id}
+        </foreach>
+    </delete>
     <select id="findById" resultMap="PlantResultMap">
         SELECT
         p.id AS plant_id,
@@ -162,6 +169,12 @@
     </select>
     <select id="calcTotalInventoryValue" resultType="java.math.BigDecimal">
         SELECT SUM(price*quantity) FROM plants
+    </select>
+    <select id="findByCategoryId" resultType="training.javaweb.practice.model.Plant">
+        SELECT
+        p.id, p.name
+        FROM plants p
+        WHERE category_id = #{categoryId}
     </select>
 
 

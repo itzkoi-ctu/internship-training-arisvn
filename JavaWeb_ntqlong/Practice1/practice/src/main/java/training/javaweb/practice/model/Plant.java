@@ -1,14 +1,9 @@
 package training.javaweb.practice.model;
 
-
-import jakarta.validation.constraints.NotNull;
-import lombok.*;
-
 import java.math.BigDecimal;
 import java.time.LocalDate;
 import java.time.LocalDateTime;
 
-@ToString
 public class Plant {
     private Long id;
     private String name;
@@ -27,7 +22,7 @@ public class Plant {
     public Plant() {
     }
 
-    public Plant(String name, BigDecimal price, Integer quantity,LocalDate plantedDate, String description, String imageUrl, Category category) {
+    public Plant(String name, BigDecimal price, Integer quantity, LocalDate plantedDate, String description, String imageUrl, Category category) {
 
         this.name = name;
         this.price = price;

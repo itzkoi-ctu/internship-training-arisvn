@@ -31,4 +31,7 @@ public interface IPlantService {
     PlantResponse getMostExpensivePlant();
 
     BigDecimal getInventoryValue();
+
+
+    int deleteByCategory(Long categoryId);
 }
