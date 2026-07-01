@@ -6,6 +6,7 @@ import org.springframework.transaction.annotation.Transactional;
 import training.javaweb.practice.dto.request.PlantCreateRequest;
 import training.javaweb.practice.dto.request.PlantUpdateRequest;
 import training.javaweb.practice.dto.response.PlantResponse;
+import training.javaweb.practice.dto.response.PlantStatResponse;
 import training.javaweb.practice.mapper.CategoryMapper;
 import training.javaweb.practice.mapper.PlantMapper;
 import training.javaweb.practice.model.Category;
@@ -160,7 +161,7 @@ public class PlantService implements IPlantService {
 
         List<Plant> plantsToDelete = plantMapper.findByCategoryId(categoryId);
         if (plantsToDelete.isEmpty()) {
-            throw new EntityNotFoundException("There are no trees belonging to the category.");
+            throw new EntityNotFoundException("There are no plants belonging to the category.");
         }
 
 
@@ -170,6 +171,15 @@ public class PlantService implements IPlantService {
 
 
         return plantMapper.deleteByIds(plantIds);
+    }
+
+    @Override
+    public PlantStatResponse getPlantStat() {
+        PlantStatResponse plantStatResponse = new PlantStatResponse();
+        plantStatResponse.setTotalPlants(plantMapper.countTotalPlants());
+        plantStatResponse.setCategoryDistribution(plantMapper.countPlantsByCategory());
+        plantStatResponse.setNewestPlant(plantMapper.findNewestPlant());
+        return plantStatResponse;
     }
 
 

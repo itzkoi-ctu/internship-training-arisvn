@@ -176,6 +176,30 @@
         FROM plants p
         WHERE category_id = #{categoryId}
     </select>
+    <select id="countTotalPlants" resultType="java.lang.Integer">
+        SELECT COUNT(1) FROM plants
+    </select>
+    <select id="countPlantsByCategory"
+            resultType="training.javaweb.practice.dto.response.CategoryStatResponse">
+
+        SELECT
+            c.name AS categoryName,
+            COUNT(p.id) AS plantCount
+        FROM categories c
+        LEFT JOIN plants p ON c.id = p.category_id
+        GROUP BY c.id, c.name
+        ORDER BY plantCount DESC
+    </select>
+    <select id="findNewestPlant" resultType="training.javaweb.practice.dto.response.PlantResponse">
+        SELECT
+        p.id, p.name, p.price, p.quantity,
+        p.planted_date AS plantedDate, p.description, p.image_url AS imageUrl , p.created_at AS createdAt,
+        c.id AS categoryId , c.name AS categoryName
+        FROM plants p
+        LEFT JOIN categories c ON p.category_id = c.id
+        ORDER BY p.created_at DESC
+        LIMIT 1
+    </select>
 
 
     <resultMap id="PlantResultMap" type="training.javaweb.practice.model.Plant">

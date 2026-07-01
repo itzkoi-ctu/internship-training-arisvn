@@ -4,6 +4,7 @@ package training.javaweb.practice.mapper;
 import org.apache.ibatis.annotations.Mapper;
 import org.apache.ibatis.annotations.Param;
 import training.javaweb.practice.dto.request.PlantUpdateRequest;
+import training.javaweb.practice.dto.response.CategoryStatResponse;
 import training.javaweb.practice.dto.response.PlantResponse;
 import training.javaweb.practice.model.Plant;
 
@@ -36,4 +37,10 @@ public interface PlantMapper {
     List<Plant> findByCategoryId(Long categoryId);
 
     int deleteByIds(List<Long> id);
+
+    int countTotalPlants();
+
+    List<CategoryStatResponse> countPlantsByCategory();
+
+    PlantResponse findNewestPlant();
 }

@@ -92,4 +92,9 @@ public class PlantController {
         deletedPlants.put("deletedPlants", plantService.deleteByCategory(categoryId));
         return ResponseEntity.ok().body(new ApiResponse(HttpStatus.OK.value(), "Deleted plants successfully", deletedPlants));
     }
+
+    @GetMapping("/stats")
+    public ResponseEntity<ApiResponse> getStats() {
+        return ResponseEntity.ok().body(new ApiResponse<>(HttpStatus.OK.value(),  "Get plants stats successfully", plantService.getPlantStat()));
+    }
 }
