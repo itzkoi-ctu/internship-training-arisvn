@@ -97,4 +97,12 @@ public class PlantController {
     public ResponseEntity<ApiResponse> getStats() {
         return ResponseEntity.ok().body(new ApiResponse<>(HttpStatus.OK.value(),  "Get plants stats successfully", plantService.getPlantStat()));
     }
+
+    @PostMapping("/{name}/sell")
+    public ResponseEntity<ApiResponse> sellPlants(
+            @PathVariable String name,
+            @RequestParam Integer quantity
+    ){
+        return ResponseEntity.ok().body(new ApiResponse<>(HttpStatus.OK.value(), "Sell plants successfully", plantService.sellPlant(name, quantity)));
+    }
 }

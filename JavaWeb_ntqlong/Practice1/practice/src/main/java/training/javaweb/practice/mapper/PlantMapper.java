@@ -17,11 +17,12 @@ public interface PlantMapper {
 
     Plant findById(Long id);
 
-    PlantResponse findByName(String name);
+    Plant findByName(String name);
 
     List<Plant> findAllPlants();
 
     int update(@Param("name") String name, @Param("req") PlantUpdateRequest request);
+
 
     int deleteByName(String name);
 
@@ -43,4 +44,6 @@ public interface PlantMapper {
     List<CategoryStatResponse> countPlantsByCategory();
 
     PlantResponse findNewestPlant();
+
+    int deleteById(Long id);
 }

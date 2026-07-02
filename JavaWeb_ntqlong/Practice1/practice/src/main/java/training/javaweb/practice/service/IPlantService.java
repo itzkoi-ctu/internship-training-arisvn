@@ -36,4 +36,6 @@ public interface IPlantService {
 
     int deleteByCategory(Long categoryId);
     PlantStatResponse getPlantStat();
+
+    PlantResponse sellPlant(String name, Integer sellQuantity);
 }

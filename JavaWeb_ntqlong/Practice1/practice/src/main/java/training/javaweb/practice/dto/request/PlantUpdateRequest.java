@@ -52,4 +52,32 @@ public class PlantUpdateRequest {
     public Integer getQuantity() {
         return quantity;
     }
+
+    public void setName(String name) {
+        this.name = name;
+    }
+
+    public void setCategoryId(Long categoryId) {
+        this.categoryId = categoryId;
+    }
+
+    public void setPrice(BigDecimal price) {
+        this.price = price;
+    }
+
+    public void setQuantity(Integer quantity) {
+        this.quantity = quantity;
+    }
+
+    public void setPlantedDate(LocalDate plantedDate) {
+        this.plantedDate = plantedDate;
+    }
+
+    public void setDescription(String description) {
+        this.description = description;
+    }
+
+    public void setImageUrl(String imageUrl) {
+        this.imageUrl = imageUrl;
+    }
 }

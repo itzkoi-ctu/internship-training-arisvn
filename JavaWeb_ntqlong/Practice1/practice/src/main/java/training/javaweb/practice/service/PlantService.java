@@ -68,12 +68,12 @@ public class PlantService implements IPlantService {
 
     @Override
     public PlantResponse findByName(String name) {
-        PlantResponse plant = plantMapper.findByName(name);
+        Plant plant = plantMapper.findByName(name);
         if (plant == null) {
             throw new EntityNotFoundException("Plant not found with name " + name);
 
         }
-        return plant;
+        return toResponse(plant);
     }
 
     @Override
@@ -83,7 +83,9 @@ public class PlantService implements IPlantService {
             throw new EntityNotFoundException("Plant not found with name " + name);
 
         }
-        return plantMapper.findByName(request.getName());
+
+        Plant response = plantMapper.findByName(name);
+        return toResponse(response);
     }
 
     @Override
@@ -182,6 +184,42 @@ public class PlantService implements IPlantService {
         return plantStatResponse;
     }
 
+
+    @Transactional
+    @Override
+    public PlantResponse sellPlant(String name, Integer sellQuantity) {
+        if (sellQuantity == null || sellQuantity <= 0) {
+            throw new IllegalArgumentException("Quantity must be greater than 0");
+        }
+
+        Plant existingPlant = plantMapper.findByName(name);
+        if (existingPlant == null) {
+            throw new EntityNotFoundException("Plant not found with name " + name);
+        }
+
+        Integer currentStock = existingPlant.getQuantity();
+
+        if (sellQuantity > currentStock) {
+            throw new IllegalArgumentException("Quantity must be greater than current stock");
+        }
+
+        int remainingStock = currentStock - sellQuantity;
+        if (remainingStock == 0) {
+            plantMapper.deleteById(existingPlant.getId());
+            return null;
+        }
+
+        PlantUpdateRequest updatedPlant = new PlantUpdateRequest();
+        updatedPlant.setName(existingPlant.getName());
+        updatedPlant.setQuantity(remainingStock);
+
+        plantMapper.update(updatedPlant.getName(), updatedPlant);
+
+
+        return toResponse(plantMapper.findByName(existingPlant.getName()));
+
+
+    }
 
     private PlantResponse toResponse(Plant plant) {
         PlantResponse response = new PlantResponse();
