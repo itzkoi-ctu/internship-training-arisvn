@@ -1,0 +1,256 @@
+<!DOCTYPE html>
+<html lang="vi">
+
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>🌿 Plant Manager</title>
+  <link rel="stylesheet" href="/css/style.css" />
+</head>
+
+<body>
+
+
+  <nav id="navbar">
+    <div class="nav-inner">
+      <div class="nav-brand"><span aria-hidden="true">🌿</span> Plant Manager</div>
+      <button class="nav-hamburger" id="navHamburger" aria-label="Mở menu">☰</button>
+      <ul class="nav-links" id="navLinks">
+        <li><a href="#danh-sach" class="nav-link">📋 Danh sách</a></li>
+        <li><a href="#searchInput" class="nav-link" id="navSearchBtn">🔍 Tìm kiếm</a></li>
+      </ul>
+    </div>
+  </nav>
+
+
+  <header class="hero" id="hero">
+    <div class="container">
+      <p class="hero-eyebrow">Quản lý vườn cây của bạn</p>
+      <h1 class="hero-title">🌿 Plant Manager</h1>
+      <p class="hero-sub">Vườn cây ARIS.</p>
+      <div class="hero-stats" id="heroStats">
+        <div class="stat-item"><span class="stat-num" id="statTotal">0</span><span class="stat-label">Tổng cây</span>
+        </div>
+        <div class="stat-item"><span class="stat-num" id="statIndoor">0</span><span class="stat-label">Trong nhà</span>
+        </div>
+        <div class="stat-item"><span class="stat-num" id="statOutdoor">0</span><span class="stat-label">Ngoài
+            trời</span></div>
+        <div class="stat-item"><span class="stat-num" id="statFruit">0</span><span class="stat-label">Cây ăn quả</span>
+        </div>
+        <div class="stat-item"><span class="stat-num" id="statLatest">-</span><span class="stat-label">Vừa được
+            thêm</span></div>
+
+      </div>
+    </div>
+  </header>
+
+  <main>
+    <section id="danh-sach">
+      <div class="container">
+        <h2 class="section-title">🌱 Danh sách cây cảnh</h2>
+
+        <!-- Toolbar -->
+        <div class="toolbar">
+          <div class="search-box">
+            <span class="search-icon" aria-hidden="true">🔍</span>
+            <input type="text" id="searchInput" placeholder="Tìm theo tên cây, danh mục..." aria-label="Tìm kiếm cây"
+              autocomplete="off" />
+            <button class="search-clear" id="searchClear" aria-label="Xóa tìm kiếm" style="display:none;">✕</button>
+          </div>
+          <div class="date-filter">
+            <input type="date" id="filterDateFrom" title="Từ ngày" />
+            <span class="date-sep">đến</span>
+            <input type="date" id="filterDateTo" title="Đến ngày" />
+          </div>
+
+          <div class="price-filter">
+            <input type="text" id="filterPriceMin" placeholder="Giá từ..." aria-label="Giá từ" autocomplete="off" />
+            <span class="price-sep">-</span>
+            <input type="text" id="filterPriceMax" placeholder="Đến..." aria-label="Giá đến" autocomplete="off" />
+          </div>
+
+          <select id="sortSelect" aria-label="Sắp xếp">
+            <option value="name-az">Tên A → Z</option>
+            <option value="name-za">Tên Z → A</option>
+            <option value="price-asc">Giá thấp → cao</option>
+            <option value="price-desc">Giá cao → thấp</option>
+            <option value="date-new">Ngày mới nhất</option>
+            <option value="date-old">Ngày cũ nhất</option>
+          </select>
+          <div class="view-toggle" role="group" aria-label="Kiểu hiển thị">
+            <button id="btnTableView" class="view-btn active" title="Dạng bảng" aria-pressed="true">☰</button>
+            <button id="btnGridView" class="view-btn" title="Dạng thẻ" aria-pressed="false">⊞</button>
+          </div>
+          <button class="btn btn-primary" id="openAddModal">➕ Thêm cây</button>
+        </div>
+
+
+
+
+        <!-- Filter pills -->
+        <div class="filter-pills" role="group" aria-label="Lọc theo danh mục">
+          <button class="pill active" data-cat="all">Tất cả</button>
+          <button class="pill" data-cat="indoor">🏠 Cây trong nhà</button>
+          <button class="pill" data-cat="outdoor">🌳 Cây ngoài trời</button>
+          <button class="pill" data-cat="fruit">🍎 Cây ăn quả</button>
+        </div>
+
+        <!-- Result info -->
+        <p class="result-info" id="resultInfo"></p>
+
+        <!-- Table View -->
+        <div class="table-wrap" id="tableView">
+          <table aria-label="Danh sách cây cảnh">
+            <thead>
+              <tr>
+                <th>#</th>
+                <th class="sortable" data-sort="name">
+                  Tên cây <span class="sort-icon" aria-hidden="true">↕</span>
+                </th>
+                <th>Danh mục</th>
+                <th class="sortable" data-sort="price">
+                  Giá (VNĐ) <span class="sort-icon" aria-hidden="true">↕</span>
+                </th>
+                <th class="sortable" data-sort="date">
+                  Ngày trồng <span class="sort-icon" aria-hidden="true">↕</span>
+                </th>
+                <th>Thao tác</th>
+              </tr>
+            </thead>
+            <tbody id="tableBody">
+              <!-- rendered by JS -->
+            </tbody>
+          </table>
+          <div class="table-empty" id="tableEmpty" style="display:none;">
+            <span>🌵</span>
+            <p>Không tìm thấy cây nào phù hợp.</p>
+          </div>
+        </div>
+
+        <!-- Grid View -->
+        <div class="grid-view" id="gridView" style="display:none;">
+          <!-- rendered by JS -->
+        </div>
+        <div class="grid-empty" id="gridEmpty" style="display:none;">
+          <span>🌵</span>
+          <p>Không tìm thấy cây nào phù hợp.</p>
+        </div>
+
+        <!-- Pagination -->
+        <nav class="pagination" id="pagination" aria-label="Phân trang">
+
+        </nav>
+      </div>
+    </section>
+
+
+  </main>
+
+
+  <footer>
+    <div class="container">
+      🌿 Plant Manager &nbsp;·&nbsp; Quản lý vườn cây cảnh của bạn
+    </div>
+  </footer>
+
+  <!-- ══ MODAL: XEM CHI TIẾT ══ -->
+  <div class="modal-overlay" id="detailModal" role="dialog" aria-modal="true" aria-labelledby="detailModalTitle"
+    style="display:none;">
+    <div class="modal">
+      <button class="modal-close" id="closeDetailModal" aria-label="Đóng">✕</button>
+      <h3 class="modal-title" id="detailModalTitle">🌿 Chi tiết cây cảnh</h3>
+      <img class="modal-img" id="detailImg" src="" alt="" />
+      <div class="detail-rows" id="detailRows">
+        <!-- rendered by JS -->
+      </div>
+      <div class="modal-footer">
+        <button class="btn btn-outline" id="detailEditBtn">✏️ Chỉnh sửa</button>
+        <button class="btn btn-outline btn-danger" id="detailDeleteBtn">🗑️ Xóa cây này</button>
+      </div>
+    </div>
+  </div>
+
+
+  <div class="modal-overlay" id="formModal" role="dialog" aria-modal="true" aria-labelledby="formModalTitle"
+    style="display:none;">
+    <div class="modal modal-form">
+      <button class="modal-close" id="closeFormModal" aria-label="Đóng">✕</button>
+      <h3 class="modal-title" id="formModalTitle">➕ Thêm cây mới</h3>
+
+      <div class="form-scroll">
+        <div class="form-group">
+          <label for="fieldName">Tên cây <span class="required">*</span></label>
+          <input type="text" id="fieldName" placeholder="Nhập tên cây..." autocomplete="off" />
+          <p class="form-error" id="errName" role="alert"></p>
+        </div>
+
+        <div class="form-group">
+          <label for="fieldCat">Danh mục <span class="required">*</span></label>
+          <select id="fieldCat">
+            <option value="">-- Chọn danh mục --</option>
+            <option value="indoor">🏠 Cây trong nhà</option>
+            <option value="outdoor">🌳 Cây ngoài trời</option>
+            <option value="fruit">🍎 Cây ăn quả</option>
+          </select>
+          <p class="form-error" id="errCat" role="alert"></p>
+        </div>
+
+        <div class="form-row">
+          <div class="form-group">
+            <label for="fieldPrice">Giá (VNĐ) <span class="required">*</span></label>
+            <input type="text" id="fieldPrice" placeholder="VD: 1.500.000" inputmode="numeric" autocomplete="off" />
+            <p class="form-error" id="errPrice" role="alert"></p>
+          </div>
+          <div class="form-group">
+            <label for="fieldDate">Ngày trồng <span class="required">*</span></label>
+            <input type="date" id="fieldDate" />
+            <p class="form-error" id="errDate" role="alert"></p>
+          </div>
+        </div>
+
+        <div class="form-group">
+          <label for="fieldDesc">Mô tả</label>
+          <textarea id="fieldDesc" placeholder="Nhập mô tả cây, cách chăm sóc..."></textarea>
+        </div>
+
+        <div class="form-group">
+          <label for="fieldImg">URL hình ảnh</label>
+          <input type="url" id="fieldImg" placeholder="https://..." />
+          <div class="img-preview-wrap">
+            <img id="imgPreview" src="" alt="Xem trước hình" style="display:none;" />
+            <div class="img-placeholder" id="imgPlaceholder">🌿 Chưa có hình ảnh</div>
+          </div>
+        </div>
+      </div>
+
+      <div class="modal-footer">
+        <button class="btn btn-outline" id="cancelFormBtn">Hủy</button>
+        <button class="btn btn-primary" id="saveFormBtn">💾 Lưu</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ══ MODAL: XÁC NHẬN XÓA ══ -->
+  <div class="modal-overlay" id="confirmModal" role="dialog" aria-modal="true" aria-labelledby="confirmTitle"
+    style="display:none;">
+    <div class="modal modal-confirm">
+      <button class="modal-close" id="closeConfirmModal" aria-label="Đóng">✕</button>
+      <div class="confirm-icon">🗑️</div>
+      <h3 class="modal-title" id="confirmTitle">Xác nhận xóa</h3>
+      <p class="confirm-msg" id="confirmMsg">Bạn có chắc muốn xóa cây này không? Hành động này không thể hoàn tác.</p>
+      <div class="modal-footer">
+        <button class="btn btn-outline" id="cancelDeleteBtn">Hủy</button>
+        <button class="btn btn-primary btn-danger-solid" id="confirmDeleteBtn">🗑️ Xóa</button>
+      </div>
+    </div>
+  </div>
+
+  <div class="toast-container" id="toastContainer" aria-live="polite"></div>
+
+  <script src="/js/utils.js"></script>
+  <script src="/js/store.js"></script>
+  <script src="/js/ui.js"></script>
+  <script src="/js/app.js"></script>
+</body>
+
+</html>

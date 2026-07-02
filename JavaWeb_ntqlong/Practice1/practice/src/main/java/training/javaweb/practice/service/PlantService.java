@@ -1,6 +1,8 @@
 package training.javaweb.practice.service;
 
+import jakarta.persistence.EntityExistsException;
 import jakarta.persistence.EntityNotFoundException;
+import org.springframework.dao.DuplicateKeyException;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 import training.javaweb.practice.dto.request.PlantCreateRequest;
@@ -41,7 +43,11 @@ public class PlantService implements IPlantService {
         category.setId((request.getCategoryId()));
 
         Plant plant = new Plant(request.getName(), request.getPrice(), request.getQuantity(), request.getPlantedDate(), request.getDescription(), request.getImageUrl(), category);
-        plantMapper.insert(plant);
+        try{
+            plantMapper.insert(plant);
+        }catch (DuplicateKeyException e){
+            throw new EntityExistsException("Cannot create plant, plant already exists");
+        }
         Plant insertedPlant = plantMapper.findById(plant.getId());
 
         return toResponse(insertedPlant);

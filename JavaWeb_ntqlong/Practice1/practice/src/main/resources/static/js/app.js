@@ -1,0 +1,218 @@
+/* 
+   EVENT LISTENERS & INIT
+    */
+function initEvents() {
+  const debouncedSearch = debounce(() => {
+    applyFilters({ retainScroll: true });
+  }, 300);
+
+  /* Search */
+  qs('#searchInput').addEventListener('input', e => {
+    state.search = e.target.value;
+    state.currentPage = 1;
+    qs('#searchClear').style.display = state.search ? '' : 'none';
+    debouncedSearch();
+  });
+  qs('#searchClear').addEventListener('click', () => {
+    debouncedSearch.cancel();
+    qs('#searchInput').value = '';
+    state.search = '';
+    qs('#searchClear').style.display = 'none';
+    state.currentPage = 1;
+    applyFilters({ retainScroll: true });
+    qs('#searchInput').focus();
+  });
+
+  /* Sort */
+  qs('#sortSelect').addEventListener('change', e => {
+    state.sort = e.target.value;
+    state.currentPage = 1;
+    applyFilters({ retainScroll: true });
+  });
+
+  /* View toggle */
+  qs('#btnTableView').addEventListener('click', () => setView('table'));
+  qs('#btnGridView').addEventListener('click', () => setView('grid'));
+
+  /* Filter pills */
+  qs('.filter-pills').addEventListener('click', e => {
+    const pill = e.target.closest('.pill');
+    if (!pill) return;
+    qsAll('.pill').forEach(p => p.classList.remove('active'));
+    pill.classList.add('active');
+    state.category = pill.dataset.cat;
+    state.currentPage = 1;
+    applyFilters({ retainScroll: true });
+  });
+
+  qs('#filterDateFrom').addEventListener('change', e => {
+    state.dateFrom = e.target.value;
+    state.currentPage = 1;
+    applyFilters({ retainScroll: true })
+  })
+  qs('#filterDateTo').addEventListener('change', e => {
+    state.dateTo = e.target.value;
+    state.currentPage = 1;
+    applyFilters({ retainScroll: true })
+  })
+
+
+   qs('#filterPriceMin').addEventListener('input', e => {
+    formatCurrencyField(e.target);
+    state.priceMin = e.target.value;
+    state.currentPage = 1;
+    debouncedSearch();
+  });
+
+  qs('#filterPriceMax').addEventListener('input', e => {
+    formatCurrencyField(e.target);
+    state.priceMax = e.target.value;
+    state.currentPage = 1;
+    debouncedSearch();
+  });
+
+  /* Add plant buttons */
+  qs('#openAddModal').addEventListener('click', openAddModal);
+
+
+  qs('#openAddModalSection')?.addEventListener('click', openAddModal);
+  qs('#navSearchBtn').addEventListener('click', e => {
+    e.preventDefault();
+
+    closeNavMenu();
+
+    qs('#danh-sach').scrollIntoView({ behavior: 'smooth', block: 'start' });
+
+    setTimeout(() => {
+      qs('#searchInput').focus();
+    }, 300);
+  });
+  /* Table & Grid click delegation */
+  qs('#tableBody').addEventListener('click', onListClick);
+  qs('#gridView').addEventListener('click', onListClick);
+
+  /* Pagination */
+
+  qs('#pagination').addEventListener('click', e => {
+    const btn = e.target.closest('button[data-page]');
+    if (!btn || btn.disabled) return;
+    const val = btn.dataset.page;
+    const totalPages = Math.ceil(state.filtered.length / state.pageSize);
+    if (val === 'prev') state.currentPage = Math.max(1, state.currentPage - 1);
+    else if (val === 'next') state.currentPage = Math.min(totalPages, state.currentPage + 1);
+    else state.currentPage = +val;
+
+    saveToStorage();
+    renderAllWithFeedback({
+      retainScroll: false,
+      afterRender: () => qs('#danh-sach').scrollIntoView({ behavior: 'smooth', block: 'start' })
+    });
+  });
+
+
+
+  qs('#closeConfirmModal').addEventListener('click', () => closeModal('confirmModal'));
+  qs('#cancelDeleteBtn').addEventListener('click', () => closeModal('confirmModal'));
+  qs('#confirmDeleteBtn').addEventListener('click', confirmDelete);
+  /* Detail modal buttons */
+  qs('#closeDetailModal').addEventListener('click', () => closeModal('detailModal'));
+  qs('#detailEditBtn').addEventListener('click', e => {
+    const id = +e.currentTarget.dataset.id;
+    closeModal('detailModal');
+    openEditModal(id);
+  });
+  qs('#detailDeleteBtn').addEventListener('click', e => {
+    openDeleteConfirm(+e.currentTarget.dataset.id);
+  });
+
+  /* Form modal */
+  qs('#closeFormModal').addEventListener('click', () => closeModal('formModal'));
+  qs('#cancelFormBtn').addEventListener('click', () => closeModal('formModal'));
+  qs('#saveFormBtn').addEventListener('click', savePlant);
+
+  qs('#fieldPrice').addEventListener('input', e => {
+    formatCurrencyField(e.target);
+  });
+
+  /* Image URL input preview */
+  qs('#fieldImg').addEventListener('input', e => {
+    updateImgPreview(e.target.value.trim());
+  });
+
+
+
+  /* Navbar hamburger */
+  qs('#navHamburger').addEventListener('click', () => {
+    qs('#navLinks').classList.toggle('open');
+  });
+
+  /* Close nav on link click  */
+  qsAll('.nav-link').forEach(link => {
+    link.addEventListener('click', closeNavMenu);
+  });
+
+  /* Keyboard Shortcuts */
+  document.addEventListener('keydown', e => {
+    if (e.key === 'Escape') {
+      ['confirmModal', 'formModal', 'detailModal'].forEach(id => {
+        const el = qs(`#${id}`);
+        if (el && el.style.display !== 'none') closeModal(id);
+      });
+    }
+  });
+
+  /* Enter key in form */
+  qs('#fieldName').addEventListener('keydown', e => { if (e.key === 'Enter') qs('#fieldCat').focus(); });
+  qs('#fieldPrice').addEventListener('keydown', e => { if (e.key === 'Enter') qs('#fieldDate').focus(); });
+}
+
+function onListClick(e) {
+  const action = e.target.closest('[data-action]');
+  const nameEl = e.target.closest('[data-id]:not([data-action])');
+
+  if (action) {
+    const id = +action.dataset.id;
+    if (action.dataset.action === 'edit') openEditModal(id);
+    if (action.dataset.action === 'delete') openDeleteConfirm(id);
+    return;
+  }
+  if (nameEl && nameEl.dataset.id) {
+    openDetailModal(+nameEl.dataset.id);
+  }
+}
+function syncUIWithState() {
+  qs('#searchInput').value = state.search;
+  qs('#searchClear').style.display = state.search ? '' : 'none';
+
+  qs('#sortSelect').value = state.sort;
+
+  qs('#filterDateFrom').value = state.dateFrom;
+  qs('#filterDateTo').value = state.dateTo;
+
+  qs('#filterPriceMin').value = state.priceMin || '';
+  qs('#filterPriceMax').value = state.priceMax || '';
+
+
+
+  qsAll('.pill').forEach(p => p.classList.remove('active'));
+  const activePill = qs(`.pill[data-cat="${state.category}"]`);
+  if (activePill) activePill.classList.add('active');
+}
+
+function closeNavMenu() {
+  qs('#navLinks').classList.remove('open');
+}
+
+async function init() {
+  loadFromStorage();
+  syncUIWithState();
+  initEvents();
+
+  const listSection= qs('#danh-sach')
+  if(listSection) listSection.classList.add('is-loading')
+  await fetchPlant();
+  setView(state.viewMode, { render: false });
+  applyFilters({ loading: false, retainScroll: false });
+}
+
+document.addEventListener('DOMContentLoaded', init);
