@@ -26,7 +26,7 @@ public interface PlantMapper {
 
     int deleteByName(String name);
 
-    List<Plant> searchPlants(@Param("keyword") String keyword, @Param("categoryId") Long categoryId);
+    List<Plant> searchPlants(@Param("keyword") String keyword, @Param("categoryCode") String categoryCode);
 
     List<Plant> sortPlants(@Param("sortColumn") String sortColumn, @Param("sortDirection") String sortDirection);
 

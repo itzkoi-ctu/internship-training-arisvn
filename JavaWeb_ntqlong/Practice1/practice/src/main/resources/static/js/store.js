@@ -1,7 +1,5 @@
 /* ── STORAGE KEY ── */
-import {api} from "./api";
-
-const API_BASE_URL = 'http://localhost:8086/';
+const BASE_URL = 'http://localhost:8086';
 const STORAGE_KEY = 'plantManager_ui_prefs_v1';
 const loginForm = document.getElementById("loginForm");
 
@@ -29,20 +27,15 @@ const state = {
 /*
 FETCH FROM API
  */
-const data = {
 
-    email: loginForm.email.value,
-    password: loginForm.password.value
 
-};
 async function fetchPlant() {
     try {
-        const response = await api("/login", {
-            method: 'POST',
+        const response = await api("/api/plants", {
+            method: 'GET',
             headers: {
                 'Content-Type': 'application/json',
             },
-            body: JSON.stringify(data)
         });
         if (!response.ok) throw new Error("Failed to fetch Plant");
         const result = await response.json();
@@ -50,11 +43,12 @@ async function fetchPlant() {
             state.plants = result.data.map(dto => ({
                 id: dto.id,
                 name: dto.name,
-                category: mapCategoryFromDB(dto.categoryName|| dto.categoryId),
+                category: mapCategoryFromDB(dto.categoryCode || dto.categoryId),
                 price: dto.price,
                 plantedDate: dto.plantedDate,
                 description: dto.description,
                 image: dto.imageUrl
+
             }));
         } else {
             state.plants = []
@@ -62,12 +56,13 @@ async function fetchPlant() {
     } catch (error) {
         console.log(error);
         state.plants = []
-        if(typeof error === 'function'){
-             showToast("Error fetching plants...", error);
+        if (typeof error === 'function') {
+            showToast("Error fetching plants...", error);
         }
     }
 }
 function mapCategoryFromDB(dbCategory) {
+    console.log(dbCategory)
 
     if (dbCategory === 1 || dbCategory === 'INDOOR') return 'indoor';
     if (dbCategory === 2 || dbCategory === 'OUTDOOR') return 'outdoor';
@@ -96,7 +91,7 @@ function loadFromStorage() {
             if (data.priceMax !== undefined) state.priceMax = data.priceMax;
         }
     } catch {
-        state.plants = DEFAULT_PLANTS.map(p => ({...p}));
+        state.plants = DEFAULT_PLANTS.map(p => ({ ...p }));
         state.nextId = maxId(state.plants) + 1;
     }
 }
@@ -125,22 +120,13 @@ function maxId(arr) {
     return arr.reduce((m, p) => Math.max(m, p.id || 0), 0);
 }
 
-/* 
-   FILTER / SORT / PAGINATE LOGIC
-   */
-function applyFilters(renderOptions = {}) {
-    const q = state.search.toLowerCase().trim();
-    const cat = state.category;
+async function applyFilters(renderOptions = {}) {
+    await fetchSearch();
 
-    let result = state.plants.filter(p => {
-        const matchCat = cat === 'all' || p.category === cat;
-        const matchQ = !q
-            || p.name.toLowerCase().includes(q)
-            || categoryLabel(p.category).toLowerCase().includes(q);
-
+    state.filtered = state.filtered.filter(p => {
         let matchDate = true;
-        if (state.dateFrom && p.datePlanted < state.dateFrom) matchDate = false;
-        if (state.dateTo && p.datePlanted > state.dateTo) matchDate = false;
+        if (state.dateFrom && p.plantedDate < state.dateFrom) matchDate = false;
+        if (state.dateTo && p.plantedDate > state.dateTo) matchDate = false;
 
         let matchPrice = true;
         if (state.priceMin) {
@@ -151,42 +137,91 @@ function applyFilters(renderOptions = {}) {
             const maxVal = parseCurrencyInput(state.priceMax);
             if (p.price > maxVal) matchPrice = false;
         }
-        return matchCat && matchQ && matchDate && matchPrice;
-
+        return matchDate && matchPrice;
     });
 
-
-    // sort
-    result = sortPlants(result, state.sort);
-    state.filtered = result;
-
-    // clamp page
     const totalPages = Math.max(1, Math.ceil(state.filtered.length / state.pageSize));
     if (state.currentPage > totalPages) state.currentPage = totalPages;
 
     saveToStorage();
+    
     renderAllWithFeedback(renderOptions);
 }
-
-function sortPlants(arr, mode) {
-    return [...arr].sort((a, b) => {
-        switch (mode) {
-            case 'name-az':
-                return a.name.localeCompare(b.name, 'vi');
-            case 'name-za':
-                return b.name.localeCompare(a.name, 'vi');
-            case 'price-asc':
-                return a.price - b.price;
-            case 'price-desc':
-                return b.price - a.price;
-            case 'date-new':
-                return new Date(b.datePlanted) - new Date(a.datePlanted);
-            case 'date-old':
-                return new Date(a.datePlanted) - new Date(b.datePlanted);
-            default:
-                return 0;
+async function fetchSearch() {
+    const params = new URLSearchParams();
+    if (state.search)
+        params.append("keyword", state.search)
+    if (state.category != "all")
+        params.append("categoryCode", state.category);
+    try {
+        console.log("CATEGORY: "+ state.category)
+        console.log("KEY: "+ state.search)
+        const response = await api(`/api/plants/search?${params}`,{
+            method: 'GET',
+            headers: {
+                'Content-Type': 'application/json',
+            },
+        });
+        const result = await response.json();
+        if (result.status === 200 && Array.isArray(result.data)) {
+            state.filtered = result.data.map(dto => ({
+                id: dto.id,
+                name: dto.name,
+                category: mapCategoryFromDB(dto.categoryCode || dto.categoryId),
+                price: dto.price,
+                plantedDate: dto.plantedDate,
+                description: dto.description,
+                image: dto.imageUrl
+            }))
+        }else {
+            state.filtered = [];
         }
-    });
+    }catch ( error){
+        showToast("Fail to search from server.", error)
+        state.filtered = []
+    }
+    
+
+}
+
+
+async function sortPlants(arr, mode) {
+    const map = {
+        "name-az": ["name", "asc"],
+        "name-za": ["name", "desc"],
+        "price-asc": ["price", "asc"],
+        "price-desc": ["price", "desc"],
+        "date-new": ["datePlanted", "desc"],
+        "date-old": ["datePlanted", "asc"]
+    };
+
+    const [by, order] = map[state.sort];
+ try {
+        const response = await api(`/api/plants/sort?by=${by}&order=${order}`, {
+            method: 'GET',
+            headers: {
+                'Content-Type': 'application/json',
+            },
+        });
+        const result = await response.json();
+        if (result.status === 200 && Array.isArray(result.data)) {
+            state.filtered = result.data.map(dto => ({
+                id: dto.id,
+                name: dto.name,
+                category: mapCategoryFromDB(dto.categoryCode || dto.categoryId),
+                price: dto.price,
+                plantedDate: dto.plantedDate,
+                description: dto.description,
+                image: dto.imageUrl
+            }))
+        }else {
+            state.filtered = [];
+        }
+    }catch ( error){
+        showToast("Fail to search from server.", error)
+        state.filtered = []
+    }
+    
 }
 
 function currentPageItems() {

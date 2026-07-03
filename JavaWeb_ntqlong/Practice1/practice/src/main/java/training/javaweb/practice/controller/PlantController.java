@@ -56,10 +56,10 @@ public class PlantController {
     @GetMapping("/search")
     public ResponseEntity<ApiResponse> searchAndFilterPlant(
             @RequestParam(required = false) String keyword,
-            @RequestParam(value = "category", required = false)
-            Long categoryId
+            @RequestParam(value = "categoryCode", required = false)
+            String categoryCode
     ) {
-        List<PlantResponse> responses = plantService.searchPlant(keyword, categoryId);
+        List<PlantResponse> responses = plantService.searchPlant(keyword, categoryCode);
         return ResponseEntity.ok().body(new ApiResponse(HttpStatus.OK.value(), "Plant search and filter", responses));
     }
 

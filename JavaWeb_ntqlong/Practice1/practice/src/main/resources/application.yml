@@ -8,9 +8,17 @@ spring:
 
 server:
   port: ${SERVER_PORT:8086}
+  servlet:
+    session:
+      timeout: 1m
 
 mybatis:
   mapper-locations: classpath:mapper/*.xml
 
 api:
   prefix: api
+logging:
+  level:
+    org:
+      springframework:
+        security: TRACE

@@ -2,7 +2,7 @@
    EVENT LISTENERS & INIT
     */
 function initEvents() {
-  const debouncedSearch = debounce(() => {
+  const debouncedSearch = debounce(async () => {
     applyFilters({ retainScroll: true });
   }, 300);
 
@@ -24,10 +24,12 @@ function initEvents() {
   });
 
   /* Sort */
-  qs('#sortSelect').addEventListener('change', e => {
+  qs('#sortSelect').addEventListener('change', async e => {
     state.sort = e.target.value;
     state.currentPage = 1;
-    applyFilters({ retainScroll: true });
+
+    await sortPlants();
+    renderAllWithFeedback({ retainScroll: true })
   });
 
   /* View toggle */
@@ -57,7 +59,7 @@ function initEvents() {
   })
 
 
-   qs('#filterPriceMin').addEventListener('input', e => {
+  qs('#filterPriceMin').addEventListener('input', e => {
     formatCurrencyField(e.target);
     state.priceMin = e.target.value;
     state.currentPage = 1;
@@ -208,8 +210,8 @@ async function init() {
   syncUIWithState();
   initEvents();
 
-  const listSection= qs('#danh-sach')
-  if(listSection) listSection.classList.add('is-loading')
+  const listSection = qs('#danh-sach')
+  if (listSection) listSection.classList.add('is-loading')
   await fetchPlant();
   setView(state.viewMode, { render: false });
   applyFilters({ loading: false, retainScroll: false });

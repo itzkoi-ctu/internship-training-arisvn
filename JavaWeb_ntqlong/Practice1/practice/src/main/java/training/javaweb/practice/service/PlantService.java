@@ -103,8 +103,10 @@ public class PlantService implements IPlantService {
     }
 
     @Override
-    public List<PlantResponse> searchPlant(String keyword, Long categoryId) {
-        List<Plant> response = plantMapper.searchPlants(keyword, categoryId);
+    public List<PlantResponse> searchPlant(String keyword, String categoryCode) {
+        System.out.println(keyword + "====="+ categoryCode);
+
+        List<Plant> response = plantMapper.searchPlants(keyword, categoryCode);
 
         return response.stream()
                 .map(this::toResponse)
@@ -246,6 +248,12 @@ public class PlantService implements IPlantService {
         response.setCategoryName(
                 Optional.ofNullable(plant.getCategory())
                         .map(Category::getName)
+                        .orElse(null)
+        );
+
+        response.setCategoryCode(
+                Optional.ofNullable(plant.getCategory())
+                        .map(Category::getCode)
                         .orElse(null)
         );
 

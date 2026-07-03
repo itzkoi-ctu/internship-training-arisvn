@@ -25,7 +25,7 @@ public interface IPlantService {
 
     void deleteByName(String name);
 
-    List<PlantResponse> searchPlant(String keyword, Long categoryId);
+    List<PlantResponse> searchPlant(String keyword,  String categoryCode);
 
     List<PlantResponse> sortPlants(String by, String order);
 
