@@ -1,3 +1,29 @@
+use plant_shop_db;
+INSERT INTO roles (id, name) VALUE (1, "ROLE_USER");
+INSERT INTO roles (id, name) VALUE (2, "ROLE_ADMIN");
+
+CREATE TABLE users (
+    id BIGINT AUTO_INCREMENT PRIMARY KEY,
+    username VARCHAR(50) UNIQUE NOT NULL,
+    password VARCHAR(255) NOT NULL,
+    is_active BOOLEAN DEFAULT TRUE,
+    created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP
+);
+
+
+CREATE TABLE roles (
+    id INT AUTO_INCREMENT PRIMARY KEY,
+    name VARCHAR(50) UNIQUE NOT NULL 
+);
+
+
+CREATE TABLE user_roles (
+    user_id BIGINT NOT NULL,
+    role_id INT NOT NULL,
+    PRIMARY KEY (user_id, role_id),
+    CONSTRAINT fk_ur_user FOREIGN KEY (user_id) REFERENCES users(id) ON DELETE CASCADE,
+    CONSTRAINT fk_ur_role FOREIGN KEY (role_id) REFERENCES roles(id) ON DELETE CASCADE
+);
 CREATE TABLE categories (
     id BIGINT AUTO_INCREMENT PRIMARY KEY,
     name VARCHAR(100) NOT NULL,      
@@ -72,3 +98,6 @@ INSERT INTO plants (name, category_id, price, planted_date, description, image_u
     'Chịu hạn cực tốt, thích hợp trồng ở những nơi nhiều nắng gắt, không cần tưới nhiều.', 
     'https://images.unsplash.com/photo-1416879595882-3373a0480b5b?w=400&q=80'
 );
+
+ALTER TABLE plants
+ADD CONSTRAINT uk_plant_name UNIQUE(name);

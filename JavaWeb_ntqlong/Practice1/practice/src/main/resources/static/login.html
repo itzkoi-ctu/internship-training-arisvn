@@ -1,0 +1,146 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+    <meta charset="UTF-8">
+    <title>Login</title>
+
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: Arial, sans-serif;
+        }
+
+        body {
+            min-height: 100vh;
+            background: linear-gradient(135deg, #0b88db, #4facfe);
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            padding: 20px;
+        }
+
+        .container {
+            width: 100%;
+            max-width: 450px;
+            background: white;
+            padding: 30px;
+            border-radius: 16px;
+            box-shadow: 0 10px 25px rgba(0, 0, 0, .15);
+        }
+
+        h2 {
+            text-align: center;
+            margin-bottom: 20px;
+            color: #0b88db;
+        }
+
+        form {
+            display: flex;
+            flex-direction: column;
+            gap: 12px;
+            margin-bottom: 25px;
+        }
+
+        input {
+            padding: 12px;
+            border: 1px solid #ddd;
+            border-radius: 8px;
+        }
+
+        button {
+            padding: 12px;
+            border: none;
+            border-radius: 8px;
+            background: #0b88db;
+            color: white;
+            cursor: pointer;
+        }
+
+        button:hover {
+            background: #0868a8;
+        }
+
+        .error {
+            display: none;
+            background: #ffe5e5;
+            color: red;
+            padding: 10px;
+            margin-bottom: 15px;
+            border-radius: 8px;
+            text-align: center;
+        }
+
+        .divider {
+            text-align: center;
+            margin: 20px 0;
+        }
+    </style>
+
+</head>
+
+<body>
+
+<div class="container">
+
+    <h2>Đăng nhập</h2>
+
+    <div class="error" id="loginError">
+
+    </div>
+
+    <form id="loginForm" method="post" action="/login">
+
+        <input
+                type="text"
+                name="username"
+                placeholder="Tên đăng nhập"
+                required>
+
+        <input
+                type="password"
+                name="password"
+                placeholder="Mật khẩu"
+                required>
+
+        <button type="submit">
+            Đăng nhập
+        </button>
+
+    </form>
+
+    <div class="divider">HOẶC</div>
+
+    <h2>Đăng ký</h2>
+
+    <form id="registerForm">
+
+        <input
+                type="text"
+                name="name"
+                placeholder="Họ tên"
+                required>
+
+        <input
+                type="email"
+                name="email"
+                placeholder="Email"
+                required>
+
+        <input
+                type="password"
+                name="password"
+                placeholder="Mật khẩu"
+                required>
+
+        <button type="submit">
+            Đăng ký
+        </button>
+
+    </form>
+
+</div>
+
+</body>
+</html>
