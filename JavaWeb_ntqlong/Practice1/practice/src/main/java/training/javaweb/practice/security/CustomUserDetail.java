@@ -15,7 +15,10 @@ public class CustomUserDetail implements UserDetails {
     private String username;
     private String password;
     private Collection<GrantedAuthority> authorities;
-    public CustomUserDetail() {}
+
+    public CustomUserDetail() {
+    }
+
     public CustomUserDetail(Long id, String username, String password, Collection<GrantedAuthority> authorities) {
         this.id = id;
         this.username = username;
@@ -24,10 +27,8 @@ public class CustomUserDetail implements UserDetails {
     }
 
 
-    public static CustomUserDetail buildUserDetail(User user){
-        System.out.println("ROLE OF CURRENT USER: "+user.getRoles());
-
-        List<GrantedAuthority> authorities= user.getRoles().stream()
+    public static CustomUserDetail buildUserDetail(User user) {
+        List<GrantedAuthority> authorities = user.getRoles().stream()
                 .map(role -> new SimpleGrantedAuthority(role.getName()))
                 .collect(Collectors.toList());
         return new CustomUserDetail(

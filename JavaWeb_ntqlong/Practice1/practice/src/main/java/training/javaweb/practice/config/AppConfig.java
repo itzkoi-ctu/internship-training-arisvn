@@ -16,6 +16,8 @@ import training.javaweb.practice.security.CustomAuthenticationEntryPoint;
 import training.javaweb.practice.security.CustomUserDetailService;
 import training.javaweb.practice.security.MD5PasswordEncoder;
 
+import java.util.List;
+
 @Configuration
 @EnableWebSecurity
 public class AppConfig {
@@ -26,8 +28,10 @@ public class AppConfig {
     @Autowired
     private CustomUserDetailService customUserDetailService;
 
+    private final List<String> SECURE_URL = List.of("/api/plant/**");
+
     @Bean
-    AuthenticationManager authenticationManager (AuthenticationConfiguration authenticationConfiguration) throws Exception{
+    AuthenticationManager authenticationManager(AuthenticationConfiguration authenticationConfiguration) throws Exception {
         return authenticationConfiguration.getAuthenticationManager();
     }
 
@@ -45,22 +49,23 @@ public class AppConfig {
 
     @Bean
     public SecurityFilterChain filterChain(HttpSecurity httpSecurity) throws Exception {
-        System.out.println("=== MY SECURITY CHAIN ===");
 
         httpSecurity
                 .csrf(csrf -> csrf.disable())
 
                 .authorizeHttpRequests(authorize -> authorize
-                        .requestMatchers("/login",
-                                "/login.html",
-                                "/api/auth/register",
-                                "/css/**",
-                                "/js/**",
-                                "/images/**",
-                                "/swagger-ui/**", "/error",
-                                "/api/plants"
+                                .requestMatchers("/login",
+                                        "/login.html",
+                                        "/api/auth/register",
+                                        "/api/auth/login",
+                                        "/css/**",
+                                        "/js/**",
+                                        "/images/**",
+                                        "/swagger-ui/**", "/error",
+                                        "/api/plants/**"
                                 ).permitAll()
-                        .anyRequest().authenticated()
+//                        .requestMatchers(SECURE_URL.toArray(String[]::new)).authenticated()
+                                .anyRequest().authenticated()
                 )
 
                 .formLogin(form -> form

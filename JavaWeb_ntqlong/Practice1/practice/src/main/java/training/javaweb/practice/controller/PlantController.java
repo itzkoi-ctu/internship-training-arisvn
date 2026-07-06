@@ -2,6 +2,8 @@ package training.javaweb.practice.controller;
 
 
 import jakarta.validation.Valid;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
@@ -13,6 +15,7 @@ import training.javaweb.practice.dto.response.PlantResponse;
 import training.javaweb.practice.service.IPlantService;
 
 import java.math.BigDecimal;
+import java.time.LocalDate;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
@@ -20,6 +23,7 @@ import java.util.Map;
 @RestController
 @RequestMapping("${api.prefix}/plants")
 public class PlantController {
+    private static final Logger log = LoggerFactory.getLogger(PlantController.class);
     @Autowired
     private IPlantService plantService;
 
@@ -31,8 +35,18 @@ public class PlantController {
     }
 
     @GetMapping("")
-    public ResponseEntity<ApiResponse> findALlPlants() {
-        return ResponseEntity.ok().body(new ApiResponse(HttpStatus.OK.value(), "Get plants successfully", plantService.findAllPlants()));
+    public ResponseEntity<ApiResponse> findALlPlants(
+            @RequestParam(required = false) String keyword,
+            @RequestParam(required = false) String categoryCode,
+            @RequestParam(required = false) BigDecimal minPrice,
+            @RequestParam(required = false) BigDecimal maxPrice,
+            @RequestParam(required = false) LocalDate fromDate,
+            @RequestParam(required = false) LocalDate toDate,
+            @RequestParam(required = false, defaultValue = "name") String sortBy,
+            @RequestParam(required = false, defaultValue = "asc") String order
+    ) {
+
+        return ResponseEntity.ok().body(new ApiResponse(HttpStatus.OK.value(), "Get plants successfully", plantService.findAllPlants(keyword, categoryCode, minPrice, maxPrice, fromDate, toDate, sortBy, order)));
     }
 
 
@@ -95,14 +109,15 @@ public class PlantController {
 
     @GetMapping("/stats")
     public ResponseEntity<ApiResponse> getStats() {
-        return ResponseEntity.ok().body(new ApiResponse<>(HttpStatus.OK.value(),  "Get plants stats successfully", plantService.getPlantStat()));
+        return ResponseEntity.ok().body(new ApiResponse<>(HttpStatus.OK.value(), "Get plants stats successfully", plantService.getPlantStat()));
     }
 
     @PostMapping("/{name}/sell")
     public ResponseEntity<ApiResponse> sellPlants(
             @PathVariable String name,
             @RequestParam Integer quantity
-    ){
+    ) {
         return ResponseEntity.ok().body(new ApiResponse<>(HttpStatus.OK.value(), "Sell plants successfully", plantService.sellPlant(name, quantity)));
     }
+
 }

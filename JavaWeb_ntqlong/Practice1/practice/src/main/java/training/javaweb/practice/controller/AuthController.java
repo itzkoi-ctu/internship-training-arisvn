@@ -23,12 +23,10 @@ public class AuthController {
 
 
     @PostMapping("/register")
-    public ResponseEntity<ApiResponse> register(@RequestBody @Valid UserCreateRequest request){
+    public ResponseEntity<ApiResponse> register(@RequestBody @Valid UserCreateRequest request) {
         return ResponseEntity.status(HttpStatus.CREATED).body(new ApiResponse<>(HttpStatus.CREATED.value(), "User created successfully", authService.register(request)));
 
     }
-//    @PostMapping("/login")
-//    public ResponseEntity<ApiResponse> login(@RequestBody @Valid LoginRequest loginRequest, HttpServletRequest request){
-//        return ResponseEntity.status(HttpStatus.OK).body(new ApiResponse<>(HttpStatus.OK.value(), "Login successfully",authService.authenticateUser(loginRequest, request)));
-//    }
+    
+
 }

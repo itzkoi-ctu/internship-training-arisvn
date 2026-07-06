@@ -7,11 +7,12 @@ import org.springframework.web.bind.annotation.RequestMapping;
 @Controller
 public class PageController {
     @GetMapping("/manage")
-    public String managePage(){
+    public String managePage() {
         return "forward:/index.html";
     }
+
     @GetMapping("/login")
-    public String loginPage(){
+    public String loginPage() {
         return "forward:/login.html";
     }
 }

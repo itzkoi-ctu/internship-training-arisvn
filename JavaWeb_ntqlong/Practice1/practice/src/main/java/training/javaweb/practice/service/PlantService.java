@@ -2,6 +2,8 @@ package training.javaweb.practice.service;
 
 import jakarta.persistence.EntityExistsException;
 import jakarta.persistence.EntityNotFoundException;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
 import org.springframework.dao.DuplicateKeyException;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
@@ -15,14 +17,17 @@ import training.javaweb.practice.model.Category;
 import training.javaweb.practice.model.Plant;
 
 import java.math.BigDecimal;
+import java.time.LocalDate;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Objects;
 import java.util.Optional;
 import java.util.stream.Collectors;
 
+
 @Service
 public class PlantService implements IPlantService {
+    private static final Logger log = LoggerFactory.getLogger(PlantService.class);
     private PlantMapper plantMapper;
     private CategoryMapper categoryMapper;
 
@@ -34,18 +39,21 @@ public class PlantService implements IPlantService {
     @Override
     public PlantResponse createdPlant(PlantCreateRequest request) {
 
-        boolean categoryExists = categoryMapper.existsById(request.getCategoryId());
-        if (!categoryExists) {
-            throw new EntityNotFoundException("Cannot create plant, category not found");
+
+        String normalizedCode = null;
+        if (request.getCategoryCode() != null) {
+            normalizedCode = request.getCategoryCode().trim().toUpperCase();
+        }
+        Category categoryExists = categoryMapper.findByCode(normalizedCode);
+        if (categoryExists == null) {
+            throw new EntityNotFoundException("Cannot create plant, category not found " + normalizedCode);
         }
 
-        Category category = new Category();
-        category.setId((request.getCategoryId()));
 
-        Plant plant = new Plant(request.getName(), request.getPrice(), request.getQuantity(), request.getPlantedDate(), request.getDescription(), request.getImageUrl(), category);
-        try{
+        Plant plant = new Plant(request.getName(), request.getPrice(), request.getQuantity() != null ? request.getQuantity() : 0, request.getPlantedDate(), request.getDescription(), request.getImageUrl(), categoryExists.getId());
+        try {
             plantMapper.insert(plant);
-        }catch (DuplicateKeyException e){
+        } catch (DuplicateKeyException e) {
             throw new EntityExistsException("Cannot create plant, plant already exists");
         }
         Plant insertedPlant = plantMapper.findById(plant.getId());
@@ -54,8 +62,8 @@ public class PlantService implements IPlantService {
     }
 
     @Override
-    public List<PlantResponse> findAllPlants() {
-        List<Plant> plants = plantMapper.findAllPlants();
+    public List<PlantResponse> findAllPlants(String keyword, String categoryCode, BigDecimal minPrice, BigDecimal maxPrice, LocalDate fromDate, LocalDate toDate, String sortBy, String order) {
+        List<Plant> plants = plantMapper.findAllPlants(keyword, categoryCode, minPrice, maxPrice, fromDate, toDate, sortBy, order);
         List<PlantResponse> responses = new ArrayList<>();
         for (Plant p : plants) {
             responses.add(toResponse(p));
@@ -84,14 +92,28 @@ public class PlantService implements IPlantService {
 
     @Override
     public PlantResponse updatedPlant(String name, PlantUpdateRequest request) {
-        int rows = plantMapper.update(name, request);
-        if (rows == 0) {
+        Plant existingPlant = plantMapper.findByName(name);
+        if (existingPlant == null) {
             throw new EntityNotFoundException("Plant not found with name " + name);
-
         }
 
-        Plant response = plantMapper.findByName(name);
-        return toResponse(response);
+        if (request.getCategoryCode() != null) {
+            String normalizedCode = request.getCategoryCode().trim().toUpperCase();
+            Category category = categoryMapper.findByCode(normalizedCode);
+            if (category == null) {
+                throw new EntityNotFoundException("Category not found with code " + normalizedCode);
+            }
+            existingPlant.setCategoryId(category.getId());
+        }
+
+        if (request.getName() != null) existingPlant.setName(request.getName().trim());
+        if (request.getPrice() != null) existingPlant.setPrice(request.getPrice());
+        if (request.getQuantity() != null) existingPlant.setQuantity(request.getQuantity());
+        if (request.getPlantedDate() != null) existingPlant.setPlantedDate(request.getPlantedDate());
+        if (request.getDescription() != null) existingPlant.setDescription(request.getDescription());
+        if (request.getImageUrl() != null) existingPlant.setImageUrl(request.getImageUrl());
+        plantMapper.update(existingPlant);
+        return toResponse(existingPlant);
     }
 
     @Override
@@ -104,7 +126,7 @@ public class PlantService implements IPlantService {
 
     @Override
     public List<PlantResponse> searchPlant(String keyword, String categoryCode) {
-        System.out.println(keyword + "====="+ categoryCode);
+        System.out.println(keyword + "=====" + categoryCode);
 
         List<Plant> response = plantMapper.searchPlants(keyword, categoryCode);
 
@@ -139,6 +161,7 @@ public class PlantService implements IPlantService {
 
 
         }
+
 
         List<Plant> plants = plantMapper.sortPlants(sortColumn, sortDirection);
 
@@ -217,11 +240,10 @@ public class PlantService implements IPlantService {
             return null;
         }
 
-        PlantUpdateRequest updatedPlant = new PlantUpdateRequest();
-        updatedPlant.setName(existingPlant.getName());
-        updatedPlant.setQuantity(remainingStock);
+        existingPlant.setQuantity(remainingStock);
 
-        plantMapper.update(updatedPlant.getName(), updatedPlant);
+
+        plantMapper.update(existingPlant);
 
 
         return toResponse(plantMapper.findByName(existingPlant.getName()));
@@ -231,6 +253,10 @@ public class PlantService implements IPlantService {
 
     private PlantResponse toResponse(Plant plant) {
         PlantResponse response = new PlantResponse();
+        Category existsCategory = categoryMapper.findById(plant.getCategoryId());
+        if (existsCategory == null) {
+            throw new EntityNotFoundException("Category not found with id " + plant.getCategoryId());
+        }
 
         response.setId(plant.getId());
         response.setName(plant.getName());
@@ -241,20 +267,14 @@ public class PlantService implements IPlantService {
         response.setCreatedAt(plant.getCreatedAt());
         response.setPlantedDate(plant.getPlantedDate());
         response.setCategoryId(
-                Optional.ofNullable(plant.getCategory())
-                        .map(Category::getId)
-                        .orElse(null)
+                existsCategory.getId()
         );
         response.setCategoryName(
-                Optional.ofNullable(plant.getCategory())
-                        .map(Category::getName)
-                        .orElse(null)
+                existsCategory.getName()
         );
 
         response.setCategoryCode(
-                Optional.ofNullable(plant.getCategory())
-                        .map(Category::getCode)
-                        .orElse(null)
+                existsCategory.getCode()
         );
 
 

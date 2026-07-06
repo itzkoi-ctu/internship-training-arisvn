@@ -1,8 +1,12 @@
 package training.javaweb.practice.dto.request;
 
 
+import jakarta.validation.constraints.NotBlank;
+
 public class UserCreateRequest {
+    @NotBlank(message = "Username must not be blank")
     private String username;
+    @NotBlank(message = "Password must not be blank")
     private String password;
 
     public String getUsername() {

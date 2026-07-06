@@ -2,8 +2,11 @@ package training.javaweb.practice.mapper;
 
 
 import org.apache.ibatis.annotations.Mapper;
+import org.apache.ibatis.annotations.Param;
+import training.javaweb.practice.model.Category;
 
 @Mapper
 public interface CategoryMapper {
-    boolean existsById(Long id);
+    Category findByCode(@Param("code") String code);
+    Category findById(@Param("id") Long id);
 }

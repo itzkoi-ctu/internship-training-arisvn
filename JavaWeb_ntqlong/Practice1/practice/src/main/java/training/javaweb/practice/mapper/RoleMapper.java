@@ -1,9 +1,10 @@
 package training.javaweb.practice.mapper;
 
 import org.apache.ibatis.annotations.Mapper;
+import org.apache.ibatis.annotations.Param;
 import training.javaweb.practice.model.Role;
 
 @Mapper
 public interface RoleMapper {
-    Role findByName(String name);
+    Role findByName(@Param("name") String name);
 }

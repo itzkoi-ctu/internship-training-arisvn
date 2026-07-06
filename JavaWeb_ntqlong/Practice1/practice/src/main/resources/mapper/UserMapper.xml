@@ -4,11 +4,11 @@
 <mapper namespace="training.javaweb.practice.mapper.UserMapper">
     <insert id="insert" useGeneratedKeys="true" keyProperty="id">
         INSERT INTO users (username, password, is_active)
-        VALUES (#{username}, #{password}, #{isActive})
+        VALUES (#{username}, #{password}, #{active})
     </insert>
 
     <select id="existsByUsername" resultType="java.lang.Boolean">
-        SELECT COUNT(1) FROM users WHERE username = #{username}
+        SELECT COUNT(1) > 0 FROM users WHERE username = #{username}
     </select>
     <select id="findByUsername" resultMap="userMap">
         SELECT
@@ -34,7 +34,7 @@
         <id property="id" column="id"/>
 <result property="username" column="username"/>
         <result property="password" column="password"/>
-        <result property="isActive" column="is_active"/>
+        <result property="active" column="is_active"/>
         <result property="createdAt" column="created_at"/>
         <collection property="roles" ofType="training.javaweb.practice.model.Role">
 <id property="id" column="role_id"/>

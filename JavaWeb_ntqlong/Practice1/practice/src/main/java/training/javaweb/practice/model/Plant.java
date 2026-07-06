@@ -16,13 +16,13 @@ public class Plant {
     private String imageUrl;
     private LocalDateTime createdAt;
     private LocalDateTime updatedAt;
-    private Category category;
+    private Long categoryId;
 
 
     public Plant() {
     }
 
-    public Plant(String name, BigDecimal price, Integer quantity, LocalDate plantedDate, String description, String imageUrl, Category category) {
+    public Plant(String name, BigDecimal price, Integer quantity, LocalDate plantedDate, String description, String imageUrl, Long categoryId) {
 
         this.name = name;
         this.price = price;
@@ -30,7 +30,7 @@ public class Plant {
         this.plantedDate = plantedDate;
         this.description = description;
         this.imageUrl = imageUrl;
-        this.category = category;
+        this.categoryId = categoryId;
     }
 
     public Integer getQuantity() {
@@ -105,11 +105,11 @@ public class Plant {
         this.updatedAt = updatedAt;
     }
 
-    public Category getCategory() {
-        return category;
+    public Long getCategoryId() {
+        return categoryId;
     }
 
-    public void setCategory(Category category) {
-        this.category = category;
+    public void setCategoryId(Long category) {
+        this.categoryId = category;
     }
 }

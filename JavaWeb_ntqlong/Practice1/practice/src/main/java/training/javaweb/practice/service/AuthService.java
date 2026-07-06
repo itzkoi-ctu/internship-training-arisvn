@@ -24,7 +24,6 @@ import training.javaweb.practice.model.Role;
 import training.javaweb.practice.model.User;
 import training.javaweb.practice.security.MD5Util;
 
-import java.util.ArrayList;
 import java.util.List;
 import java.util.Optional;
 
@@ -40,6 +39,7 @@ public class AuthService implements IAuthService {
     private RoleMapper roleMapper;
     @Autowired
     private AuthenticationManager authenticationManager;
+
     @Override
     @Transactional
     public UserResponse register(UserCreateRequest request) {
@@ -70,17 +70,16 @@ public class AuthService implements IAuthService {
         SecurityContextHolder.setContext(context);
         HttpSession session = request.getSession();
         session.setAttribute(
-                HttpSessionSecurityContextRepository.SPRING_SECURITY_CONTEXT_KEY,context
+                HttpSessionSecurityContextRepository.SPRING_SECURITY_CONTEXT_KEY, context
         );
 
         return "Valid";
 
 
-
     }
 
 
-    private UserResponse toResponse(User user){
+    private UserResponse toResponse(User user) {
         UserResponse response = new UserResponse();
         response.setId(user.getId());
         response.setUsername(user.getUsername());

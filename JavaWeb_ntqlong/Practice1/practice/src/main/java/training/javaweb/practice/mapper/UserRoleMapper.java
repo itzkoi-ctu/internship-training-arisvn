@@ -2,9 +2,10 @@ package training.javaweb.practice.mapper;
 
 
 import org.apache.ibatis.annotations.Mapper;
+import org.apache.ibatis.annotations.Param;
 
 @Mapper
 public interface UserRoleMapper {
 
-    int insert(Long userId, Long roleId);
+    int insert(@Param("userId") Long userId, @Param("roleId") Long roleId);
 }

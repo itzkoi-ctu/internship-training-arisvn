@@ -13,9 +13,9 @@
         planted_date,
         description,
         image_url
-        ) VALUE (
+        ) VALUES (
         #{name},
-        #{category.id},
+        #{categoryId},
         #{price},
         #{quantity},
         #{plantedDate},
@@ -35,7 +35,7 @@
             <if test="req.description != null">description = #{req.description},</if>
             <if test="req.imageUrl != null">image_url = #{req.imageUrl},</if>
         </set>
-        WHERE name = #{name}
+        WHERE id = #{req.id}
     </update>
     <delete id="deleteByName">
         DELETE FROM plants WHERE name = #{name}
@@ -43,7 +43,7 @@
     <delete id="deleteByIds">
         DELETE FROM plants
         WHERE id IN
-        <foreach  item="id" collection="list" open="(" separator="," close=")">
+        <foreach item="id" collection="ids" open="(" separator="," close=")">
             #{id}
         </foreach>
     </delete>
@@ -91,14 +91,43 @@
 
         FROM plants p
         LEFT JOIN categories c ON p.category_id = c.id
+        <where>
+            <if test="keyword != null and keyword.trim() != ''">
+                AND p.name LIKE CONCAT('%', #{keyword}, '%')
+            </if>
+            <if test="categoryCode != null and categoryCode.trim() != '' and categoryCode != 'all'">
+                AND c.code = UPPER(#{categoryCode})
+            </if>
 
-        ORDER BY p.created_at DESC
+            <if test="minPrice != null">
+                AND p.price &gt;= #{minPrice}
+            </if>
 
+            <if test="maxPrice != null">
+                AND p.price &lt;= #{maxPrice}
+            </if>
+            <if test="fromDate != null">
+                AND p.planted_date &gt;= #{fromDate}
+            </if>
+            <if test="toDate != null">
+                AND p.planted_date &lt;= #{toDate}
+            </if>
+        </where>
+        ORDER BY
+        <choose>
+            <when test="sortBy == 'price'">p.price</when>
+            <when test="sortBy == 'datePlanted'">p.planted_date</when>
+            <otherwise>p.name</otherwise>
+        </choose>
+        <choose>
+            <when test="order == 'desc'">DESC</when>
+            <otherwise>ASC</otherwise>
+        </choose>
     </select>
     <select id="findByName" resultMap="PlantResultMap">
         SELECT
-        p.id,
-        p.name,
+        p.id AS plant_id,
+        p.name AS plant_name,
         p.price,
         p.quantity,
 
@@ -107,9 +136,9 @@
         p.image_url ,
         p.created_at ,
 
-        c.id,
-        c.name,
-        c.code
+        c.id AS category_id,
+        c.name AS category_name,
+        c.code AS category_code
         FROM plants p
         LEFT JOIN categories c ON p.category_id = c.id
         WHERE p.name = #{name}
@@ -135,7 +164,7 @@
             <if test="keyword != null and keyword.trim() != ''">
                 AND lower(p.name) LIKE concat('%', LOWER(#{keyword}),'%')
             </if>
-            <if test="categoryCode != null and categoryCode.trim() != '' and categoryCode != 'all'" >
+            <if test="categoryCode != null and categoryCode.trim() != '' and categoryCode != 'all'">
                 AND c.code = UPPER(#{categoryCode})
             </if>
         </where>
@@ -187,8 +216,8 @@
             resultType="training.javaweb.practice.dto.response.CategoryStatResponse">
 
         SELECT
-            c.name AS categoryName,
-            COUNT(p.id) AS plantCount
+        c.name AS categoryName,
+        COUNT(p.id) AS plantCount
         FROM categories c
         LEFT JOIN plants p ON c.id = p.category_id
         GROUP BY c.id, c.name
@@ -198,7 +227,7 @@
         SELECT
         p.id, p.name, p.price, p.quantity,
         p.planted_date AS plantedDate, p.description, p.image_url AS imageUrl , p.created_at AS createdAt,
-        c.id AS categoryId , c.name AS categoryName
+        c.id AS categoryId, c.name AS categoryName, c.code AS categoryCode
         FROM plants p
         LEFT JOIN categories c ON p.category_id = c.id
         ORDER BY p.created_at DESC
@@ -216,10 +245,6 @@
         <result property="imageUrl" column="image_url"/>
         <result property="createdAt" column="created_at"/>
 
-        <association property="category" javaType="training.javaweb.practice.model.Category">
-            <id property="id" column="category_id"/>
-            <result property="name" column="category_name"/>
-            <result property="code" column="category_code"/>
-        </association>
+        <result property="categoryId" column="category_id"/>
     </resultMap>
 </mapper>

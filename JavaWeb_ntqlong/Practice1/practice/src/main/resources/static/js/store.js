@@ -15,8 +15,8 @@ const state = {
     search: '',
     category: 'all',     // 'all' | 'indoor' | 'outdoor' | 'fruit'
     sort: 'name-az',
-    editingId: null,
-    deletingId: null,
+    editingName: null,
+    deletingName: null,
     nextId: null,
     dateFrom: '',
     dateTo: '',
@@ -121,42 +121,42 @@ function maxId(arr) {
 }
 
 async function applyFilters(renderOptions = {}) {
-    await fetchSearch();
+    await fetchFilterPlants();
 
-    state.filtered = state.filtered.filter(p => {
-        let matchDate = true;
-        if (state.dateFrom && p.plantedDate < state.dateFrom) matchDate = false;
-        if (state.dateTo && p.plantedDate > state.dateTo) matchDate = false;
 
-        let matchPrice = true;
-        if (state.priceMin) {
-            const minVal = parseCurrencyInput(state.priceMin);
-            if (p.price < minVal) matchPrice = false;
-        }
-        if (state.priceMax) {
-            const maxVal = parseCurrencyInput(state.priceMax);
-            if (p.price > maxVal) matchPrice = false;
-        }
-        return matchDate && matchPrice;
-    });
 
     const totalPages = Math.max(1, Math.ceil(state.filtered.length / state.pageSize));
     if (state.currentPage > totalPages) state.currentPage = totalPages;
 
     saveToStorage();
-    
+
     renderAllWithFeedback(renderOptions);
 }
-async function fetchSearch() {
+async function fetchFilterPlants() {
     const params = new URLSearchParams();
     if (state.search)
         params.append("keyword", state.search)
     if (state.category != "all")
         params.append("categoryCode", state.category);
+
+    if (state.priceMin) params.append("minPrice", parseCurrencyInput(state.priceMin));
+    if (state.priceMax) params.append("maxPrice", parseCurrencyInput(state.priceMax));
+    if (state.dateFrom) params.append("fromDate", state.dateFrom);
+    if (state.dateTo) params.append("toDate", state.dateTo);
+    const map = {
+        "name-az": ["name", "asc"],
+        "name-za": ["name", "desc"],
+        "price-asc": ["price", "asc"],
+        "price-desc": ["price", "desc"],
+        "date-new": ["datePlanted", "desc"],
+        "date-old": ["datePlanted", "asc"]
+    };
+    const [sortBy, order] = map[state.sort] || ["name", "asc"];
+    params.append("sortBy", sortBy);
+    params.append("order", order);
     try {
-        console.log("CATEGORY: "+ state.category)
-        console.log("KEY: "+ state.search)
-        const response = await api(`/api/plants/search?${params}`,{
+
+        const response = await api(`/api/plants?${params}`, {
             method: 'GET',
             headers: {
                 'Content-Type': 'application/json',
@@ -173,14 +173,14 @@ async function fetchSearch() {
                 description: dto.description,
                 image: dto.imageUrl
             }))
-        }else {
+        } else {
             state.filtered = [];
         }
-    }catch ( error){
+    } catch (error) {
         showToast("Fail to search from server.", error)
         state.filtered = []
     }
-    
+
 
 }
 
@@ -196,7 +196,7 @@ async function sortPlants(arr, mode) {
     };
 
     const [by, order] = map[state.sort];
- try {
+    try {
         const response = await api(`/api/plants/sort?by=${by}&order=${order}`, {
             method: 'GET',
             headers: {
@@ -214,14 +214,14 @@ async function sortPlants(arr, mode) {
                 description: dto.description,
                 image: dto.imageUrl
             }))
-        }else {
+        } else {
             state.filtered = [];
         }
-    }catch ( error){
+    } catch (error) {
         showToast("Fail to search from server.", error)
         state.filtered = []
     }
-    
+
 }
 
 function currentPageItems() {

@@ -3,9 +3,13 @@
 <!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "https://mybatis.org/dtd/mybatis-3-mapper.dtd">
 <mapper namespace="training.javaweb.practice.mapper.CategoryMapper">
 
-    <select id="existsById" resultType="java.lang.Boolean">
+    <select id="findByCode" resultType="training.javaweb.practice.model.Category">
 
-        SELECT COUNT(1) FROM categories WHERE id = #{id}
+        SELECT * FROM categories WHERE code = #{code}
+
+    </select>
+    <select id="findById" resultType="training.javaweb.practice.model.Category">
+        SELECT * FROM categories WHERE id = #{id}
 
     </select>
 </mapper>

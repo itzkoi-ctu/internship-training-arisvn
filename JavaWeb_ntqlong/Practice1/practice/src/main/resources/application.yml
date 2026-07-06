@@ -10,15 +10,15 @@ server:
   port: ${SERVER_PORT:8086}
   servlet:
     session:
-      timeout: 1m
+      timeout: 30m
 
 mybatis:
   mapper-locations: classpath:mapper/*.xml
 
 api:
   prefix: api
-logging:
-  level:
-    org:
-      springframework:
-        security: TRACE
+#logging:
+#  level:
+#    org:
+#      springframework:
+#        security: TRACE

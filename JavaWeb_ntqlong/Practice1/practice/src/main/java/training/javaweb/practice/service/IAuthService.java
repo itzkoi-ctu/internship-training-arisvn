@@ -8,6 +8,7 @@ import training.javaweb.practice.dto.response.UserResponse;
 
 @Service
 public interface IAuthService {
-     UserResponse register(UserCreateRequest request);
-     String authenticateUser(LoginRequest loginRequest, HttpServletRequest request);
+    UserResponse register(UserCreateRequest request);
+
+    String authenticateUser(LoginRequest loginRequest, HttpServletRequest request);
 }

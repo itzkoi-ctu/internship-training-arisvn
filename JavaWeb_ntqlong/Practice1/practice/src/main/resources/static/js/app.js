@@ -28,7 +28,7 @@ function initEvents() {
     state.sort = e.target.value;
     state.currentPage = 1;
 
-    await sortPlants();
+    await applyFilters();
     renderAllWithFeedback({ retainScroll: true })
   });
 

@@ -1,6 +1,4 @@
 use plant_shop_db;
-INSERT INTO roles (id, name) VALUE (1, "ROLE_USER");
-INSERT INTO roles (id, name) VALUE (2, "ROLE_ADMIN");
 
 CREATE TABLE users (
     id BIGINT AUTO_INCREMENT PRIMARY KEY,
@@ -15,6 +13,9 @@ CREATE TABLE roles (
     id INT AUTO_INCREMENT PRIMARY KEY,
     name VARCHAR(50) UNIQUE NOT NULL 
 );
+
+INSERT INTO roles (id, name) VALUES (1, "ROLE_USER");
+INSERT INTO roles (id, name) VALUES (2, "ROLE_ADMIN");
 
 
 CREATE TABLE user_roles (
@@ -38,6 +39,7 @@ CREATE TABLE plants (
     name VARCHAR(255) NOT NULL,
     category_id BIGINT NOT NULL,     
     price DECIMAL(15, 2) NOT NULL,
+    quantity INT NOT NULL DEFAULT 0,
     planted_date DATE NOT NULL,
     description TEXT,
     image_url VARCHAR(500),
@@ -57,11 +59,12 @@ INSERT INTO categories (id, name, code, description) VALUES
 
 
 -- Chú ý cột ngày tháng (planted_date) trong MySQL phải tuân theo chuẩn YYYY-MM-DD
-INSERT INTO plants (name, category_id, price, planted_date, description, image_url) VALUES
+INSERT INTO plants (name, category_id, price, quantity, planted_date, description, image_url) VALUES
 (
     'Sen đá', 
     1, -- Cây trong nhà
-    85000, 
+    85000,
+    15,
     '2026-01-10', 
     'Cây mọng nước dễ chăm, ưa sáng gián tiếp.', 
     'https://images.unsplash.com/photo-1611735341450-74d61e660ad2?w=400&q=80'
@@ -69,7 +72,8 @@ INSERT INTO plants (name, category_id, price, planted_date, description, image_u
 (
     'Trầu bà', 
     1, -- Cây trong nhà
-    120000, 
+    120000,
+    10,
     '2026-02-15', 
     'Giúp thanh lọc không khí cực kỳ hiệu quả, phát triển nhanh, dễ nhân giống.', 
     'https://images.unsplash.com/photo-1593691509543-c55fb32d8de5?w=400&q=80'
@@ -77,7 +81,8 @@ INSERT INTO plants (name, category_id, price, planted_date, description, image_u
 (
     'Hoa hồng', 
     2, -- Cây ngoài trời
-    250000, 
+    250000,
+    8,
     '2026-03-03', 
     'Cho hoa đẹp, có mùi hương nhẹ, cần tưới nước đều đặn và nhiều nắng.', 
     'https://images.unsplash.com/photo-1525310072745-f49212b5ac6d?w=400&q=80'
@@ -85,7 +90,8 @@ INSERT INTO plants (name, category_id, price, planted_date, description, image_u
 (
     'Xoài cát Hòa Lộc', 
     3, -- Cây ăn quả
-    450000, 
+    450000,
+    5,
     '2026-04-01', 
     'Giống xoài nổi tiếng đặc sản, cho trái to, màu vàng ươm và cực kỳ ngọt.', 
     'https://images.unsplash.com/photo-1601493700631-2b16ec4b4716?w=400&q=80'
@@ -93,7 +99,8 @@ INSERT INTO plants (name, category_id, price, planted_date, description, image_u
 (
     'Xương rồng', 
     2, -- Cây ngoài trời
-    60000, 
+    60000,
+    20,
     '2026-05-20', 
     'Chịu hạn cực tốt, thích hợp trồng ở những nơi nhiều nắng gắt, không cần tưới nhiều.', 
     'https://images.unsplash.com/photo-1416879595882-3373a0480b5b?w=400&q=80'

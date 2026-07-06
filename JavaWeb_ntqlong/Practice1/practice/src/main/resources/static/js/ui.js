@@ -236,7 +236,7 @@ function openDetailModal(id) {
 }
 
 function openAddModal() {
-    state.editingId = null;
+    state.editingName = null;
     qs('#formModalTitle').textContent = '➕ Thêm cây mới';
     resetForm();
     openModal('formModal');
@@ -247,7 +247,7 @@ function openEditModal(id) {
     const plant = findPlant(id);
     if (!plant) return;
 
-    state.editingId = id;
+    state.editingName = plant.name;
     qs('#formModalTitle').textContent = '✏️ Chỉnh sửa cây';
     qs('#fieldName').value = plant.name;
     qs('#fieldCat').value = plant.category;
@@ -305,28 +305,65 @@ function setError(errId, fieldId, msg) {
     if (fieldEl) fieldEl.classList.add('invalid');
 }
 
-function savePlant() {
+async function savePlant() {
     if (!validateForm()) return;
     const name = qs('#fieldName').value.trim();
     const cat = qs('#fieldCat').value;
     const price = Math.round(parseCurrencyInput(qs('#fieldPrice').value));
+    const quantity = parseInt(qs('#fieldQuantity').value, 10) || 0;
     const date = qs('#fieldDate').value;
     const desc = qs('#fieldDesc').value.trim();
     const image = qs('#fieldImg').value.trim();
 
-    if (state.editingId !== null) {
-        const idx = state.plants.findIndex(p => p.id === state.editingId);
-        if (idx !== -1) {
-            state.plants[idx] = { ...state.plants[idx], name, category: cat, price, datePlanted: date, description: desc, image };
+    const requestBody = {
+        name: name,
+        categoryCode: cat,
+        price: price,
+        quantity: quantity,
+        plantedDate: date,
+        description: desc,
+        imageUrl: image
+    };
+
+    try {
+        const saveBtn = qs('#saveFormBtn')
+        saveBtn.disable = true;
+        saveBtn.textContent = 'Đang lưu...'
+        if (state.editingName !== null) {
+            const response = await api(`${BASE_URL}/api/plants/${state.editingName}`, {
+                method: 'PUT',
+                headers: {
+                    'Content-Type': 'application/json'
+                },
+                body: JSON.stringify(requestBody)
+            })
+            if (!response.ok) throw new Error("Lỗi khi cập nhật cây");
+            
+            showToast('✅ Đã cập nhật cây thành công!');
+        } else {
+            const response = await api(`${BASE_URL}/api/plants`, {
+                method: 'POST',
+                headers: {
+                    'Content-Type': 'application/json',
+                },
+                body: JSON.stringify(requestBody)
+            });
+            if (!response.ok) throw new Error('Có lỗi xảy ra, không thể thêm cây.')
+            showToast('🌱 Đã thêm cây mới thành công!');
+            state.currentPage = 1;
         }
-        showToast(' Đã cập nhật cây thành công!');
-    } else {
-        const newPlant = { id: state.nextId++, name, category: cat, price, datePlanted: date, description: desc, image };
-        state.plants.push(newPlant);
-        state.currentPage = Math.ceil(state.plants.length / state.pageSize);
-        showToast('🌱 Đã thêm cây mới thành công!');
+    } catch (error) {
+        showToast("Thất bại: " + error.message, 'error')
+    } finally {
+        const saveBtn = qs('#saveFromBtn')
+        if (saveBtn) {
+            saveBtn.disable = false;
+            saveBtn.textContent = "Lưu lại"
+        }
     }
-    saveToStorage();
+
+
+
     closeModal('formModal');
     applyFilters({ retainScroll: true });
 }
@@ -334,19 +371,19 @@ function savePlant() {
 function openDeleteConfirm(id) {
     const plant = findPlant(id);
     if (!plant) return;
-    state.deletingId = id;
+    state.deletingName = plant.name;
     qs('#confirmMsg').textContent = `Bạn có chắc muốn xóa cây "${plant.name}"? Hành động này không thể hoàn tác.`;
     closeModal('detailModal');
     openModal('confirmModal');
 }
 
 function confirmDelete() {
-    if (state.deletingId === null) return;
-    const plant = findPlant(state.deletingId);
+    if (state.deletingName === null) return;
+    const plant = findPlant(state.deletingName);
     const name = plant ? plant.name : 'cây';
-    state.plants = state.plants.filter(p => p.id !== state.deletingId);
+    state.plants = state.plants.filter(p => p.id !== state.deletingName);
     saveToStorage();
-    state.deletingId = null;
+    state.deletingName = null;
     closeModal('confirmModal');
     applyFilters({ retainScroll: true });
     showToast(`Đã xóa "${name}".`, 'warn');

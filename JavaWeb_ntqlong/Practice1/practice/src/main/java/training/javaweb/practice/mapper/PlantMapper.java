@@ -3,28 +3,36 @@ package training.javaweb.practice.mapper;
 
 import org.apache.ibatis.annotations.Mapper;
 import org.apache.ibatis.annotations.Param;
-import training.javaweb.practice.dto.request.PlantUpdateRequest;
 import training.javaweb.practice.dto.response.CategoryStatResponse;
 import training.javaweb.practice.dto.response.PlantResponse;
 import training.javaweb.practice.model.Plant;
 
 import java.math.BigDecimal;
+import java.time.LocalDate;
 import java.util.List;
 
 @Mapper
 public interface PlantMapper {
     int insert(Plant plant);
 
-    Plant findById(Long id);
+    Plant findById(@Param("id") Long id);
 
-    Plant findByName(String name);
+    Plant findByName(@Param("name") String name);
 
-    List<Plant> findAllPlants();
+    List<Plant> findAllPlants(
+            @Param("keyword") String keyword,
+            @Param("categoryCode") String categoryCode,
+            @Param("minPrice") BigDecimal minPrice,
+            @Param("maxPrice") BigDecimal maxPrice,
+            @Param("fromDate") LocalDate fromDate,
+            @Param("toDate") LocalDate toDate,
+            @Param("sortBy") String sortBy,
+            @Param("order") String order);
 
-    int update(@Param("name") String name, @Param("req") PlantUpdateRequest request);
+    int update( @Param("req") Plant request);
 
 
-    int deleteByName(String name);
+    int deleteByName(@Param("name") String name);
 
     List<Plant> searchPlants(@Param("keyword") String keyword, @Param("categoryCode") String categoryCode);
 
@@ -35,9 +43,9 @@ public interface PlantMapper {
 
     BigDecimal calcTotalInventoryValue();
 
-    List<Plant> findByCategoryId(Long categoryId);
+    List<Plant> findByCategoryId(@Param("categoryId") Long categoryId);
 
-    int deleteByIds(List<Long> id);
+    int deleteByIds(@Param("ids") List<Long> ids);
 
     int countTotalPlants();
 
@@ -45,5 +53,5 @@ public interface PlantMapper {
 
     PlantResponse findNewestPlant();
 
-    int deleteById(Long id);
+    int deleteById(@Param("id") Long id);
 }

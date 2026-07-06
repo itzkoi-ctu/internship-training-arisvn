@@ -118,6 +118,7 @@ public class PlantResponse {
         return categoryCode;
 
     }
+
     public void setCategoryCode(String categoryCode) {
         this.categoryCode = categoryCode;
     }

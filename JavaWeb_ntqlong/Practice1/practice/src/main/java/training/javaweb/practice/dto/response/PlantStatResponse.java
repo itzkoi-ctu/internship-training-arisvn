@@ -5,7 +5,7 @@ import com.fasterxml.jackson.annotation.JsonPropertyOrder;
 import java.util.List;
 
 
-@JsonPropertyOrder({"totalPlants","categoryDistribution", "newestPlant"})
+@JsonPropertyOrder({"totalPlants", "categoryDistribution", "newestPlant"})
 public class PlantStatResponse {
     private Integer totalPlants;
     private List<CategoryStatResponse> categoryDistribution;

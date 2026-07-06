@@ -8,24 +8,24 @@ import training.javaweb.practice.dto.response.PlantStatResponse;
 import training.javaweb.practice.model.Plant;
 
 import java.math.BigDecimal;
+import java.time.LocalDate;
 import java.util.List;
 
 @Service
 public interface IPlantService {
     PlantResponse createdPlant(PlantCreateRequest request);
 
-    List<PlantResponse> findAllPlants();
+    List<PlantResponse> findAllPlants(String keyword, String categoryCode, BigDecimal minPrice, BigDecimal maxPrice, LocalDate fromDate, LocalDate toDate, String sortBy, String order);
 
     PlantResponse findById(Long id);
 
     PlantResponse findByName(String name);
 
-
     PlantResponse updatedPlant(String name, PlantUpdateRequest request);
 
     void deleteByName(String name);
 
-    List<PlantResponse> searchPlant(String keyword,  String categoryCode);
+    List<PlantResponse> searchPlant(String keyword, String categoryCode);
 
     List<PlantResponse> sortPlants(String by, String order);
 
@@ -35,6 +35,7 @@ public interface IPlantService {
 
 
     int deleteByCategory(Long categoryId);
+
     PlantStatResponse getPlantStat();
 
     PlantResponse sellPlant(String name, Integer sellQuantity);

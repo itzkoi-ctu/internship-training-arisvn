@@ -11,7 +11,7 @@ public class PlantUpdateRequest {
     @NotNull(message = "Plant name must not be null")
     private String name;
     @NotNull(message = "Category must not be null")
-    private Long categoryId;
+    private String categoryCode;
     @NotNull(message = "Price must not be blank")
     @Min(value = 1000, message = "Price must start with 1000 vnđ")
     private BigDecimal price;
@@ -29,8 +29,8 @@ public class PlantUpdateRequest {
         return name;
     }
 
-    public Long getCategoryId() {
-        return categoryId;
+    public String getCategoryCode() {
+        return categoryCode;
     }
 
     public BigDecimal getPrice() {
@@ -57,8 +57,8 @@ public class PlantUpdateRequest {
         this.name = name;
     }
 
-    public void setCategoryId(Long categoryId) {
-        this.categoryId = categoryId;
+    public void setCategoryCode(String categoryCode) {
+        this.categoryCode = categoryCode;
     }
 
     public void setPrice(BigDecimal price) {
