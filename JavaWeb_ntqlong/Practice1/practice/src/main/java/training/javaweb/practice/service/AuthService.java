@@ -56,26 +56,7 @@ public class AuthService implements IAuthService {
         userMapper.insert(user);
         userRoleMapper.insert(user.getId(), defaultRole.getId());
         user.setRoles(List.of(defaultRole));
-        return toResponse(user);
-    }
-
-    @Override
-    public String authenticateUser(LoginRequest loginRequest, HttpServletRequest request) {
-        Authentication authentication =
-                authenticationManager.authenticate(
-                        new UsernamePasswordAuthenticationToken(loginRequest.getUsername(), loginRequest.getPassword())
-                );
-        SecurityContext context = SecurityContextHolder.createEmptyContext();
-        context.setAuthentication(authentication);
-        SecurityContextHolder.setContext(context);
-        HttpSession session = request.getSession();
-        session.setAttribute(
-                HttpSessionSecurityContextRepository.SPRING_SECURITY_CONTEXT_KEY, context
-        );
-
-        return "Valid";
-
-
+        return toResponse(userMapper.findByUsername(user.getUsername()));
     }
 
 

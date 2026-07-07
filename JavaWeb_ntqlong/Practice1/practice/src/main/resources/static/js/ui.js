@@ -338,7 +338,7 @@ async function savePlant() {
                 body: JSON.stringify(requestBody)
             })
             if (!response.ok) throw new Error("Lỗi khi cập nhật cây");
-            
+
             showToast('✅ Đã cập nhật cây thành công!');
         } else {
             const response = await api(`${BASE_URL}/api/plants`, {
@@ -377,16 +377,38 @@ function openDeleteConfirm(id) {
     openModal('confirmModal');
 }
 
-function confirmDelete() {
+async function confirmDelete() {
     if (state.deletingName === null) return;
-    const plant = findPlant(state.deletingName);
-    const name = plant ? plant.name : 'cây';
-    state.plants = state.plants.filter(p => p.id !== state.deletingName);
-    saveToStorage();
-    state.deletingName = null;
-    closeModal('confirmModal');
-    applyFilters({ retainScroll: true });
-    showToast(`Đã xóa "${name}".`, 'warn');
+    const nameToDelete = state.deletingName;
+
+    try {
+        const btn = qs("#confirmDeleteBtn")
+        if (btn) {
+            btn.disable = true;
+            btn.textContent = 'Đang xóa...'
+        }
+
+        const response = await api(`${BASE_URL}/api/plants/${encodeURIComponent(nameToDelete)}`, {
+            method: 'DELETE',
+            headers: {
+                'Content-Type': 'application/json'
+            }
+        });
+        if (!response.ok) throw new Error('Không thể xóa cây từ máy chủ.');
+        showToast(`Đã xóa "${nameToDelete}".`, 'warm')
+        state.deletingName = null;
+        closeModal('confirmModal')
+        await applyFilters({ retainScroll: true })
+    } catch (error) {
+        showToast("Xóa thất bại: " + error.message, 'error')
+    } finally {
+        const btn = qs("#confirmDeleteBtn")
+        if (btn) {
+            btn.disable = false;
+            btn.textContent = 'Xóa';
+        }
+    }
+
 }
 
 function openModal(id) {

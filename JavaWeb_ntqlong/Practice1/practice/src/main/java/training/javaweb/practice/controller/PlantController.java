@@ -62,6 +62,7 @@ public class PlantController {
 
     @DeleteMapping("/{name}")
     public ResponseEntity<ApiResponse> deletePlant(@PathVariable String name) {
+        log.info("Deleting plant {}", name);
         plantService.deleteByName(name);
         return ResponseEntity.ok().body(new ApiResponse(HttpStatus.OK.value(), "Delete successfully"));
     }

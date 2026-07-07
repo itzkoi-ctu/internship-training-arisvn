@@ -27,6 +27,6 @@ public class AuthController {
         return ResponseEntity.status(HttpStatus.CREATED).body(new ApiResponse<>(HttpStatus.CREATED.value(), "User created successfully", authService.register(request)));
 
     }
-    
+
 
 }
