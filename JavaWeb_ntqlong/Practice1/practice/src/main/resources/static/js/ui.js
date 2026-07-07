@@ -46,7 +46,7 @@ function renderAll() {
 
 function renderResultInfo() {
     const el = qs('#resultInfo');
-    const total = state.filtered.length;
+    const total = state.totalElements;
     const q = state.search.trim();
     const catLbl = state.category !== 'all' ? ` trong "${categoryLabel(state.category)}"` : '';
     if (q) {
@@ -59,21 +59,37 @@ function renderResultInfo() {
 }
 
 function renderStats() {
-    qs('#statTotal').textContent = state.plants.length;
-    qs('#statIndoor').textContent = state.plants.filter(p => p.category === 'indoor').length;
-    qs('#statOutdoor').textContent = state.plants.filter(p => p.category === 'outdoor').length;
-    qs('#statFruit').textContent = state.plants.filter(p => p.category === 'fruit').length;
+    qs('#statTotal').textContent = state.stat.totalPlants;
+
 
     const statLastest = qs('#statLatest');
     if (statLastest) {
-        if (state.plants.length > 0) {
-            const latestPlant = state.plants.reduce((max, p) => p.id > max.id ? p : max, state.plants[0]);
-            statLastest.textContent = latestPlant.name;
-            statLastest.title = latestPlant.name;
+        if (state.stat.newestPlant) {
+            statLastest.textContent = state.stat.newestPlant.name;
+            statLastest.title = state.stat.newestPlant.name;
 
         } else {
             statLastest.textContent = "-"
         }
+    }
+
+    const container = qs('#dynamicCategoryStats');
+    if (container) {
+        if (state.stat.categoryDistribution.length === 0) {
+            container.innerHTML = '';
+            return;
+        }
+
+        container.innerHTML = state.stat.categoryDistribution.map(cat => `
+            <div class= "stat-items">
+                <span class = "stat-num">
+                    ${cat.plantCount}
+                </span>
+                <span class="stat-label">${escHtml(cat.categoryName)}</span>
+                
+            </div>
+        `).join('');
+
     }
 }
 
@@ -139,8 +155,8 @@ function renderGrid() {
 
 function renderPagination() {
     const container = qs('#pagination');
-    const total = state.filtered.length;
-    const totalPages = Math.max(1, Math.ceil(total / state.pageSize));
+    const total = state.totalElements;
+    const totalPages = state.totalPages;
     const cur = state.currentPage;
     const pages = buildPageRange(cur, totalPages);
 
@@ -327,7 +343,7 @@ async function savePlant() {
 
     try {
         const saveBtn = qs('#saveFormBtn')
-        saveBtn.disable = true;
+        saveBtn.disabled = true;
         saveBtn.textContent = 'Đang lưu...'
         if (state.editingName !== null) {
             const response = await api(`${BASE_URL}/api/plants/${state.editingName}`, {
@@ -339,6 +355,7 @@ async function savePlant() {
             })
             if (!response.ok) throw new Error("Lỗi khi cập nhật cây");
 
+            await fetchStat()
             showToast('✅ Đã cập nhật cây thành công!');
         } else {
             const response = await api(`${BASE_URL}/api/plants`, {
@@ -349,15 +366,16 @@ async function savePlant() {
                 body: JSON.stringify(requestBody)
             });
             if (!response.ok) throw new Error('Có lỗi xảy ra, không thể thêm cây.')
+                await fetchStat();
             showToast('🌱 Đã thêm cây mới thành công!');
             state.currentPage = 1;
         }
     } catch (error) {
         showToast("Thất bại: " + error.message, 'error')
     } finally {
-        const saveBtn = qs('#saveFromBtn')
+        const saveBtn = qs('#saveFormBtn')
         if (saveBtn) {
-            saveBtn.disable = false;
+            saveBtn.disabled = false;
             saveBtn.textContent = "Lưu lại"
         }
     }
@@ -384,7 +402,7 @@ async function confirmDelete() {
     try {
         const btn = qs("#confirmDeleteBtn")
         if (btn) {
-            btn.disable = true;
+            btn.disabled = true;
             btn.textContent = 'Đang xóa...'
         }
 
@@ -398,13 +416,14 @@ async function confirmDelete() {
         showToast(`Đã xóa "${nameToDelete}".`, 'warm')
         state.deletingName = null;
         closeModal('confirmModal')
+        await fetchStat();
         await applyFilters({ retainScroll: true })
     } catch (error) {
         showToast("Xóa thất bại: " + error.message, 'error')
     } finally {
         const btn = qs("#confirmDeleteBtn")
         if (btn) {
-            btn.disable = false;
+            btn.disabled = false;
             btn.textContent = 'Xóa';
         }
     }

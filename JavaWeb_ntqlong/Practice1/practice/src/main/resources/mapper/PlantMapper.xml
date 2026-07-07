@@ -91,6 +91,30 @@
 
         FROM plants p
         LEFT JOIN categories c ON p.category_id = c.id
+
+        ORDER BY plant_name ASC
+
+    </select>
+
+    <select id="getFilteredPlants" resultMap="PlantResultMap">
+
+        SELECT
+        p.id AS plant_id,
+        p.name AS plant_name,
+        p.price,
+        p.quantity,
+
+        p.planted_date,
+        p.description,
+        p.image_url,
+        p.created_at,
+
+        c.id AS category_id,
+        c.name AS category_name,
+        c.code AS category_code
+
+        FROM plants p
+        LEFT JOIN categories c ON p.category_id = c.id
         <where>
             <if test="keyword != null and keyword.trim() != ''">
                 AND p.name LIKE CONCAT('%', #{keyword}, '%')
@@ -123,6 +147,34 @@
             <when test="order == 'desc'">DESC</when>
             <otherwise>ASC</otherwise>
         </choose>
+
+        LIMIT #{limit} OFFSET #{offset}
+    </select>
+
+    <select id="countFilteredPlants" resultType="long">
+        SELECT COUNT(p.id) FROM plants p LEFT JOIN categories c ON p.category_id = c.id
+        <where>
+            <if test="keyword != null and keyword.trim() != ''">
+                AND p.name LIKE CONCAT('%', #{keyword}, '%')
+            </if>
+            <if test="categoryCode != null and categoryCode.trim() != '' and categoryCode != 'all'">
+                AND c.code = UPPER(#{categoryCode})
+            </if>
+
+            <if test="minPrice != null">
+                AND p.price &gt;= #{minPrice}
+            </if>
+
+            <if test="maxPrice != null">
+                AND p.price &lt;= #{maxPrice}
+            </if>
+            <if test="fromDate != null">
+                AND p.planted_date &gt;= #{fromDate}
+            </if>
+            <if test="toDate != null">
+                AND p.planted_date &lt;= #{toDate}
+            </if>
+        </where>
     </select>
     <select id="findByName" resultMap="PlantResultMap">
         SELECT

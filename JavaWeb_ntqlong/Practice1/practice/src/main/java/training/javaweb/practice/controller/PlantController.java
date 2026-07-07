@@ -11,6 +11,7 @@ import org.springframework.web.bind.annotation.*;
 import training.javaweb.practice.dto.request.PlantCreateRequest;
 import training.javaweb.practice.dto.request.PlantUpdateRequest;
 import training.javaweb.practice.dto.response.ApiResponse;
+import training.javaweb.practice.dto.response.PageResponse;
 import training.javaweb.practice.dto.response.PlantResponse;
 import training.javaweb.practice.service.IPlantService;
 
@@ -34,8 +35,17 @@ public class PlantController {
 
     }
 
+
     @GetMapping("")
-    public ResponseEntity<ApiResponse> findALlPlants(
+    public ResponseEntity<ApiResponse> getALlPlants() {
+        return ResponseEntity.ok().body(new ApiResponse<>(HttpStatus.OK.value(), "Plant created successfully", plantService.findAllPlants()));
+
+    }
+
+
+
+    @GetMapping("/filtered")
+    public ResponseEntity<ApiResponse> getFilteredPlants(
             @RequestParam(required = false) String keyword,
             @RequestParam(required = false) String categoryCode,
             @RequestParam(required = false) BigDecimal minPrice,
@@ -43,11 +53,15 @@ public class PlantController {
             @RequestParam(required = false) LocalDate fromDate,
             @RequestParam(required = false) LocalDate toDate,
             @RequestParam(required = false, defaultValue = "name") String sortBy,
-            @RequestParam(required = false, defaultValue = "asc") String order
-    ) {
+            @RequestParam(required = false, defaultValue = "asc") String order,
 
-        return ResponseEntity.ok().body(new ApiResponse(HttpStatus.OK.value(), "Get plants successfully", plantService.findAllPlants(keyword, categoryCode, minPrice, maxPrice, fromDate, toDate, sortBy, order)));
+            @RequestParam(required = false, defaultValue = "1") int page,
+            @RequestParam(required = false, defaultValue = "5") int limit) {
+        PageResponse<PlantResponse> response= plantService.findFilteredPlants(keyword, categoryCode, minPrice, maxPrice, fromDate, toDate, sortBy, order, page, limit);
+        return ResponseEntity.ok().body(new ApiResponse(HttpStatus.OK.value(), "Get plants successfully", response));
     }
+
+
 
 
     @GetMapping("/{name}")

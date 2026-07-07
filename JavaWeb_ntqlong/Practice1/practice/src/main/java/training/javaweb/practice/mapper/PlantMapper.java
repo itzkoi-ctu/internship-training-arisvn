@@ -19,15 +19,7 @@ public interface PlantMapper {
 
     Plant findByName(@Param("name") String name);
 
-    List<Plant> findAllPlants(
-            @Param("keyword") String keyword,
-            @Param("categoryCode") String categoryCode,
-            @Param("minPrice") BigDecimal minPrice,
-            @Param("maxPrice") BigDecimal maxPrice,
-            @Param("fromDate") LocalDate fromDate,
-            @Param("toDate") LocalDate toDate,
-            @Param("sortBy") String sortBy,
-            @Param("order") String order);
+    List<Plant> findAllPlants();
 
     int update( @Param("req") Plant request);
 
@@ -54,4 +46,26 @@ public interface PlantMapper {
     PlantResponse findNewestPlant();
 
     int deleteById(@Param("id") Long id);
+
+    List<Plant> getFilteredPlants(
+            @Param("keyword") String keyword,
+            @Param("categoryCode") String categoryCode,
+            @Param("minPrice") BigDecimal minPrice,
+            @Param("maxPrice") BigDecimal maxPrice,
+            @Param("fromDate") LocalDate fromDate,
+            @Param("toDate") LocalDate toDate,
+            @Param("sortBy") String sortBy,
+            @Param("order") String order,
+            @Param("limit") int limit,
+            @Param("offset") int offset
+    );
+
+    long countFilteredPlants(
+            @Param("keyword") String keyword,
+            @Param("categoryCode") String categoryCode,
+            @Param("minPrice") BigDecimal minPrice,
+            @Param("maxPrice") BigDecimal maxPrice,
+            @Param("fromDate") LocalDate fromDate,
+            @Param("toDate") LocalDate toDate
+    );
 }

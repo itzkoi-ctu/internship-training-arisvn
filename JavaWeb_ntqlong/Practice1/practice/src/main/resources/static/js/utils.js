@@ -19,7 +19,12 @@ function debounce(fn, delay = 300) {
 }
 
 function findPlant(id) {
-  return state.plants.find(p => p.id === id) || null;
+  let plant = state.filtered.find(p => p.id === id);
+  if(!plant) {
+    plant = state.plants.find(p => p.id === id)
+  }
+
+  return plant || null;
 }
 
 function categoryLabel(cat) {

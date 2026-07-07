@@ -9,6 +9,7 @@ import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 import training.javaweb.practice.dto.request.PlantCreateRequest;
 import training.javaweb.practice.dto.request.PlantUpdateRequest;
+import training.javaweb.practice.dto.response.PageResponse;
 import training.javaweb.practice.dto.response.PlantResponse;
 import training.javaweb.practice.dto.response.PlantStatResponse;
 import training.javaweb.practice.mapper.CategoryMapper;
@@ -61,8 +62,8 @@ public class PlantService implements IPlantService {
     }
 
     @Override
-    public List<PlantResponse> findAllPlants(String keyword, String categoryCode, BigDecimal minPrice, BigDecimal maxPrice, LocalDate fromDate, LocalDate toDate, String sortBy, String order) {
-        List<Plant> plants = plantMapper.findAllPlants(keyword, categoryCode, minPrice, maxPrice, fromDate, toDate, sortBy, order);
+    public List<PlantResponse> findAllPlants() {
+        List<Plant> plants = plantMapper.findAllPlants();
         List<PlantResponse> responses = new ArrayList<>();
         for (Plant p : plants) {
             responses.add(toResponse(p));
@@ -248,6 +249,26 @@ public class PlantService implements IPlantService {
         return toResponse(plantMapper.findByName(existingPlant.getName()));
 
 
+    }
+
+    @Override
+    public PageResponse<PlantResponse> findFilteredPlants(String keyword, String categoryCode, BigDecimal minPrice, BigDecimal maxPrice, LocalDate fromDate, LocalDate toDate, String sortBy, String order, int page, int limit) {
+        if (page < 1) page = 1;
+        if (limit < 1) limit = 5;
+
+
+        int offset = (page -1) * limit;
+        List<Plant> plants = plantMapper.getFilteredPlants(keyword, categoryCode, minPrice, maxPrice, fromDate, toDate, sortBy, order, limit, offset);
+
+        long totalElements = plantMapper.countFilteredPlants(keyword, categoryCode, minPrice, maxPrice, fromDate, toDate);
+
+        int totalPages = (int) Math.ceil((double) totalElements / (double) limit);
+
+        List<PlantResponse> responses = plants.stream()
+                .map(this::toResponse)
+                .collect(Collectors.toList());
+
+        return new PageResponse<>(responses, totalPages, totalElements);
     }
 
     private PlantResponse toResponse(Plant plant) {

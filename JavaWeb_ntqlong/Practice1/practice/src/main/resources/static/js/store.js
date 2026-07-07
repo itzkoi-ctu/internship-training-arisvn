@@ -11,6 +11,8 @@ const state = {
     filtered: [],
     currentPage: 1,
     pageSize: 5,
+    totalPages: 1,
+    totalElements: 5,
     viewMode: 'table',
     search: '',
     category: 'all',     // 'all' | 'indoor' | 'outdoor' | 'fruit'
@@ -21,13 +23,41 @@ const state = {
     dateFrom: '',
     dateTo: '',
     priceMin: '',
-    priceMax: ''
+    priceMax: '',
+    stat: {
+        totalPlants: 0,
+        categoryDistribution: [],
+        newestPlant: null
+    }
+
 };
 
 /*
 FETCH FROM API
  */
 
+
+async function fetchStat() {
+    try {
+        const response = await api(`${BASE_URL}/api/plants/stats`, {
+            method: 'GET',
+            headers: {
+                'Content-Type': 'application/json'
+            }
+        });
+        if (!response.ok) throw new Error("Failed to fetch Plant stats");
+
+        const result = await response.json();
+        console.log("====" + result)
+        if (result.status === 200 && result.data) {
+            state.stat.totalPlants = result.data.totalPlants || 0;
+            state.stat.newestPlant = result.data.newestPlant || null;
+            state.stat.categoryDistribution = result.data.categoryDistribution || []
+        }
+    } catch (error) {
+        showToast("Lỗi khi lấy dữ liệu thống kê " + error.message, 'error');
+    }
+}
 
 async function fetchPlant() {
     try {
@@ -125,8 +155,7 @@ async function applyFilters(renderOptions = {}) {
 
 
 
-    const totalPages = Math.max(1, Math.ceil(state.filtered.length / state.pageSize));
-    if (state.currentPage > totalPages) state.currentPage = totalPages;
+
 
     saveToStorage();
 
@@ -154,17 +183,20 @@ async function fetchFilterPlants() {
     const [sortBy, order] = map[state.sort] || ["name", "asc"];
     params.append("sortBy", sortBy);
     params.append("order", order);
+    params.append("limit", state.pageSize);
+    params.append("page", state.currentPage);
     try {
 
-        const response = await api(`/api/plants?${params}`, {
+        const response = await api(`/api/plants/filtered?${params}`, {
             method: 'GET',
             headers: {
                 'Content-Type': 'application/json',
             },
         });
         const result = await response.json();
-        if (result.status === 200 && Array.isArray(result.data)) {
-            state.filtered = result.data.map(dto => ({
+        if (result.status === 200 && Array.isArray(result.data.items)) {
+            const items = result.data.items || []
+            state.filtered = items.map(dto => ({
                 id: dto.id,
                 name: dto.name,
                 category: mapCategoryFromDB(dto.categoryCode || dto.categoryId),
@@ -172,16 +204,26 @@ async function fetchFilterPlants() {
                 plantedDate: dto.plantedDate,
                 description: dto.description,
                 image: dto.imageUrl
-            }))
+            }));
+            state.totalPages = result.data.totalPages || 1;
+            state.totalElements = result.data.totalElements || items.length;
         } else {
+
             state.filtered = [];
+            totalPages = 1;
+            totalElements = 0;
         }
     } catch (error) {
         showToast("Fail to search from server.", error)
-        state.filtered = []
+        state.filtered = [];
+        state.totalPages = 1;
+        state.totalElements = 0;
     }
 
 
+}
+function currentPageItems() {
+    return state.filtered;
 }
 
 
@@ -224,7 +266,4 @@ async function sortPlants(arr, mode) {
 
 }
 
-function currentPageItems() {
-    const start = (state.currentPage - 1) * state.pageSize;
-    return state.filtered.slice(start, start + state.pageSize);
-}
+

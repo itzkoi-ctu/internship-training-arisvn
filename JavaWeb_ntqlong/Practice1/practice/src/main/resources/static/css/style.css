@@ -174,10 +174,13 @@ body {
   gap: 1.5rem;
 }
 
-.stat-item {
+.stat-items {
+  flex: 1;
+  min-width: 0;
   display: flex;
   flex-direction: column;
-  gap: .15rem;
+  align-items: center;
+  text-align: center;
 }
 
 .stat-num {
@@ -187,11 +190,20 @@ body {
   line-height: 1;
 }
 
+#dynamicCategoryStats {
+  display: flex;
+  gap: 20px;
+}
+
 .stat-label {
-  font-size: .75rem;
+  display: -webkit-box;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
   color: rgba(255, 255, 255, .6);
-  letter-spacing: .04em;
-  text-transform: uppercase;
+  overflow: hidden;
+  word-break: break-word;
+  text-transform: none;
+
 }
 
 /*
@@ -324,8 +336,10 @@ body {
   align-items: center;
   gap: 0.4rem;
 }
+
 .price-filter input[type="text"] {
-  width: 90px; /* Độ rộng nhỏ gọn cho ô nhập giá */
+  width: 90px;
+  /* Độ rộng nhỏ gọn cho ô nhập giá */
   padding: 0.55rem;
   border: 1px solid var(--border);
   border-radius: var(--radius-sm);
@@ -336,13 +350,16 @@ body {
   transition: border-color var(--transition);
   font-family: inherit;
 }
+
 .price-filter input[type="text"]:focus {
   border-color: var(--green-mid);
 }
+
 .price-sep {
   font-size: 0.85rem;
   color: var(--text-muted);
 }
+
 /* sort select */
 select {
   padding: .6rem 1rem;
@@ -1252,12 +1269,23 @@ footer {
 }
 
 @media (max-width: 480px) {
+
   .hero-title {
     font-size: 1.75rem;
   }
 
   .stat-num {
     font-size: 1.6rem;
+  }
+
+  #dynamicCategoryStats {
+    display: grid;
+    grid-template-columns: repeat(2, 1fr);
+    gap: 16px;
+  }
+
+  .stat-items {
+    min-width: 0;
   }
 
   .grid-view {
@@ -1278,6 +1306,7 @@ footer {
   .card-img-wrap {
     height: 150px;
   }
+
   .toast {
     max-width: 100%;
   }

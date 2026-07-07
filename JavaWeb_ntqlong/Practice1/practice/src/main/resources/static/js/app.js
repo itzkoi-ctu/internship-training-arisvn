@@ -95,17 +95,17 @@ function initEvents() {
 
   /* Pagination */
 
-  qs('#pagination').addEventListener('click', e => {
+  qs('#pagination').addEventListener('click', async e => {
     const btn = e.target.closest('button[data-page]');
     if (!btn || btn.disabled) return;
     const val = btn.dataset.page;
-    const totalPages = Math.ceil(state.filtered.length / state.pageSize);
+    const totalPages = state.totalPages;
     if (val === 'prev') state.currentPage = Math.max(1, state.currentPage - 1);
     else if (val === 'next') state.currentPage = Math.min(totalPages, state.currentPage + 1);
     else state.currentPage = +val;
 
     saveToStorage();
-    renderAllWithFeedback({
+    await applyFilters({
       retainScroll: false,
       afterRender: () => qs('#danh-sach').scrollIntoView({ behavior: 'smooth', block: 'start' })
     });
@@ -212,7 +212,8 @@ async function init() {
 
   const listSection = qs('#danh-sach')
   if (listSection) listSection.classList.add('is-loading')
-  await fetchPlant();
+  // await fetchPlant();
+await fetchStat();
   setView(state.viewMode, { render: false });
   applyFilters({ loading: false, retainScroll: false });
 }

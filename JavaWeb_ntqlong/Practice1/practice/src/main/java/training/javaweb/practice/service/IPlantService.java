@@ -3,6 +3,7 @@ package training.javaweb.practice.service;
 import org.springframework.stereotype.Service;
 import training.javaweb.practice.dto.request.PlantCreateRequest;
 import training.javaweb.practice.dto.request.PlantUpdateRequest;
+import training.javaweb.practice.dto.response.PageResponse;
 import training.javaweb.practice.dto.response.PlantResponse;
 import training.javaweb.practice.dto.response.PlantStatResponse;
 import training.javaweb.practice.model.Plant;
@@ -15,7 +16,7 @@ import java.util.List;
 public interface IPlantService {
     PlantResponse createdPlant(PlantCreateRequest request);
 
-    List<PlantResponse> findAllPlants(String keyword, String categoryCode, BigDecimal minPrice, BigDecimal maxPrice, LocalDate fromDate, LocalDate toDate, String sortBy, String order);
+    List<PlantResponse> findAllPlants();
 
     PlantResponse findById(Long id);
 
@@ -39,4 +40,11 @@ public interface IPlantService {
     PlantStatResponse getPlantStat();
 
     PlantResponse sellPlant(String name, Integer sellQuantity);
+
+
+    PageResponse<PlantResponse> findFilteredPlants(String keyword, String categoryCode,
+                                                   BigDecimal minPrice, BigDecimal maxPrice,
+                                                   LocalDate fromDate, LocalDate toDate,
+                                                   String sortBy, String order,
+                                                   int page, int limit);
 }
