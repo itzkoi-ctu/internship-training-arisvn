@@ -87,15 +87,5 @@ public class AdminController {
                         result));
     }
 
-    @PostMapping("/{name}/sell")
-    public ResponseEntity<ApiResponse> sell(
-            @PathVariable String name,
-            @RequestParam Integer quantity) {
 
-        return ResponseEntity.ok(
-                new ApiResponse<>(
-                        200,
-                        "Sell successfully",
-                        plantService.sellPlant(name, quantity)));
-    }
 }

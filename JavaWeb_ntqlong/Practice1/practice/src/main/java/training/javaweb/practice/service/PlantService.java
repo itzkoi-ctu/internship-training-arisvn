@@ -1,7 +1,5 @@
 package training.javaweb.practice.service;
 
-import jakarta.persistence.EntityExistsException;
-import jakarta.persistence.EntityNotFoundException;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.dao.DuplicateKeyException;
@@ -21,6 +19,7 @@ import java.math.BigDecimal;
 import java.time.LocalDate;
 import java.util.ArrayList;
 import java.util.List;
+import java.util.NoSuchElementException;
 import java.util.Objects;
 import java.util.stream.Collectors;
 
@@ -46,7 +45,7 @@ public class PlantService implements IPlantService {
         }
         Category categoryExists = categoryMapper.findByCode(normalizedCode);
         if (categoryExists == null) {
-            throw new EntityNotFoundException("Cannot create plant, category not found " + normalizedCode);
+            throw new NoSuchElementException("Cannot create plant, category not found " + normalizedCode);
         }
 
 
@@ -54,7 +53,7 @@ public class PlantService implements IPlantService {
         try {
             plantMapper.insert(plant);
         } catch (DuplicateKeyException e) {
-            throw new EntityExistsException("Cannot create plant, plant already exists");
+            throw new IllegalArgumentException("Cannot create plant, plant already exists");
         }
         Plant insertedPlant = plantMapper.findById(plant.getId());
 
@@ -75,7 +74,7 @@ public class PlantService implements IPlantService {
     public PlantResponse findById(Long id) {
         Plant plant = plantMapper.findById(id);
         if (plant == null) {
-            throw new EntityNotFoundException("Plant not found with ID " + id);
+            throw new NoSuchElementException("Plant not found with ID " + id);
         }
         return toResponse(plant);
     }
@@ -84,7 +83,7 @@ public class PlantService implements IPlantService {
     public PlantResponse findByName(String name) {
         Plant plant = plantMapper.findByName(name);
         if (plant == null) {
-            throw new EntityNotFoundException("Plant not found with name " + name);
+            throw new NoSuchElementException("Plant not found with name " + name);
 
         }
         return toResponse(plant);
@@ -94,14 +93,14 @@ public class PlantService implements IPlantService {
     public PlantResponse updatedPlant(String name, PlantUpdateRequest request) {
         Plant existingPlant = plantMapper.findByName(name);
         if (existingPlant == null) {
-            throw new EntityNotFoundException("Plant not found with name " + name);
+            throw new NoSuchElementException("Plant not found with name " + name);
         }
 
         if (request.getCategoryCode() != null) {
             String normalizedCode = request.getCategoryCode().trim().toUpperCase();
             Category category = categoryMapper.findByCode(normalizedCode);
             if (category == null) {
-                throw new EntityNotFoundException("Category not found with code " + normalizedCode);
+                throw new NoSuchElementException("Category not found with code " + normalizedCode);
             }
             existingPlant.setCategoryId(category.getId());
         }
@@ -120,7 +119,7 @@ public class PlantService implements IPlantService {
     public void deleteByName(String name) {
         int rows = plantMapper.deleteByName(name);
         if (rows == 0) {
-            throw new EntityNotFoundException("Cannot delete, plant not found");
+            throw new NoSuchElementException("Cannot delete, plant not found");
         }
     }
 
@@ -175,7 +174,7 @@ public class PlantService implements IPlantService {
         Plant plant = plantMapper.findMostExpensivePlant();
 
         if (plant == null) {
-            throw new EntityNotFoundException("No data in inventory");
+            throw new NoSuchElementException("No data in inventory");
 
         }
 
@@ -194,7 +193,7 @@ public class PlantService implements IPlantService {
 
         List<Plant> plantsToDelete = plantMapper.findByCategoryId(categoryId);
         if (plantsToDelete.isEmpty()) {
-            throw new EntityNotFoundException("There are no plants belonging to the category.");
+            throw new NoSuchElementException("There are no plants belonging to the category.");
         }
 
 
@@ -225,13 +224,13 @@ public class PlantService implements IPlantService {
 
         Plant existingPlant = plantMapper.findByName(name);
         if (existingPlant == null) {
-            throw new EntityNotFoundException("Plant not found with name " + name);
+            throw new NoSuchElementException("Plant not found with name " + name);
         }
 
         Integer currentStock = existingPlant.getQuantity();
 
         if (sellQuantity > currentStock) {
-            throw new IllegalArgumentException("Quantity must be greater than current stock");
+            throw new IllegalArgumentException("Quantity is greater than current stock");
         }
 
         int remainingStock = currentStock - sellQuantity;
@@ -275,7 +274,7 @@ public class PlantService implements IPlantService {
         PlantResponse response = new PlantResponse();
         Category existsCategory = categoryMapper.findById(plant.getCategoryId());
         if (existsCategory == null) {
-            throw new EntityNotFoundException("Category not found with id " + plant.getCategoryId());
+            throw new NoSuchElementException("Category not found with id " + plant.getCategoryId());
         }
 
         response.setId(plant.getId());

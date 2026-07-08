@@ -74,7 +74,7 @@ function initEvents() {
   });
 
   /* Add plant buttons */
-  qs('#openAddModal').addEventListener('click', openAddModal);
+  qs('#openAddModal')?.addEventListener('click', openAddModal);
 
 
   qs('#openAddModalSection')?.addEventListener('click', openAddModal);
@@ -113,31 +113,74 @@ function initEvents() {
 
 
 
-  qs('#closeConfirmModal').addEventListener('click', () => closeModal('confirmModal'));
-  qs('#cancelDeleteBtn').addEventListener('click', () => closeModal('confirmModal'));
-  qs('#confirmDeleteBtn').addEventListener('click', confirmDelete);
+  //BUY PLANTS
+  qs('#buyPlantBtn')?.addEventListener('click', async e => {
+    const id = +e.currentTarget.dataset.id;
+    const plant = findPlant(id);
+    const quantityToBuy = parseInt(qs('#buyQuantity').value, 10);
+    if (quantityToBuy < 1 || quantityToBuy > plant.quantity) {
+      showToast('Số lượng không hợp lệ hoặc vượt quá tồn kho', 'error');
+      return;
+    }
+
+    try {
+      e.currentTarget.disabled = true;
+      e.currentTarget.textContent = 'Đang xử lý...'
+      const url = `${BASE_URL}/api/plants/${encodeURIComponent(plant.name)}/sell?quantity=${quantityToBuy}`;
+
+      const response = await api(url, {
+        method: 'POST',
+        headers: {
+          'Content-Type': 'application/json'
+        }
+      });
+      if (!response.ok) throw new Error("Lỗi kết nối đến máy chủ");
+      const result = await response.json();
+      if (response.status === 200) {
+        showToast(`Đã mua thành công ${quantityToBuy} cây "${plant.name}"`, 'success');
+        closeModal('detailModal');
+
+        if (typeof fetchStats === 'function') await fetchStat();
+        await applyFilters({ retainScroll: true })
+      } else {
+        throw new Error(result.message || "Mua cây thất bại");
+      }
+
+    } catch (error) {
+      showToast(error.message, 'error');
+    } finally {
+      if (e.currentTarget) {
+        e.currentTarget.disabled = false;
+        e.currentTarget.textContent = 'Mua ngay'
+      }
+    }
+  })
+
+  qs('#closeConfirmModal')?.addEventListener('click', () => closeModal('confirmModal'));
+  qs('#cancelDeleteBtn')?.addEventListener('click', () => closeModal('confirmModal'));
+  qs('#confirmDeleteBtn')?.addEventListener('click', confirmDelete);
   /* Detail modal buttons */
-  qs('#closeDetailModal').addEventListener('click', () => closeModal('detailModal'));
-  qs('#detailEditBtn').addEventListener('click', e => {
+  qs('#closeDetailModal')?.addEventListener('click', () => closeModal('detailModal'));
+  qs('#detailEditBtn')?.addEventListener('click', e => {
     const id = +e.currentTarget.dataset.id;
     closeModal('detailModal');
     openEditModal(id);
   });
-  qs('#detailDeleteBtn').addEventListener('click', e => {
+  qs('#detailDeleteBtn')?.addEventListener('click', e => {
     openDeleteConfirm(+e.currentTarget.dataset.id);
   });
 
   /* Form modal */
-  qs('#closeFormModal').addEventListener('click', () => closeModal('formModal'));
-  qs('#cancelFormBtn').addEventListener('click', () => closeModal('formModal'));
-  qs('#saveFormBtn').addEventListener('click', savePlant);
+  qs('#closeFormModal')?.addEventListener('click', () => closeModal('formModal'));
+  qs('#cancelFormBtn')?.addEventListener('click', () => closeModal('formModal'));
+  qs('#saveFormBtn')?.addEventListener('click', savePlant);
 
-  qs('#fieldPrice').addEventListener('input', e => {
+  qs('#fieldPrice')?.addEventListener('input', e => {
     formatCurrencyField(e.target);
   });
 
   /* Image URL input preview */
-  qs('#fieldImg').addEventListener('input', e => {
+  qs('#fieldImg')?.addEventListener('input', e => {
     updateImgPreview(e.target.value.trim());
   });
 
@@ -164,8 +207,8 @@ function initEvents() {
   });
 
   /* Enter key in form */
-  qs('#fieldName').addEventListener('keydown', e => { if (e.key === 'Enter') qs('#fieldCat').focus(); });
-  qs('#fieldPrice').addEventListener('keydown', e => { if (e.key === 'Enter') qs('#fieldDate').focus(); });
+  qs('#fieldName')?.addEventListener('keydown', e => { if (e.key === 'Enter') qs('#fieldCat').focus(); });
+  qs('#fieldPrice')?.addEventListener('keydown', e => { if (e.key === 'Enter') qs('#fieldDate').focus(); });
 }
 
 function onListClick(e) {
@@ -205,15 +248,32 @@ function closeNavMenu() {
   qs('#navLinks').classList.remove('open');
 }
 
+async function getAuth() {
+  const response = await api(`${BASE_URL}/api/auth/me`, {
+    method: 'GET'
+  });
+
+  const result = await response.json();
+
+  state.isAdmin = result.data.roles.includes("ROLE_ADMIN");
+
+  console.log(state.isAdmin);
+}
+
 async function init() {
+  await getAuth();
+
   loadFromStorage();
   syncUIWithState();
   initEvents();
 
-  const listSection = qs('#danh-sach')
-  if (listSection) listSection.classList.add('is-loading')
-  // await fetchPlant();
-await fetchStat();
+  const listSection = qs('#danh-sach');
+  if (listSection) {
+    listSection.classList.add('is-loading');
+  }
+
+  await fetchStat();
+
   setView(state.viewMode, { render: false });
   applyFilters({ loading: false, retainScroll: false });
 }

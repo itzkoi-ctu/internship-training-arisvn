@@ -97,6 +97,9 @@ function renderTable() {
     const tbody = qs('#tableBody');
     const items = currentPageItems();
 
+    const isAdminView = state.isAdmin;
+
+    console.log("is AdminTable: " + isAdminView)
     if (items.length === 0) {
         tbody.innerHTML = '';
         show('#tableEmpty');
@@ -110,10 +113,12 @@ function renderTable() {
         <td>${badgeHtml(p.category)}</td>
         <td class="price-cell">${formatPrice(p.price)}</td>
         <td>${formatDate(p.plantedDate)}</td>
-        <td class="actions">
+        ${isAdminView ? `<td class="actions">
+            
           <button class="btn btn-sm btn-outline" data-action="edit" data-id="${p.id}" title="Chỉnh sửa">✏️ Sửa</button>
           <button class="btn btn-sm btn-danger" data-action="delete" data-id="${p.id}" title="Xóa">🗑️ Xóa</button>
-        </td>
+        </td>` : ''}
+        
       </tr>
     `).join('');
     }
@@ -122,6 +127,8 @@ function renderTable() {
 function renderGrid() {
     const grid = qs('#gridView');
     const items = currentPageItems();
+    const isAdminView = state.isAdmin;
+    console.log("is AdminGrid: " + isAdminView)
 
     if (items.length === 0) {
         grid.innerHTML = '';
@@ -142,10 +149,14 @@ function renderGrid() {
             ${badgeHtml(p.category)}
             <div class="card-price">${formatPrice(p.price)} VNĐ</div>
             <div class="card-date">🗓 ${formatDate(p.plantedDate)}</div>
-            <div class="card-actions">
+
+            ${isAdminView ? `
+                <div class="card-actions">
               <button class="btn btn-sm btn-outline" data-action="edit" data-id="${p.id}">✏️ Sửa</button>
               <button class="btn btn-sm btn-danger" data-action="delete" data-id="${p.id}">🗑️ Xóa</button>
             </div>
+                ` : ''}
+            
           </div>
         </article>
       `;
@@ -241,12 +252,46 @@ function openDetailModal(id) {
     <div class="detail-row"><span class="detail-label">Tên cây</span><span class="detail-value">${escHtml(plant.name)}</span></div>
     <div class="detail-row"><span class="detail-label">Danh mục</span><span class="detail-value">${badgeHtml(plant.category)}</span></div>
     <div class="detail-row"><span class="detail-label">Giá</span><span class="detail-value" style="color:var(--accent)">${formatPrice(plant.price)} VNĐ</span></div>
+        <div class="detail-row"><span class="detail-label">Số lượng trong kho</span><span class="detail-value" style="color:var(--accent)">${escHtml(plant.quantity)}</span></div>
+
     <div class="detail-row"><span class="detail-label">Ngày trồng</span><span class="detail-value">${formatDate(plant.plantedDate)}</span></div>
     ${plant.description ? `<div class="detail-row"><span class="detail-label">Mô tả</span><span class="detail-value">${escHtml(plant.description)}</span></div>` : ''}
   `;
 
-    qs('#detailEditBtn').dataset.id = id;
-    qs('#detailDeleteBtn').dataset.id = id;
+    const editBtn = qs('#detailEditBtn');
+    if (editBtn) {
+        editBtn.dataset.id = id;
+    }
+
+    const deleteBtn = qs('#detailDeleteBtn');
+    if (deleteBtn) {
+        deleteBtn.dataset.id = id;
+    }
+
+    const stockEl = qs('#detailStock')
+    const buyBtn = qs('#buyPlantBtn');
+    const quantityInput = qs('#buyQuantity');
+
+    if (stockEl && buyBtn && quantityInput) {
+        const stock = plant.quantity;
+        stockEl.textContent = stock;
+        quantityInput.value = 1;
+        quantityInput.max = stock;
+        if (stock <= 0) {
+            buyBtn.disabled = true;
+            buyBtn.textContent = 'Đã hết hàng';
+            buyBtn.style.backgroundColor = '#ccc';
+            buyBtn.style.borderColor = '#ccc';
+            quantityInput.disabled = true;
+        } else {
+            buyBtn.disabled = false;
+            buyBtn.textContent = 'Mua ngay';
+            buyBtn.style.backgroundColor = '';
+            buyBtn.style.borderColor = '';
+            buyBtn.dataset.id = plant.id;
+            quantityInput.disabled = false;
+        }
+    }
 
     openModal('detailModal');
 }
@@ -366,7 +411,7 @@ async function savePlant() {
                 body: JSON.stringify(requestBody)
             });
             if (!response.ok) throw new Error('Có lỗi xảy ra, không thể thêm cây.')
-                await fetchStat();
+            await fetchStat();
             showToast('🌱 Đã thêm cây mới thành công!');
             state.currentPage = 1;
         }
@@ -429,6 +474,7 @@ async function confirmDelete() {
     }
 
 }
+
 
 function openModal(id) {
     const el = qs(`#${id}`);

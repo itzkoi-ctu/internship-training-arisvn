@@ -14,11 +14,16 @@ public class UserResponse {
     private List<String> roles;
     private LocalDateTime createdAt;
 
-    public  UserResponse(){};
+    public UserResponse() {
+    }
+
+    ;
+
     public UserResponse(String username, List<String> roles) {
         this.username = username;
         this.roles = roles;
     }
+
     public UserResponse(Long id, String username, Boolean isActive, List<String> roles, LocalDateTime createdAt) {
         this.id = id;
         this.username = username;

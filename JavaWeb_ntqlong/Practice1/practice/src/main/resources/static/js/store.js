@@ -28,7 +28,10 @@ const state = {
         totalPlants: 0,
         categoryDistribution: [],
         newestPlant: null
-    }
+    },
+    isAdmin: false
+
+    
 
 };
 
@@ -201,6 +204,7 @@ async function fetchFilterPlants() {
                 name: dto.name,
                 category: mapCategoryFromDB(dto.categoryCode || dto.categoryId),
                 price: dto.price,
+                quantity: dto.quantity,
                 plantedDate: dto.plantedDate,
                 description: dto.description,
                 image: dto.imageUrl

@@ -1,21 +1,12 @@
 package training.javaweb.practice.service;
 
-import jakarta.persistence.EntityExistsException;
-import jakarta.persistence.EntityNotFoundException;
-import jakarta.servlet.http.HttpServletRequest;
-import jakarta.servlet.http.HttpSession;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.security.authentication.AuthenticationManager;
 import org.springframework.security.authentication.BadCredentialsException;
-import org.springframework.security.authentication.UsernamePasswordAuthenticationToken;
 import org.springframework.security.core.Authentication;
 import org.springframework.security.core.GrantedAuthority;
-import org.springframework.security.core.context.SecurityContext;
-import org.springframework.security.core.context.SecurityContextHolder;
-import org.springframework.security.web.context.HttpSessionSecurityContextRepository;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
-import training.javaweb.practice.dto.request.LoginRequest;
 import training.javaweb.practice.dto.request.UserCreateRequest;
 import training.javaweb.practice.dto.response.UserResponse;
 import training.javaweb.practice.enums.RoleName;
@@ -25,9 +16,8 @@ import training.javaweb.practice.mapper.UserRoleMapper;
 import training.javaweb.practice.model.Role;
 import training.javaweb.practice.model.User;
 import training.javaweb.practice.security.MD5Util;
-
-import java.util.Collections;
 import java.util.List;
+import java.util.NoSuchElementException;
 import java.util.Optional;
 import java.util.stream.Collectors;
 
@@ -48,7 +38,7 @@ public class AuthService implements IAuthService {
     @Transactional
     public UserResponse register(UserCreateRequest request) {
         if (userMapper.existsByUsername(request.getUsername())) {
-            throw new EntityExistsException("Username already exists");
+            throw new IllegalArgumentException("Username already exists");
         }
 
         User user = new User();
@@ -56,7 +46,7 @@ public class AuthService implements IAuthService {
         user.setPassword(MD5Util.encrypt(request.getPassword()));
         user.setActive(true);
         Role defaultRole = Optional.ofNullable(roleMapper.findByName(RoleName.ROLE_USER.name()))
-                .orElseThrow(() -> new EntityNotFoundException("Default role not found"));
+                .orElseThrow(() -> new NoSuchElementException("Default role not found"));
         userMapper.insert(user);
         userRoleMapper.insert(user.getId(), defaultRole.getId());
         user.setRoles(List.of(defaultRole));
@@ -65,7 +55,7 @@ public class AuthService implements IAuthService {
 
     @Override
     public UserResponse authenticateUser(Authentication authentication) {
-        if(authentication == null || !authentication.isAuthenticated()){
+        if (authentication == null || !authentication.isAuthenticated()) {
             throw new BadCredentialsException("Bad credentials");
         }
 
@@ -75,7 +65,6 @@ public class AuthService implements IAuthService {
                 .collect(Collectors.toList());
 
         return new UserResponse(authentication.getName(), roles);
-
 
 
     }

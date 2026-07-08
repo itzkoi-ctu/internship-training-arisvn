@@ -91,7 +91,7 @@ public class PlantController {
                         plantService.getMostExpensivePlant()));
     }
 
-    
+
 
     @GetMapping("/stats")
     public ResponseEntity<ApiResponse> stats() {
@@ -100,5 +100,17 @@ public class PlantController {
                 new ApiResponse<>(200,
                         "Success",
                         plantService.getPlantStat()));
+    }
+
+    @PostMapping("/{name}/sell")
+    public ResponseEntity<ApiResponse> sell(
+            @PathVariable String name,
+            @RequestParam Integer quantity) {
+
+        return ResponseEntity.ok(
+                new ApiResponse<>(
+                        200,
+                        "Sell successfully",
+                        plantService.sellPlant(name, quantity)));
     }
 }

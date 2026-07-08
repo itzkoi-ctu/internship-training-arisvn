@@ -26,10 +26,11 @@ public class AuthController {
         return ResponseEntity.status(HttpStatus.CREATED).body(new ApiResponse<>(HttpStatus.CREATED.value(), "User created successfully", authService.register(request)));
 
     }
+
     @GetMapping("/me")
     public ResponseEntity<ApiResponse> getCurrentUser(Authentication authentication) {
         UserResponse userInfo = authService.authenticateUser(authentication);
-        if(userInfo == null){
+        if (userInfo == null) {
             return ResponseEntity.status(HttpStatus.UNAUTHORIZED).build();
         }
         return ResponseEntity.ok(new ApiResponse(HttpStatus.OK.value(), "Success", userInfo));

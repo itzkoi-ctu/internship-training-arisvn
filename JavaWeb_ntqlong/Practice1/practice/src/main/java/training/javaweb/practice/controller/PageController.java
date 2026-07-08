@@ -15,4 +15,8 @@ public class PageController {
     public String loginPage() {
         return "forward:/login.html";
     }
+    @GetMapping("/plants")
+    public String plantsPage() {
+        return "forward:/plants.html";
+    }
 }

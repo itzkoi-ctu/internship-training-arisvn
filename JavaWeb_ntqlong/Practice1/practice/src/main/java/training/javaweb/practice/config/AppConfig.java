@@ -57,7 +57,6 @@ public class AppConfig {
                         .requestMatchers("/login",
                                 "/login.html",
                                 "/api/auth/register",
-                                "/api/auth/login",
                                 "/css/**",
                                 "/js/**",
                                 "/images/**",
