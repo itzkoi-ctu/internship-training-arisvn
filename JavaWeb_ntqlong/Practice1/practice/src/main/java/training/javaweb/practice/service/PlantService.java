@@ -123,51 +123,6 @@ public class PlantService implements IPlantService {
         }
     }
 
-//    @Override
-//    public List<PlantResponse> searchPlant(String keyword, String categoryCode) {
-//        System.out.println(keyword + "=====" + categoryCode);
-//
-//        List<Plant> response = plantRepository.searchPlants(keyword, categoryCode);
-//
-//        return response.stream()
-//                .map(this::toResponse)
-//                .collect(Collectors.toList());
-//    }
-//
-//    @Override
-//    public List<PlantResponse> sortPlants(String by, String order) {
-//        String sortDirection = (order != null && order.equalsIgnoreCase("desc") ? "DESC" : "ASC");
-//
-//        String sortColumn;
-//
-//        if (by == null) {
-//            by = "name";
-//        }
-//
-//        switch (by.toLowerCase()) {
-//            case "price":
-//                sortColumn = "p.price";
-//                break;
-//            case "planteddate":
-//
-//            case "planted_date":
-//                sortColumn = "p.planted_date";
-//                break;
-//            case "name":
-//            default:
-//                sortColumn = "p.name";
-//                break;
-//
-//
-//        }
-
-
-//        List<Plant> plants = plantMapper.sortPlants(sortColumn, sortDirection);
-//
-//        return plants.stream()
-//                .map(this::toResponse)
-//                .collect(Collectors.toList());
-//    }
 
     @Override
     public PlantResponse getMostExpensivePlant() {

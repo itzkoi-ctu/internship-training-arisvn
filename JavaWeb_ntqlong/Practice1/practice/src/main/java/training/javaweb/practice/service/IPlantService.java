@@ -26,10 +26,6 @@ public interface IPlantService {
 
     void deleteByName(String name);
 
-//    List<PlantResponse> searchPlant(String keyword, String categoryCode);
-//
-//    List<PlantResponse> sortPlants(String by, String order);
-
     PlantResponse getMostExpensivePlant();
 
     BigDecimal getInventoryValue();

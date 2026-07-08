@@ -340,18 +340,15 @@
                 const password = registerForm.elements['password'].value;
                 const submitBtn = registerForm.querySelector('button[type="submit"]');
 
-                // Đổi trạng thái nút thành "Đang xử lý..." để chống click nhiều lần
                 submitBtn.disabled = true;
                 submitBtn.textContent = 'Đang xử lý...';
 
-                // Đóng gói dữ liệu gửi xuống Backend
                 const requestBody = {
                     username: username, // Dùng email làm tên đăng nhập
                     password: password
                 };
 
                 try {
-                    // Gọi API Đăng ký (Thay đổi URL theo đúng Controller của bạn)
                     const response = await fetch('http://localhost:8086/api/auth/register', {
                         method: 'POST',
                         headers: {
@@ -369,8 +366,7 @@
                         registerModal.style.display = 'none';
                         registerForm.reset();
 
-                        // Tiện ích: Tự động điền sẵn email vừa đăng ký vào form Đăng nhập
-                        document.querySelector('#loginForm input[name="username"]').value = email;
+                        document.querySelector('#loginForm input[name="username"]').value = username;
                         document.querySelector('#loginForm input[name="password"]').focus();
                         loginError.style.display = 'none';
                     } else {

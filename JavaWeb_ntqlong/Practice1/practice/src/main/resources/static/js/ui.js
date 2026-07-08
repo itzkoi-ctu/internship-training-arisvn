@@ -3,6 +3,7 @@
    ══════════════════════════════════════════════ */
 const LIST_LOADING_MS = 200;
 let renderFeedbackTimer = null;
+let myChartInstance = null;
 
 function renderAllWithFeedback(options = {}) {
     const {
@@ -35,6 +36,7 @@ function renderAllWithFeedback(options = {}) {
 
 function renderAll() {
     renderResultInfo();
+    renderChart();
     renderStats();
     if (state.viewMode === 'table') {
         renderTable();
@@ -81,12 +83,9 @@ function renderStats() {
         }
 
         container.innerHTML = state.stat.categoryDistribution.map(cat => `
-            <div class= "stat-items">
-                <span class = "stat-num">
-                    ${cat.plantCount}
-                </span>
+            <div class="stat-item">
+                <span class="stat-num">${cat.plantCount}</span>
                 <span class="stat-label">${escHtml(cat.categoryName)}</span>
-                
             </div>
         `).join('');
 
@@ -202,6 +201,52 @@ function buildPageRange(cur, total) {
     return pages;
 }
 
+function renderChart() {
+    const canvas = qs("#categoryChart");
+    if (!canvas) return;
+
+    const dataDistribution = state.stat.categoryDistribution || [];
+    if (dataDistribution.length === 0) return;
+
+    const labels = dataDistribution.map(item => item.categoryName);
+    const dataValues = dataDistribution.map(item => item.plantCount);
+
+    if (myChartInstance != null) {
+        myChartInstance.destroy();
+    }
+
+    myChartInstance = new Chart(canvas, {
+        type: 'doughnut',
+        data: {
+            labels: labels,
+            datasets: [{
+                label: 'Số lượng cây',
+                data: dataValues,
+                backgroundColor: [
+                    '#2e7d32', // Màu cho loại 1
+                    '#fff3e0', // Màu cho loại 2
+                    '#fa709a', // Màu cho loại 3
+                    '#f6d365'  // Màu cho loại 4 (nếu có)
+                ],
+                borderWidth: 1
+            }]
+        },
+        options: {
+            responsive: true,
+            maintainAspectRatio: false,
+            plugins: {
+                legend: {
+                    position: 'bottom',
+                    labels: {
+                        color: '#fff',
+                        weight:  'bold'
+                    }
+                    
+                }
+            }
+        }
+    });
+}
 function setView(mode, options = {}) {
     state.viewMode = mode;
     saveToStorage();

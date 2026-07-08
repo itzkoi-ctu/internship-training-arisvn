@@ -6,6 +6,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>🌿 Plant Manager</title>
   <link rel="stylesheet" href="/css/style.css" />
+  <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
 </head>
 
 <body>
@@ -26,27 +27,35 @@
 
 
   <header class="hero" id="hero">
-    <div class="container">
-      <p class="hero-eyebrow">Quản lý vườn cây của bạn</p>
-      <h1 class="hero-title">🌿 Plant Manager</h1>
-      <p class="hero-sub">Vườn cây ARIS.</p>
-      <div class="hero-stats" id="heroStats">
-        <div class="stat-item"><span class="stat-num" id="statTotal">0</span><span class="stat-label">Tổng cây</span>
+    <div class="container hero-container">
+      
+      <div class="hero-left">
+        <p class="hero-eyebrow">Quản lý vườn cây của bạn</p>
+        <h1 class="hero-title"><span aria-hidden="true">🌿</span> Plant Manager</h1>
+        <p class="hero-sub">Vườn cây ARIS.</p>
+
+        <div class="hero-stats" id="heroStats">
+          <div class="stat-item">
+            <span class="stat-num" id="statTotal">0</span>
+            <span class="stat-label">Tổng cây</span>
+          </div>
+
+          <div id="dynamicCategoryStats"></div>
+
+          <div class="stat-item latest-item">
+            <span class="stat-num" id="statLatest">-</span>
+            <span class="stat-label">Vừa được thêm</span>
+          </div>
         </div>
+      </div>
 
-
-        <div id="dynamicCategoryStats"></div>
-
-
-
-
-        <div class="stat-item"><span class="stat-num" id="statLatest">-</span><span class="stat-label">Vừa được
-            thêm</span>
+      <div class="hero-right">
+        <div class="chart-container">
+          <canvas id="categoryChart"></canvas>
         </div>
       </div>
 
     </div>
-
   </header>
 
   <main>
