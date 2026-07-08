@@ -6,8 +6,10 @@ import jakarta.servlet.http.HttpServletRequest;
 import jakarta.servlet.http.HttpSession;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.security.authentication.AuthenticationManager;
+import org.springframework.security.authentication.BadCredentialsException;
 import org.springframework.security.authentication.UsernamePasswordAuthenticationToken;
 import org.springframework.security.core.Authentication;
+import org.springframework.security.core.GrantedAuthority;
 import org.springframework.security.core.context.SecurityContext;
 import org.springframework.security.core.context.SecurityContextHolder;
 import org.springframework.security.web.context.HttpSessionSecurityContextRepository;
@@ -24,8 +26,10 @@ import training.javaweb.practice.model.Role;
 import training.javaweb.practice.model.User;
 import training.javaweb.practice.security.MD5Util;
 
+import java.util.Collections;
 import java.util.List;
 import java.util.Optional;
+import java.util.stream.Collectors;
 
 
 @Service
@@ -57,6 +61,23 @@ public class AuthService implements IAuthService {
         userRoleMapper.insert(user.getId(), defaultRole.getId());
         user.setRoles(List.of(defaultRole));
         return toResponse(userMapper.findByUsername(user.getUsername()));
+    }
+
+    @Override
+    public UserResponse authenticateUser(Authentication authentication) {
+        if(authentication == null || !authentication.isAuthenticated()){
+            throw new BadCredentialsException("Bad credentials");
+        }
+
+        List<String> roles = authentication.getAuthorities()
+                .stream()
+                .map(GrantedAuthority::getAuthority)
+                .collect(Collectors.toList());
+
+        return new UserResponse(authentication.getName(), roles);
+
+
+
     }
 
 

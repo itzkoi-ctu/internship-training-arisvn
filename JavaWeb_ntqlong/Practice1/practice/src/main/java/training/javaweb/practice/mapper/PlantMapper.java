@@ -21,7 +21,7 @@ public interface PlantMapper {
 
     List<Plant> findAllPlants();
 
-    int update( @Param("req") Plant request);
+    int update(@Param("req") Plant request);
 
 
     int deleteByName(@Param("name") String name);

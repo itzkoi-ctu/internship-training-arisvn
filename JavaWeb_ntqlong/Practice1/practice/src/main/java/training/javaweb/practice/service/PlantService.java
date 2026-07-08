@@ -257,7 +257,7 @@ public class PlantService implements IPlantService {
         if (limit < 1) limit = 5;
 
 
-        int offset = (page -1) * limit;
+        int offset = (page - 1) * limit;
         List<Plant> plants = plantMapper.getFilteredPlants(keyword, categoryCode, minPrice, maxPrice, fromDate, toDate, sortBy, order, limit, offset);
 
         long totalElements = plantMapper.countFilteredPlants(keyword, categoryCode, minPrice, maxPrice, fromDate, toDate);

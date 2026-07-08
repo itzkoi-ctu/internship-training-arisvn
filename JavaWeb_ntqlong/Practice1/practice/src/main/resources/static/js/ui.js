@@ -346,7 +346,7 @@ async function savePlant() {
         saveBtn.disabled = true;
         saveBtn.textContent = 'Đang lưu...'
         if (state.editingName !== null) {
-            const response = await api(`${BASE_URL}/api/plants/${state.editingName}`, {
+            const response = await api(`${BASE_URL}/api/admin/plants/${state.editingName}`, {
                 method: 'PUT',
                 headers: {
                     'Content-Type': 'application/json'
@@ -358,7 +358,7 @@ async function savePlant() {
             await fetchStat()
             showToast('✅ Đã cập nhật cây thành công!');
         } else {
-            const response = await api(`${BASE_URL}/api/plants`, {
+            const response = await api(`${BASE_URL}/api/admin/plants`, {
                 method: 'POST',
                 headers: {
                     'Content-Type': 'application/json',
@@ -406,7 +406,7 @@ async function confirmDelete() {
             btn.textContent = 'Đang xóa...'
         }
 
-        const response = await api(`${BASE_URL}/api/plants/${encodeURIComponent(nameToDelete)}`, {
+        const response = await api(`${BASE_URL}/api/admin/plants/${encodeURIComponent(nameToDelete)}`, {
             method: 'DELETE',
             headers: {
                 'Content-Type': 'application/json'
