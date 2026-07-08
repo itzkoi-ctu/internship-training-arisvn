@@ -1,4 +1,4 @@
-package training.javaweb.practice.mapper;
+package training.javaweb.practice.persistence.mapper;
 
 import org.apache.ibatis.annotations.Mapper;
 import org.apache.ibatis.annotations.Param;

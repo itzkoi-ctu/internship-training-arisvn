@@ -60,27 +60,7 @@ public class PlantController {
                                 limit)));
     }
 
-    @GetMapping("/search")
-    public ResponseEntity<ApiResponse> search(
-            @RequestParam(required = false) String keyword,
-            @RequestParam(required = false) String categoryCode) {
 
-        return ResponseEntity.ok(
-                new ApiResponse<>(200,
-                        "Search successfully",
-                        plantService.searchPlant(keyword, categoryCode)));
-    }
-
-    @GetMapping("/sort")
-    public ResponseEntity<ApiResponse> sort(
-            @RequestParam(defaultValue = "name") String by,
-            @RequestParam(defaultValue = "asc") String order) {
-
-        return ResponseEntity.ok(
-                new ApiResponse<>(200,
-                        "Sort successfully",
-                        plantService.sortPlants(by, order)));
-    }
 
     @GetMapping("/most-expensive")
     public ResponseEntity<ApiResponse> mostExpensive() {

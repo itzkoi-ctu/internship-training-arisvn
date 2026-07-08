@@ -5,7 +5,7 @@ import org.springframework.security.core.userdetails.UserDetails;
 import org.springframework.security.core.userdetails.UserDetailsService;
 import org.springframework.security.core.userdetails.UsernameNotFoundException;
 import org.springframework.stereotype.Component;
-import training.javaweb.practice.mapper.UserMapper;
+import training.javaweb.practice.persistence.mapper.UserMapper;
 import training.javaweb.practice.model.User;
 
 import java.util.Optional;

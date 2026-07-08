@@ -63,7 +63,6 @@ public class AppConfig {
                                 "/swagger-ui/**", "/error"
                         ).permitAll()
                         .requestMatchers("/api/admin/**").hasRole("ADMIN")
-                        .requestMatchers("/api/plants/**", "/api/auth/**").permitAll()
                         .anyRequest().authenticated()
                 )
 

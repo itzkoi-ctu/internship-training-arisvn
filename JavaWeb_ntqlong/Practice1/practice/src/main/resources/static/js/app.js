@@ -126,7 +126,7 @@ function initEvents() {
     try {
       e.currentTarget.disabled = true;
       e.currentTarget.textContent = 'Đang xử lý...'
-      const url = `${BASE_URL}/api/plants/${encodeURIComponent(plant.name)}/sell?quantity=${quantityToBuy}`;
+      const url = `${BASE_URL}/plants/${encodeURIComponent(plant.name)}/sell?quantity=${quantityToBuy}`;
 
       const response = await api(url, {
         method: 'POST',
@@ -249,7 +249,7 @@ function closeNavMenu() {
 }
 
 async function getAuth() {
-  const response = await api(`${BASE_URL}/api/auth/me`, {
+  const response = await api(`${BASE_URL}/auth/me`, {
     method: 'GET'
   });
 

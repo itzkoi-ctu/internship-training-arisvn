@@ -2,6 +2,7 @@ package training.javaweb.practice.service;
 
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
+import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.dao.DuplicateKeyException;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
@@ -10,10 +11,11 @@ import training.javaweb.practice.dto.request.PlantUpdateRequest;
 import training.javaweb.practice.dto.response.PageResponse;
 import training.javaweb.practice.dto.response.PlantResponse;
 import training.javaweb.practice.dto.response.PlantStatResponse;
-import training.javaweb.practice.mapper.CategoryMapper;
-import training.javaweb.practice.mapper.PlantMapper;
+import training.javaweb.practice.persistence.mapper.CategoryMapper;
 import training.javaweb.practice.model.Category;
 import training.javaweb.practice.model.Plant;
+import training.javaweb.practice.repository.CategoryRepository;
+import training.javaweb.practice.repository.PlantRepository;
 
 import java.math.BigDecimal;
 import java.time.LocalDate;
@@ -27,13 +29,11 @@ import java.util.stream.Collectors;
 @Service
 public class PlantService implements IPlantService {
     private static final Logger log = LoggerFactory.getLogger(PlantService.class);
-    private PlantMapper plantMapper;
-    private CategoryMapper categoryMapper;
+    @Autowired
+    private PlantRepository plantRepository;
+    @Autowired
+    private CategoryRepository categoryRepository;
 
-    public PlantService(PlantMapper plantMapper, CategoryMapper categoryMapper) {
-        this.plantMapper = plantMapper;
-        this.categoryMapper = categoryMapper;
-    }
 
     @Override
     public PlantResponse createdPlant(PlantCreateRequest request) {
@@ -43,7 +43,7 @@ public class PlantService implements IPlantService {
         if (request.getCategoryCode() != null) {
             normalizedCode = request.getCategoryCode().trim().toUpperCase();
         }
-        Category categoryExists = categoryMapper.findByCode(normalizedCode);
+        Category categoryExists = categoryRepository.findByCode(normalizedCode);
         if (categoryExists == null) {
             throw new NoSuchElementException("Cannot create plant, category not found " + normalizedCode);
         }
@@ -51,18 +51,18 @@ public class PlantService implements IPlantService {
 
         Plant plant = new Plant(request.getName(), request.getPrice(), request.getQuantity() != null ? request.getQuantity() : 0, request.getPlantedDate(), request.getDescription(), request.getImageUrl(), categoryExists.getId());
         try {
-            plantMapper.insert(plant);
+            plantRepository.save(plant);
         } catch (DuplicateKeyException e) {
             throw new IllegalArgumentException("Cannot create plant, plant already exists");
         }
-        Plant insertedPlant = plantMapper.findById(plant.getId());
+        Plant insertedPlant = plantRepository.findById(plant.getId());
 
         return toResponse(insertedPlant);
     }
 
     @Override
     public List<PlantResponse> findAllPlants() {
-        List<Plant> plants = plantMapper.findAllPlants();
+        List<Plant> plants = plantRepository.findAll();
         List<PlantResponse> responses = new ArrayList<>();
         for (Plant p : plants) {
             responses.add(toResponse(p));
@@ -72,7 +72,7 @@ public class PlantService implements IPlantService {
 
     @Override
     public PlantResponse findById(Long id) {
-        Plant plant = plantMapper.findById(id);
+        Plant plant = plantRepository.findById(id);
         if (plant == null) {
             throw new NoSuchElementException("Plant not found with ID " + id);
         }
@@ -81,7 +81,7 @@ public class PlantService implements IPlantService {
 
     @Override
     public PlantResponse findByName(String name) {
-        Plant plant = plantMapper.findByName(name);
+        Plant plant = plantRepository.findByName(name);
         if (plant == null) {
             throw new NoSuchElementException("Plant not found with name " + name);
 
@@ -91,14 +91,14 @@ public class PlantService implements IPlantService {
 
     @Override
     public PlantResponse updatedPlant(String name, PlantUpdateRequest request) {
-        Plant existingPlant = plantMapper.findByName(name);
+        Plant existingPlant = plantRepository.findByName(name);
         if (existingPlant == null) {
             throw new NoSuchElementException("Plant not found with name " + name);
         }
 
         if (request.getCategoryCode() != null) {
             String normalizedCode = request.getCategoryCode().trim().toUpperCase();
-            Category category = categoryMapper.findByCode(normalizedCode);
+            Category category = categoryRepository.findByCode(normalizedCode);
             if (category == null) {
                 throw new NoSuchElementException("Category not found with code " + normalizedCode);
             }
@@ -111,67 +111,67 @@ public class PlantService implements IPlantService {
         if (request.getPlantedDate() != null) existingPlant.setPlantedDate(request.getPlantedDate());
         if (request.getDescription() != null) existingPlant.setDescription(request.getDescription());
         if (request.getImageUrl() != null) existingPlant.setImageUrl(request.getImageUrl());
-        plantMapper.update(existingPlant);
+        plantRepository.update(existingPlant);
         return toResponse(existingPlant);
     }
 
     @Override
     public void deleteByName(String name) {
-        int rows = plantMapper.deleteByName(name);
+        int rows = plantRepository.deleteByName(name);
         if (rows == 0) {
             throw new NoSuchElementException("Cannot delete, plant not found");
         }
     }
 
-    @Override
-    public List<PlantResponse> searchPlant(String keyword, String categoryCode) {
-        System.out.println(keyword + "=====" + categoryCode);
+//    @Override
+//    public List<PlantResponse> searchPlant(String keyword, String categoryCode) {
+//        System.out.println(keyword + "=====" + categoryCode);
+//
+//        List<Plant> response = plantRepository.searchPlants(keyword, categoryCode);
+//
+//        return response.stream()
+//                .map(this::toResponse)
+//                .collect(Collectors.toList());
+//    }
+//
+//    @Override
+//    public List<PlantResponse> sortPlants(String by, String order) {
+//        String sortDirection = (order != null && order.equalsIgnoreCase("desc") ? "DESC" : "ASC");
+//
+//        String sortColumn;
+//
+//        if (by == null) {
+//            by = "name";
+//        }
+//
+//        switch (by.toLowerCase()) {
+//            case "price":
+//                sortColumn = "p.price";
+//                break;
+//            case "planteddate":
+//
+//            case "planted_date":
+//                sortColumn = "p.planted_date";
+//                break;
+//            case "name":
+//            default:
+//                sortColumn = "p.name";
+//                break;
+//
+//
+//        }
 
-        List<Plant> response = plantMapper.searchPlants(keyword, categoryCode);
 
-        return response.stream()
-                .map(this::toResponse)
-                .collect(Collectors.toList());
-    }
-
-    @Override
-    public List<PlantResponse> sortPlants(String by, String order) {
-        String sortDirection = (order != null && order.equalsIgnoreCase("desc") ? "DESC" : "ASC");
-
-        String sortColumn;
-
-        if (by == null) {
-            by = "name";
-        }
-
-        switch (by.toLowerCase()) {
-            case "price":
-                sortColumn = "p.price";
-                break;
-            case "planteddate":
-
-            case "planted_date":
-                sortColumn = "p.planted_date";
-                break;
-            case "name":
-            default:
-                sortColumn = "p.name";
-                break;
-
-
-        }
-
-
-        List<Plant> plants = plantMapper.sortPlants(sortColumn, sortDirection);
-
-        return plants.stream()
-                .map(this::toResponse)
-                .collect(Collectors.toList());
-    }
+//        List<Plant> plants = plantMapper.sortPlants(sortColumn, sortDirection);
+//
+//        return plants.stream()
+//                .map(this::toResponse)
+//                .collect(Collectors.toList());
+//    }
 
     @Override
     public PlantResponse getMostExpensivePlant() {
-        Plant plant = plantMapper.findMostExpensivePlant();
+        Plant plant = plantRepository.findMostExpensive();
 
         if (plant == null) {
             throw new NoSuchElementException("No data in inventory");
@@ -183,7 +183,7 @@ public class PlantService implements IPlantService {
 
     @Override
     public BigDecimal getInventoryValue() {
-        BigDecimal totalValue = plantMapper.calcTotalInventoryValue();
+        BigDecimal totalValue = plantRepository.calcTotalInventoryValue();
         return Objects.requireNonNullElse(totalValue, BigDecimal.ZERO);
     }
 
@@ -191,7 +191,7 @@ public class PlantService implements IPlantService {
     @Override
     public int deleteByCategory(Long categoryId) {
 
-        List<Plant> plantsToDelete = plantMapper.findByCategoryId(categoryId);
+        List<Plant> plantsToDelete = plantRepository.findByCategoryId(categoryId);
         if (plantsToDelete.isEmpty()) {
             throw new NoSuchElementException("There are no plants belonging to the category.");
         }
@@ -202,15 +202,15 @@ public class PlantService implements IPlantService {
                 .toList();
 
 
-        return plantMapper.deleteByIds(plantIds);
+        return plantRepository.deleteByIds(plantIds);
     }
 
     @Override
     public PlantStatResponse getPlantStat() {
         PlantStatResponse plantStatResponse = new PlantStatResponse();
-        plantStatResponse.setTotalPlants(plantMapper.countTotalPlants());
-        plantStatResponse.setCategoryDistribution(plantMapper.countPlantsByCategory());
-        plantStatResponse.setNewestPlant(plantMapper.findNewestPlant());
+        plantStatResponse.setTotalPlants(plantRepository.countTotalPlants());
+        plantStatResponse.setCategoryDistribution(plantRepository.countPlantsByCategory());
+        plantStatResponse.setNewestPlant(plantRepository.findNewestPlant());
         return plantStatResponse;
     }
 
@@ -222,7 +222,7 @@ public class PlantService implements IPlantService {
             throw new IllegalArgumentException("Quantity must be greater than 0");
         }
 
-        Plant existingPlant = plantMapper.findByName(name);
+        Plant existingPlant = plantRepository.findByName(name);
         if (existingPlant == null) {
             throw new NoSuchElementException("Plant not found with name " + name);
         }
@@ -235,17 +235,17 @@ public class PlantService implements IPlantService {
 
         int remainingStock = currentStock - sellQuantity;
         if (remainingStock == 0) {
-            plantMapper.deleteById(existingPlant.getId());
+            plantRepository.deleteById(existingPlant.getId());
             return null;
         }
 
         existingPlant.setQuantity(remainingStock);
 
 
-        plantMapper.update(existingPlant);
+        plantRepository.update(existingPlant);
 
 
-        return toResponse(plantMapper.findByName(existingPlant.getName()));
+        return toResponse(plantRepository.findByName(existingPlant.getName()));
 
 
     }
@@ -257,9 +257,9 @@ public class PlantService implements IPlantService {
 
 
         int offset = (page - 1) * limit;
-        List<Plant> plants = plantMapper.getFilteredPlants(keyword, categoryCode, minPrice, maxPrice, fromDate, toDate, sortBy, order, limit, offset);
+        List<Plant> plants = plantRepository.getFilteredPlants(keyword, categoryCode, minPrice, maxPrice, fromDate, toDate, sortBy, order, limit, offset);
 
-        long totalElements = plantMapper.countFilteredPlants(keyword, categoryCode, minPrice, maxPrice, fromDate, toDate);
+        long totalElements = plantRepository.countFilteredPlants(keyword, categoryCode, minPrice, maxPrice, fromDate, toDate);
 
         int totalPages = (int) Math.ceil((double) totalElements / (double) limit);
 
@@ -272,7 +272,7 @@ public class PlantService implements IPlantService {
 
     private PlantResponse toResponse(Plant plant) {
         PlantResponse response = new PlantResponse();
-        Category existsCategory = categoryMapper.findById(plant.getCategoryId());
+        Category existsCategory = categoryRepository.findById(plant.getCategoryId());
         if (existsCategory == null) {
             throw new NoSuchElementException("Category not found with id " + plant.getCategoryId());
         }

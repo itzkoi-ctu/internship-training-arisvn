@@ -1,5 +1,5 @@
 /* ── STORAGE KEY ── */
-const BASE_URL = 'http://localhost:8086';
+const BASE_URL = 'http://localhost:8086/api';
 const STORAGE_KEY = 'plantManager_ui_prefs_v1';
 const loginForm = document.getElementById("loginForm");
 
@@ -31,7 +31,7 @@ const state = {
     },
     isAdmin: false
 
-    
+
 
 };
 
@@ -42,7 +42,7 @@ FETCH FROM API
 
 async function fetchStat() {
     try {
-        const response = await api(`${BASE_URL}/api/plants/stats`, {
+        const response = await api(`${BASE_URL}/plants/stats`, {
             method: 'GET',
             headers: {
                 'Content-Type': 'application/json'
@@ -51,7 +51,6 @@ async function fetchStat() {
         if (!response.ok) throw new Error("Failed to fetch Plant stats");
 
         const result = await response.json();
-        console.log("====" + result)
         if (result.status === 200 && result.data) {
             state.stat.totalPlants = result.data.totalPlants || 0;
             state.stat.newestPlant = result.data.newestPlant || null;
@@ -64,7 +63,7 @@ async function fetchStat() {
 
 async function fetchPlant() {
     try {
-        const response = await api("/api/plants", {
+        const response = await api("/plants", {
             method: 'GET',
             headers: {
                 'Content-Type': 'application/json',
@@ -95,7 +94,6 @@ async function fetchPlant() {
     }
 }
 function mapCategoryFromDB(dbCategory) {
-    console.log(dbCategory)
 
     if (dbCategory === 1 || dbCategory === 'INDOOR') return 'indoor';
     if (dbCategory === 2 || dbCategory === 'OUTDOOR') return 'outdoor';
@@ -190,7 +188,7 @@ async function fetchFilterPlants() {
     params.append("page", state.currentPage);
     try {
 
-        const response = await api(`/api/plants/filtered?${params}`, {
+        const response = await api(`${BASE_URL}/plants/filtered?${params}`, {
             method: 'GET',
             headers: {
                 'Content-Type': 'application/json',
@@ -243,7 +241,7 @@ async function sortPlants(arr, mode) {
 
     const [by, order] = map[state.sort];
     try {
-        const response = await api(`/api/plants/sort?by=${by}&order=${order}`, {
+        const response = await api(`/plants/sort?by=${by}&order=${order}`, {
             method: 'GET',
             headers: {
                 'Content-Type': 'application/json',

@@ -99,7 +99,6 @@ function renderTable() {
 
     const isAdminView = state.isAdmin;
 
-    console.log("is AdminTable: " + isAdminView)
     if (items.length === 0) {
         tbody.innerHTML = '';
         show('#tableEmpty');
@@ -112,6 +111,8 @@ function renderTable() {
         <td><span class="plant-name-cell" data-id="${p.id}" title="Xem chi tiết">${escHtml(p.name)}</span></td>
         <td>${badgeHtml(p.category)}</td>
         <td class="price-cell">${formatPrice(p.price)}</td>
+        <td>${p.quantity}</td>
+
         <td>${formatDate(p.plantedDate)}</td>
         ${isAdminView ? `<td class="actions">
             
@@ -128,7 +129,6 @@ function renderGrid() {
     const grid = qs('#gridView');
     const items = currentPageItems();
     const isAdminView = state.isAdmin;
-    console.log("is AdminGrid: " + isAdminView)
 
     if (items.length === 0) {
         grid.innerHTML = '';
@@ -313,7 +313,8 @@ function openEditModal(id) {
     qs('#fieldName').value = plant.name;
     qs('#fieldCat').value = plant.category;
     qs('#fieldPrice').value = formatCurrencyInput(plant.price);
-    qs('#fieldDate').value = plant.datePlanted;
+    qs('#fieldQuantity').value = plant.quantity
+    qs('#fieldDate').value = plant.plantedDate;
     qs('#fieldDesc').value = plant.description || '';
     qs('#fieldImg').value = plant.image || '';
 
@@ -391,7 +392,7 @@ async function savePlant() {
         saveBtn.disabled = true;
         saveBtn.textContent = 'Đang lưu...'
         if (state.editingName !== null) {
-            const response = await api(`${BASE_URL}/api/admin/plants/${state.editingName}`, {
+            const response = await api(`${BASE_URL}/admin/plants/${state.editingName}`, {
                 method: 'PUT',
                 headers: {
                     'Content-Type': 'application/json'
@@ -403,7 +404,7 @@ async function savePlant() {
             await fetchStat()
             showToast('✅ Đã cập nhật cây thành công!');
         } else {
-            const response = await api(`${BASE_URL}/api/admin/plants`, {
+            const response = await api(`${BASE_URL}/admin/plants`, {
                 method: 'POST',
                 headers: {
                     'Content-Type': 'application/json',
@@ -451,7 +452,7 @@ async function confirmDelete() {
             btn.textContent = 'Đang xóa...'
         }
 
-        const response = await api(`${BASE_URL}/api/admin/plants/${encodeURIComponent(nameToDelete)}`, {
+        const response = await api(`${BASE_URL}/admin/plants/${encodeURIComponent(nameToDelete)}`, {
             method: 'DELETE',
             headers: {
                 'Content-Type': 'application/json'

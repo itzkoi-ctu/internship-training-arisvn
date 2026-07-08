@@ -10,12 +10,15 @@ import org.springframework.transaction.annotation.Transactional;
 import training.javaweb.practice.dto.request.UserCreateRequest;
 import training.javaweb.practice.dto.response.UserResponse;
 import training.javaweb.practice.enums.RoleName;
-import training.javaweb.practice.mapper.RoleMapper;
-import training.javaweb.practice.mapper.UserMapper;
-import training.javaweb.practice.mapper.UserRoleMapper;
+import training.javaweb.practice.persistence.mapper.RoleMapper;
+
 import training.javaweb.practice.model.Role;
 import training.javaweb.practice.model.User;
+import training.javaweb.practice.repository.RoleRepository;
+import training.javaweb.practice.repository.UserRepository;
+import training.javaweb.practice.repository.UserRoleRepository;
 import training.javaweb.practice.security.MD5Util;
+
 import java.util.List;
 import java.util.NoSuchElementException;
 import java.util.Optional;
@@ -26,18 +29,17 @@ import java.util.stream.Collectors;
 public class AuthService implements IAuthService {
 
     @Autowired
-    private UserMapper userMapper;
+    private UserRepository userRepository;
     @Autowired
-    private UserRoleMapper userRoleMapper;
+    private UserRoleRepository userRoleRepository;
     @Autowired
-    private RoleMapper roleMapper;
-    @Autowired
-    private AuthenticationManager authenticationManager;
+    private RoleRepository roleRepository;
+
 
     @Override
     @Transactional
     public UserResponse register(UserCreateRequest request) {
-        if (userMapper.existsByUsername(request.getUsername())) {
+        if (userRepository.existsByUsername(request.getUsername())) {
             throw new IllegalArgumentException("Username already exists");
         }
 
@@ -45,12 +47,12 @@ public class AuthService implements IAuthService {
         user.setUsername(request.getUsername());
         user.setPassword(MD5Util.encrypt(request.getPassword()));
         user.setActive(true);
-        Role defaultRole = Optional.ofNullable(roleMapper.findByName(RoleName.ROLE_USER.name()))
+        Role defaultRole = Optional.ofNullable(roleRepository.findByName(RoleName.ROLE_USER.name()))
                 .orElseThrow(() -> new NoSuchElementException("Default role not found"));
-        userMapper.insert(user);
-        userRoleMapper.insert(user.getId(), defaultRole.getId());
+        userRepository.save(user);
+        userRoleRepository.save(user.getId(), defaultRole.getId());
         user.setRoles(List.of(defaultRole));
-        return toResponse(userMapper.findByUsername(user.getUsername()));
+        return toResponse(userRepository.findByUsername(user.getUsername()));
     }
 
     @Override
