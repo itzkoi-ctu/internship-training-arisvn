@@ -10,7 +10,7 @@ const state = {
     plants: [],
     filtered: [],
     currentPage: 1,
-    pageSize: 10,
+    pageSize: 5,
     totalPages: 1,
     totalElements: 5,
     viewMode: 'table',
@@ -29,7 +29,8 @@ const state = {
         categoryDistribution: [],
         newestPlant: null
     },
-    isAdmin: false
+    isAdmin: false,
+    categories: []
 
 
 
@@ -66,7 +67,7 @@ async function fetchPlant() {
         const response = await api("/plants", {
             method: 'GET',
             headers: {
-                'Content-Type': 'application/json',
+                'Content-Type': 'application/json()',
             },
         });
         if (!response.ok) throw new Error("Failed to fetch Plant");
@@ -93,6 +94,25 @@ async function fetchPlant() {
         }
     }
 }
+
+async function fetchCategories() {
+    try {
+        const response = await api(`${BASE_URL}/categories/all`, {
+            method: 'GET',
+            headers: {
+                'Content-Type': 'applition/json()'
+            }
+        })
+        const result = response.json();
+        if (result.status === 200 && result.data) {
+            state.categories = result.data;
+        }
+    } catch (error) {
+        showToast("Lỗi khi lấy danh sách Category:", error);
+        state.categories = [];
+    }
+
+}
 function mapCategoryFromDB(dbCategory) {
 
     if (dbCategory === 1 || dbCategory === 'INDOOR') return 'indoor';
@@ -100,6 +120,8 @@ function mapCategoryFromDB(dbCategory) {
     if (dbCategory === 3 || dbCategory === 'FRUIT') return 'fruit';
     return 'indoor';
 }
+
+
 /*
    LOCAL STORAGE
   */

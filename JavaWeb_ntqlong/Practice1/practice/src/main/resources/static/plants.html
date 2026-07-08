@@ -4,15 +4,17 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>🌿 Vườn Cây - Plant Manager</title>
+  <title>🌿 Plant Shop</title>
   <link rel="stylesheet" href="/css/style.css" />
+  <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+
 </head>
 
 <body>
 
   <nav id="navbar">
     <div class="nav-inner">
-      <div class="nav-brand"><span aria-hidden="true">🌿</span> Plant Manager</div>
+      <div class="nav-brand"><span aria-hidden="true">🌿</span> Plant Shop</div>
       <button class="nav-hamburger" id="navHamburger" aria-label="Mở menu">☰</button>
       <ul class="nav-links" id="navLinks">
         <li><a href="#danh-sach" class="nav-link">📋 Danh sách</a></li>
@@ -23,17 +25,34 @@
   </nav>
 
   <header class="hero" id="hero">
-    <div class="container">
-      <p class="hero-eyebrow">Khám phá vườn cây</p>
-      <h1 class="hero-title">🌿 Plant Manager</h1>
-      <p class="hero-sub">Vườn cây ARIS.</p>
-      <div class="hero-stats" id="heroStats">
-        <div class="stat-item"><span class="stat-num" id="statTotal">0</span><span class="stat-label">Tổng cây</span>
+    <div class="container hero-container">
+
+      <div class="hero-left">
+        <p class="hero-eyebrow">Khám phá vườn cây</p>
+        <h1 class="hero-title"><span aria-hidden="true">🌿</span> Plant Shop</h1>
+        <p class="hero-sub">Vườn cây ARIS.</p>
+
+        <div class="hero-stats" id="heroStats">
+          <div class="stat-item">
+            <span class="stat-num" id="statTotal">0</span>
+            <span class="stat-label">Tổng cây</span>
+          </div>
+
+          <div id="dynamicCategoryStats"></div>
+
+          <div class="stat-item latest-item">
+            <span class="stat-num" id="statLatest">-</span>
+            <span class="stat-label">Vừa được thêm</span>
+          </div>
         </div>
-        <div id="dynamicCategoryStats" style="display: flex; gap: 15px;"></div>
-        <div class="stat-item"><span class="stat-num" id="statLatest">-</span><span class="stat-label">Vừa được
-            thêm</span></div>
       </div>
+
+      <div class="hero-right">
+        <div class="chart-container">
+          <canvas id="categoryChart"></canvas>
+        </div>
+      </div>
+
     </div>
   </header>
 
@@ -120,7 +139,7 @@
   </main>
 
   <footer>
-    <div class="container">🌿 Plant Manager &nbsp;·&nbsp; Quản lý vườn cây cảnh của bạn</div>
+    <div class="container">🌿 Plant Shop &nbsp;·&nbsp; Khám phá vườn cây Aris</div>
   </footer>
 
   <div class="modal-overlay" id="detailModal" role="dialog" aria-modal="true" aria-labelledby="detailModalTitle"

@@ -17,8 +17,3 @@ mybatis:
 
 api:
   prefix: api
-logging:
-  level:
-    org:
-      springframework:
-        security: TRACE

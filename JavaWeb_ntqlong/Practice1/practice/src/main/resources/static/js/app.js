@@ -272,6 +272,9 @@ async function init() {
     listSection.classList.add('is-loading');
   }
 
+  await fetchCategories();
+  if (typeof renderCategoryDropdown === 'function') renderCategoryDropdown();
+
   await fetchStat();
 
   setView(state.viewMode, { render: false });

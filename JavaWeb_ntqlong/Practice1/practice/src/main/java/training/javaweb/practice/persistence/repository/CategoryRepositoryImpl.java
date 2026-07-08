@@ -6,6 +6,8 @@ import training.javaweb.practice.model.Category;
 import training.javaweb.practice.persistence.mapper.CategoryMapper;
 import training.javaweb.practice.repository.CategoryRepository;
 
+import java.util.List;
+
 
 @Repository
 public class CategoryRepositoryImpl implements CategoryRepository {
@@ -20,5 +22,10 @@ public class CategoryRepositoryImpl implements CategoryRepository {
     @Override
     public Category findById(Long id) {
         return categoryMapper.findById(id);
+    }
+
+    @Override
+    public List<Category> findAll() {
+        return categoryMapper.findAll();
     }
 }

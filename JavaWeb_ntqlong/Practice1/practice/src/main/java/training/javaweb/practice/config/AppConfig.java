@@ -59,8 +59,7 @@ public class AppConfig {
                                 "/api/auth/register",
                                 "/css/**",
                                 "/js/**",
-                                "/images/**",
-                                "/swagger-ui/**", "/error"
+                                "/swagger-ui/**","/v3/api-docs", "/error"
                         ).permitAll()
                         .requestMatchers("/api/admin/**").hasRole("ADMIN")
                         .anyRequest().authenticated()

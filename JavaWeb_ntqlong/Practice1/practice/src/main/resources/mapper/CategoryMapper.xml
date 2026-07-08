@@ -12,4 +12,7 @@
         SELECT * FROM categories WHERE id = #{id}
 
     </select>
+    <select id="findAll" resultType="training.javaweb.practice.model.Category">
+        SELECT * FROM categories
+    </select>
 </mapper>

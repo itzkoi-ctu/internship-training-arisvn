@@ -349,6 +349,19 @@ function openAddModal() {
     qs('#fieldName').focus();
 }
 
+
+function renderCategoryDropdown(){
+    const fieldCat = qs('fieldCat');
+    if(!fieldCat) return;
+
+    let html = '<option value="">-- Chọn danh mục --</option>'
+    console.log("===="+ state.categories)
+    state.categories.forEach(cat => {
+        html += `<option value="${cat.categoryCode}">${escHtml(cat.categoryName)}</option>`;
+    });
+    fieldCat.innerHTML = html;
+}
+
 function openEditModal(id) {
     const plant = findPlant(id);
     if (!plant) return;
@@ -356,8 +369,7 @@ function openEditModal(id) {
     state.editingName = plant.name;
     qs('#formModalTitle').textContent = '✏️ Chỉnh sửa cây';
     qs('#fieldName').value = plant.name;
-    qs('#fieldCat').value = plant.category;
-    qs('#fieldPrice').value = formatCurrencyInput(plant.price);
+qs('#fieldCat').value = plant.category ? plant.category.toUpperCase() : '';    qs('#fieldPrice').value = formatCurrencyInput(plant.price);
     qs('#fieldQuantity').value = plant.quantity
     qs('#fieldDate').value = plant.plantedDate;
     qs('#fieldDesc').value = plant.description || '';
