@@ -94,6 +94,8 @@
 
         ORDER BY plant_name ASC
 
+        LIMIT #{limit} OFFSET #{offset}
+
     </select>
 
     <select id="getFilteredPlants" resultMap="PlantResultMap">

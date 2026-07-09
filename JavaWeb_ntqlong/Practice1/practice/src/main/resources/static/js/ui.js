@@ -36,8 +36,6 @@ function renderAllWithFeedback(options = {}) {
 
 function renderAll() {
     renderResultInfo();
-    renderChart();
-    renderStats();
     if (state.viewMode === 'table') {
         renderTable();
     } else {
@@ -212,40 +210,43 @@ function renderChart() {
     const dataValues = dataDistribution.map(item => item.plantCount);
 
     if (myChartInstance != null) {
-        myChartInstance.destroy();
-    }
+        myChartInstance.data.labels = labels
+        myChartInstance.data.datasets[0].data = dataValues
+        myChartInstance.update();
+    } else {
 
-    myChartInstance = new Chart(canvas, {
-        type: 'doughnut',
-        data: {
-            labels: labels,
-            datasets: [{
-                label: 'Số lượng cây',
-                data: dataValues,
-                backgroundColor: [
-                    '#2e7d32', // Màu cho loại 1
-                    '#fff3e0', // Màu cho loại 2
-                    '#fa709a', // Màu cho loại 3
-                    '#f6d365'  // Màu cho loại 4 (nếu có)
-                ],
-                borderWidth: 1
-            }]
-        },
-        options: {
-            responsive: true,
-            maintainAspectRatio: false,
-            plugins: {
-                legend: {
-                    position: 'bottom',
-                    labels: {
-                        color: '#fff',
-                        weight:  'bold'
+        myChartInstance = new Chart(canvas, {
+            type: 'doughnut',
+            data: {
+                labels: labels,
+                datasets: [{
+                    label: 'Số lượng cây',
+                    data: dataValues,
+                    backgroundColor: [
+                        '#2e7d32',
+                        '#fff3e0', 
+                        '#fa709a', 
+                        '#f6d365'  
+                    ],
+                    borderWidth: 1
+                }]
+            },
+            options: {
+                responsive: true,
+                maintainAspectRatio: false,
+                plugins: {
+                    legend: {
+                        position: 'bottom',
+                        labels: {
+                            color: '#fff',
+                            weight: 'bold'
+                        }
+
                     }
-                    
                 }
             }
-        }
-    });
+        });
+    }
 }
 function setView(mode, options = {}) {
     state.viewMode = mode;
@@ -343,19 +344,19 @@ function openDetailModal(id) {
 
 function openAddModal() {
     state.editingName = null;
-    qs('#formModalTitle').textContent = '➕ Thêm cây mới';
+    qs('#formModalTitle').textContent = '➕ Thêm cây';
     resetForm();
     openModal('formModal');
     qs('#fieldName').focus();
 }
 
 
-function renderCategoryDropdown(){
-    const fieldCat = qs('fieldCat');
-    if(!fieldCat) return;
+function renderCategoryDropdown() {
+    const fieldCat = qs('#fieldCat');
+    if (!fieldCat) return;
 
     let html = '<option value="">-- Chọn danh mục --</option>'
-    console.log("===="+ state.categories)
+    console.log("====" + state.categories)
     state.categories.forEach(cat => {
         html += `<option value="${cat.categoryCode}">${escHtml(cat.categoryName)}</option>`;
     });
@@ -369,7 +370,10 @@ function openEditModal(id) {
     state.editingName = plant.name;
     qs('#formModalTitle').textContent = '✏️ Chỉnh sửa cây';
     qs('#fieldName').value = plant.name;
-qs('#fieldCat').value = plant.category ? plant.category.toUpperCase() : '';    qs('#fieldPrice').value = formatCurrencyInput(plant.price);
+    console.log("Cate: " + plant.category)
+
+    qs('#fieldCat').value = plant.category ? plant.category.toUpperCase() : '';
+    qs('#fieldPrice').value = formatCurrencyInput(plant.price);
     qs('#fieldQuantity').value = plant.quantity
     qs('#fieldDate').value = plant.plantedDate;
     qs('#fieldDesc').value = plant.description || '';
@@ -468,9 +472,10 @@ async function savePlant() {
                 },
                 body: JSON.stringify(requestBody)
             });
+            if (response.status === 400) throw new Error(`Không thể thêm, cây ${requestBody.name} đã tồn tại`)
             if (!response.ok) throw new Error('Có lỗi xảy ra, không thể thêm cây.')
             await fetchStat();
-            showToast('🌱 Đã thêm cây mới thành công!');
+            showToast(`🌱 Đã thêm cây ${requestBody.name} thành công!`);
             state.currentPage = 1;
         }
     } catch (error) {

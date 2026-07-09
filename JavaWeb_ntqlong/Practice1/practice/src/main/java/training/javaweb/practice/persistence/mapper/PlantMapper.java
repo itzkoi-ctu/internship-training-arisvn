@@ -19,7 +19,7 @@ public interface PlantMapper {
 
     Plant findByName(@Param("name") String name);
 
-    List<Plant> findAllPlants();
+    List<Plant> findAllPlants(int limit, int offset);
 
     int update(@Param("req") Plant request);
 

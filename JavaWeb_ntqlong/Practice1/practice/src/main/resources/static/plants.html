@@ -61,25 +61,13 @@
       <div class="container">
         <h2 class="section-title">🌱 Danh sách cây cảnh</h2>
 
-        <div class="toolbar">
+       <div class="toolbar">
           <div class="search-box">
             <span class="search-icon" aria-hidden="true">🔍</span>
-            <input type="text" id="searchInput" placeholder="Tìm theo tên cây, danh mục..." aria-label="Tìm kiếm cây"
-              autocomplete="off" />
+            <input type="text" id="searchInput" placeholder="Tìm theo tên cây, danh mục..." aria-label="Tìm kiếm cây" autocomplete="off" />
             <button class="search-clear" id="searchClear" aria-label="Xóa tìm kiếm" style="display:none;">✕</button>
           </div>
-          <div class="date-filter">
-            <input type="date" id="filterDateFrom" title="Từ ngày" />
-            <span class="date-sep">đến</span>
-            <input type="date" id="filterDateTo" title="Đến ngày" />
-          </div>
-
-          <div class="price-filter">
-            <input type="text" id="filterPriceMin" placeholder="Giá từ..." aria-label="Giá từ" autocomplete="off" />
-            <span class="price-sep">-</span>
-            <input type="text" id="filterPriceMax" placeholder="Đến..." aria-label="Giá đến" autocomplete="off" />
-          </div>
-
+          
           <select id="sortSelect" aria-label="Sắp xếp">
             <option value="name-az">Tên A → Z</option>
             <option value="name-za">Tên Z → A</option>
@@ -88,10 +76,34 @@
             <option value="date-new">Ngày mới nhất</option>
             <option value="date-old">Ngày cũ nhất</option>
           </select>
+
+          <button class="btn btn-outline" id="toggleFilterBtn" title="Lọc nâng cao">
+             ⚙️ Lọc
+          </button>
+
           <div class="view-toggle" role="group" aria-label="Kiểu hiển thị">
             <button id="btnTableView" class="view-btn active" title="Dạng bảng" aria-pressed="true">☰</button>
             <button id="btnGridView" class="view-btn" title="Dạng thẻ" aria-pressed="false">⊞</button>
           </div>
+          
+        </div>
+
+        <div id="advancedFilters" class="advanced-filters" style="display: none;">
+          <div class="date-filter">
+            <label class="filter-label">Ngày trồng:</label>
+            <input type="date" id="filterDateFrom" title="Từ ngày" />
+            <span class="date-sep">đến</span>
+            <input type="date" id="filterDateTo" title="Đến ngày" />
+          </div>
+
+          <div class="price-filter">
+            <label class="filter-label">Mức giá:</label>
+            <input type="text" id="filterPriceMin" placeholder="Giá từ..." aria-label="Giá từ" autocomplete="off" />
+            <span class="price-sep">-</span>
+            <input type="text" id="filterPriceMax" placeholder="Đến..." aria-label="Giá đến" autocomplete="off" />
+          </div>
+          
+          <button class="btn btn-sm btn-outline" id="clearAdvancedFilters">Xóa bộ lọc</button>
         </div>
 
         <div class="filter-pills" role="group" aria-label="Lọc theo danh mục">

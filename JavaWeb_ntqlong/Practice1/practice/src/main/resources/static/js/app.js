@@ -32,6 +32,35 @@ function initEvents() {
     renderAllWithFeedback({ retainScroll: true })
   });
 
+  const toggleFilterBtn = qs('#toggleFilterBtn');
+  const advancedFilters = qs('#advancedFilters');
+  const clearAdvancedFilters = qs('#clearAdvancedFilters');
+
+  toggleFilterBtn?.addEventListener('click', () => {
+    if (advancedFilters.style.display === 'none') {
+      advancedFilters.style.display = 'flex';
+      toggleFilterBtn.classList.add('active');
+    } else {
+      advancedFilters.style.display = 'none';
+      toggleFilterBtn.classList.remove('active')
+    }
+
+    clearAdvancedFilters?.addEventListener('click', () => {
+      qs('#filterDateFrom').value = '';
+      qs('#filterDateTo').value = '';
+      qs('#filterPriceMin').value = '';
+      qs('#filterPriceMax').value = '';
+
+      state.dateFrom = '';
+      state.dateTo = '';
+      state.priceMin = '';
+      state.priceMax = '';
+      state.currentPage = 1;
+
+      applyFilters({ retainScroll: true });
+    })
+  });
+
   /* View toggle */
   qs('#btnTableView').addEventListener('click', () => setView('table'));
   qs('#btnGridView').addEventListener('click', () => setView('grid'));
@@ -140,7 +169,8 @@ function initEvents() {
         showToast(`Đã mua thành công ${quantityToBuy} cây "${plant.name}"`, 'success');
         closeModal('detailModal');
 
-        if (typeof fetchStats === 'function') await fetchStat();
+        if (typeof fetchStat === 'function') await fetchStat();
+
         await applyFilters({ retainScroll: true })
       } else {
         throw new Error(result.message || "Mua cây thất bại");
@@ -256,12 +286,12 @@ async function getAuth() {
   const result = await response.json();
 
   state.isAdmin = result.data.roles.includes("ROLE_ADMIN");
-
-  console.log(state.isAdmin);
 }
 
 async function init() {
   await getAuth();
+  await fetchCategories();
+  if (typeof renderCategoryDropdown === 'function') renderCategoryDropdown();
 
   loadFromStorage();
   syncUIWithState();
@@ -272,9 +302,8 @@ async function init() {
     listSection.classList.add('is-loading');
   }
 
-  await fetchCategories();
-  if (typeof renderCategoryDropdown === 'function') renderCategoryDropdown();
-
+  // await fetchCategories();
+  // if (typeof renderCategoryDropdown === 'function') renderCategoryDropdown();
   await fetchStat();
 
   setView(state.viewMode, { render: false });

@@ -55,7 +55,7 @@ public class GlobalExceptionHandler {
         if (cause instanceof DateTimeParseException) {
 
             return ResponseEntity.badRequest().body(
-                    new ErrorResponse(HttpStatus.BAD_REQUEST.value(), "plantedDate must be in yyyy-MM-dd format.")
+                    new ErrorResponse(HttpStatus.BAD_REQUEST.value(), "Date must be in yyyy-MM-dd format.")
             );
         }
 

@@ -16,11 +16,12 @@ public class PlantController {
     @Autowired
     private IPlantService plantService;
     @GetMapping("")
-    public ResponseEntity<ApiResponse> getAllPlants() {
+    public ResponseEntity<ApiResponse> getAllPlants(@RequestParam(defaultValue = "1") int page,
+                                                    @RequestParam(defaultValue = "10") int limit) {
         return ResponseEntity.ok(
                 new ApiResponse<>(200,
                         "Get plants successfully",
-                        plantService.findAllPlants()));
+                        plantService.findAllPlants(page, limit)));
     }
 
     @GetMapping("/{name}")

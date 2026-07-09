@@ -17,7 +17,7 @@ public interface PlantRepository  {
 
     Plant findByName(String name);
 
-    List<Plant> findAll();
+    List<Plant> findAll(int limit, int offset);
 
     void update(Plant plant);
 

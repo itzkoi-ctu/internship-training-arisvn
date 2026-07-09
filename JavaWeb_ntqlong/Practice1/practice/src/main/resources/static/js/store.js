@@ -55,7 +55,9 @@ async function fetchStat() {
         if (result.status === 200 && result.data) {
             state.stat.totalPlants = result.data.totalPlants || 0;
             state.stat.newestPlant = result.data.newestPlant || null;
-            state.stat.categoryDistribution = result.data.categoryDistribution || []
+            state.stat.categoryDistribution = result.data.categoryDistribution || [];
+            if (typeof renderStats === 'function') renderStats();
+            if (typeof renderChart === 'function') renderChart();
         }
     } catch (error) {
         showToast("Lỗi khi lấy dữ liệu thống kê " + error.message, 'error');
@@ -103,8 +105,13 @@ async function fetchCategories() {
                 'Content-Type': 'applition/json()'
             }
         })
-        const result = response.json();
+        const result = await response.json();
+        console.log("===resCat: "+ response)
+                    console.log("===fetCat: "+ result.data)
+
+
         if (result.status === 200 && result.data) {
+            console.log("===fetCat: "+ result.data)
             state.categories = result.data;
         }
     } catch (error) {

@@ -33,8 +33,8 @@ public class PlantRepositoryImpl implements PlantRepository {
     }
 
     @Override
-    public List<Plant> findAll() {
-        return plantMapper.findAllPlants();
+    public List<Plant> findAll(int limit, int offset) {
+        return plantMapper.findAllPlants(limit, offset);
     }
 
     @Override

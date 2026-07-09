@@ -11,7 +11,6 @@ import training.javaweb.practice.dto.request.PlantUpdateRequest;
 import training.javaweb.practice.dto.response.PageResponse;
 import training.javaweb.practice.dto.response.PlantResponse;
 import training.javaweb.practice.dto.response.PlantStatResponse;
-import training.javaweb.practice.persistence.mapper.CategoryMapper;
 import training.javaweb.practice.model.Category;
 import training.javaweb.practice.model.Plant;
 import training.javaweb.practice.repository.CategoryRepository;
@@ -61,13 +60,23 @@ public class PlantService implements IPlantService {
     }
 
     @Override
-    public List<PlantResponse> findAllPlants() {
-        List<Plant> plants = plantRepository.findAll();
+    public PageResponse<PlantResponse> findAllPlants(int page, int limit) {
+        if (page < 1) {
+            page = 1;
+        }
+        if (limit < 1) {
+            limit = 10;
+        }
+        int offset = (page - 1) * limit;
+
+        int totalElements = plantRepository.countTotalPlants();
+        int totalPages = (int) Math.ceil((double) totalElements / (double) limit);
+        List<Plant> plants = plantRepository.findAll(limit, offset);
         List<PlantResponse> responses = new ArrayList<>();
         for (Plant p : plants) {
             responses.add(toResponse(p));
         }
-        return responses;
+        return new PageResponse<>(responses, totalPages, totalElements);
     }
 
     @Override

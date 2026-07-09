@@ -16,7 +16,7 @@ import java.util.List;
 public interface IPlantService {
     PlantResponse createdPlant(PlantCreateRequest request);
 
-    List<PlantResponse> findAllPlants();
+    PageResponse<PlantResponse> findAllPlants(int page, int limit);
 
     PlantResponse findById(Long id);
 
