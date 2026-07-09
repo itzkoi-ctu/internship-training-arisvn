@@ -223,12 +223,12 @@
     <select id="countTotalPlants" resultType="java.lang.Integer">
         SELECT COUNT(1) FROM plants
     </select>
-    <select id="countPlantsByCategory"
+    <select id="countPlantQuantityByCategory"
             resultType="training.javaweb.practice.dto.response.CategoryStatResponse">
 
         SELECT
         c.name AS categoryName,
-        COUNT(p.id) AS plantCount
+        SUM(p.quantity) AS plantCount
         FROM categories c
         LEFT JOIN plants p ON c.id = p.category_id
         GROUP BY c.id, c.name

@@ -81,7 +81,7 @@ public class PlantRepositoryImpl implements PlantRepository {
 
     @Override
     public List<CategoryStatResponse> countPlantsByCategory() {
-        return plantMapper.countPlantsByCategory();
+        return plantMapper.countPlantQuantityByCategory();
     }
 
     @Override

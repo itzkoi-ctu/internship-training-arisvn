@@ -25,35 +25,57 @@
   </nav>
 
   <header class="hero" id="hero">
-    <div class="container hero-container">
-
-      <div class="hero-left">
-        <p class="hero-eyebrow">Khám phá vườn cây ARIS</p>
-        <h1 class="hero-title"><span aria-hidden="true">🌿</span> Plant Shop</h1>
-        <p class="hero-sub" id="heroSub"></p>
-
-        <div class="hero-stats" id="heroStats">
-          <div class="stat-item">
-            <span class="stat-num" id="statTotal">0</span>
-            <span class="stat-label">Tổng cây</span>
-          </div>
-
-          <div id="dynamicCategoryStats"></div>
-
-          <div class="stat-item latest-item">
-            <span class="stat-num" id="statLatest">-</span>
-            <span class="stat-label">Vừa được thêm</span>
-          </div>
+    
+    <div class="hero-track" id="heroTrack">
+      
+      <div class="hero-slide slide-image">
+        <div class="container hero-slide-content">
+          <p class="hero-eyebrow" style="color: var(--green-pale);">Đồng hành cùng thiên nhiên</p>
+          <h1 class="hero-title">Chào mừng đến với <br> Plant Shop</h1>
+          <p class="hero-sub" style="max-width: 500px; margin-bottom: 0;">
+            Khám phá bộ sưu tập cây xanh tươi tốt, mang không gian sống trong lành và an nhiên đến ngôi nhà của bạn.
+          </p>
         </div>
       </div>
 
-      <div class="hero-right">
-        <div class="chart-container">
-          <canvas id="categoryChart"></canvas>
+      <div class="hero-slide slide-stats">
+        <div class="container hero-container">
+          <div class="hero-left">
+            <p class="hero-eyebrow">Khám phá vườn cây ARIS</p>
+            <h1 class="hero-title"><span aria-hidden="true">🌿</span> Plant Shop</h1>
+            <p class="hero-sub" id="heroSub"></p>
+
+            <div class="hero-stats" id="heroStats">
+              <div class="stat-item">
+                <span class="stat-num" id="statTotal">0</span>
+                <span class="stat-label">Tổng cây</span>
+              </div>
+              <div id="dynamicCategoryStats"></div>
+              <div class="stat-item latest-item">
+                <span class="stat-num" id="statLatest">-</span>
+                <span class="stat-label">Vừa được thêm</span>
+              </div>
+            </div>
+          </div>
+
+          <div class="hero-right">
+            <div class="chart-container">
+              <canvas id="categoryChart"></canvas>
+            </div>
+          </div>
         </div>
       </div>
 
     </div>
+
+    <button class="hero-nav prev" id="heroPrev" aria-label="Slide trước">❮</button>
+    <button class="hero-nav next" id="heroNext" aria-label="Slide tiếp theo">❯</button>
+    
+    <div class="hero-dots" id="heroDots">
+      <span class="dot active" data-index="0"></span>
+      <span class="dot" data-index="1"></span>
+    </div>
+
   </header>
 
   <main>

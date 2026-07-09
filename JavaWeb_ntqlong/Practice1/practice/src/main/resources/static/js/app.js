@@ -1,7 +1,44 @@
+
+
+
 /* 
    EVENT LISTENERS & INIT
     */
 function initEvents() {
+  const track = qs('#heroTrack');
+  const dots = qsAll('.hero-dots .dot');
+  const prevBtn = qs('#heroPrev');
+  const nextBtn = qs('#heroNext');
+  if (track) {
+      let currentSlide = 0;
+      const totalSlides = 2; // Chúng ta có 2 slides
+      let slideInterval;
+
+      const goToSlide = (index) => {
+          currentSlide = index;
+          track.style.transform = `translateX(-${currentSlide * 50}%)`;
+          
+          dots.forEach(dot => dot.classList.remove('active'));
+          if(dots[currentSlide]) dots[currentSlide].classList.add('active');
+      };
+
+      const nextSlide = () => goToSlide((currentSlide + 1) % totalSlides);
+      const prevSlide = () => goToSlide((currentSlide - 1 + totalSlides) % totalSlides);
+
+      nextBtn?.addEventListener('click', () => { nextSlide(); resetInterval(); });
+      prevBtn?.addEventListener('click', () => { prevSlide(); resetInterval(); });
+      
+      dots.forEach((dot, index) => {
+          dot.addEventListener('click', () => {
+              goToSlide(index);
+              resetInterval();
+          });
+      });
+
+      const startInterval = () => { slideInterval = setInterval(nextSlide, 15000); };
+      const resetInterval = () => { clearInterval(slideInterval); startInterval(); };
+
+      startInterval();}
   const debouncedSearch = debounce(async () => {
     applyFilters({ retainScroll: true });
   }, 300);

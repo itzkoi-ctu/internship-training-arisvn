@@ -36,7 +36,7 @@ public interface PlantMapper {
 
     int countTotalPlants();
 
-    List<CategoryStatResponse> countPlantsByCategory();
+    List<CategoryStatResponse> countPlantQuantityByCategory();
 
     PlantResponse findNewestPlant();
 
