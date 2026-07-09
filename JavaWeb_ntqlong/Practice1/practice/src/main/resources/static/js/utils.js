@@ -32,7 +32,7 @@ function categoryLabel(cat) {
 }
 
 function badgeHtml(cat) {
-  const labels = { indoor: 'Cây trong nhà', outdoor: 'Cây ngoài trời', fruit: 'Cây ăn quả' };
+  const labels = { indoor: '🏡Cây trong nhà', outdoor: '🌲Cây ngoài trời', fruit: '🍒Cây ăn quả' };
   const cls = { indoor: 'badge-indoor', outdoor: 'badge-outdoor', fruit: 'badge-fruit' };
   return `<span class="badge ${cls[cat] || ''}">${labels[cat] || cat}</span>`;
 }

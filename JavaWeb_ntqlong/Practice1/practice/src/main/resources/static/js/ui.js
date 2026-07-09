@@ -224,9 +224,9 @@ function renderChart() {
                     data: dataValues,
                     backgroundColor: [
                         '#2e7d32',
-                        '#fff3e0', 
-                        '#fa709a', 
-                        '#f6d365'  
+                        '#fff3e0',
+                        '#fa709a',
+                        '#f6d365'
                     ],
                     borderWidth: 1
                 }]
@@ -353,14 +353,37 @@ function openAddModal() {
 
 function renderCategoryDropdown() {
     const fieldCat = qs('#fieldCat');
-    if (!fieldCat) return;
+    const filterPills = qs('#filterPills');
 
-    let html = '<option value="">-- Chọn danh mục --</option>'
-    console.log("====" + state.categories)
-    state.categories.forEach(cat => {
-        html += `<option value="${cat.categoryCode}">${escHtml(cat.categoryName)}</option>`;
-    });
-    fieldCat.innerHTML = html;
+    if (fieldCat) {
+        let html = '<option value="">-- Chọn danh mục --</option>';
+
+        state.categories.forEach(cat => {
+            html += `
+                <option value="${cat.categoryCode}">
+                    ${escHtml(cat.categoryName)}
+                </option>`;
+        });
+
+        fieldCat.innerHTML = html;
+    }
+
+    if (filterPills) {
+        let htmlCat = `
+            <button class="pill active" data-cat="all">
+                Tất cả
+            </button>`;
+
+        state.categories.forEach(cat => {
+            console.log(cat.categoryCode)
+            htmlCat += `
+                <button class="pill" data-cat="${cat.categoryCode.toLowerCase()}">
+                    ${badgeHtml(cat.categoryCode.toLowerCase())}
+                </button>`;
+        });
+
+        filterPills.innerHTML = htmlCat;
+    }
 }
 
 function openEditModal(id) {

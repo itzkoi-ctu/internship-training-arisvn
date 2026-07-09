@@ -528,7 +528,7 @@ select:focus {
   border-radius: 99px;
   border: 1px solid var(--border);
   font-size: .8rem;
-  font-weight: 500;
+  font-weight: 800;
   cursor: pointer;
   background: var(--white);
   color: var(--text-muted);
@@ -710,6 +710,7 @@ tr:hover td {
   font-size: .72rem;
   font-weight: 700;
   white-space: nowrap;
+  width: fit-content;
 
 }
 
