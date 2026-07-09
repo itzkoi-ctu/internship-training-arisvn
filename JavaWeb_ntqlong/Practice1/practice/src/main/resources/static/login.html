@@ -280,7 +280,7 @@
 
             <form id="registerForm">
 
-                <input type="text" name="username"  placeholder="Username" required>
+                <input type="text" name="username" placeholder="Username" required>
 
 
                 <input type="password" name="password" placeholder="Mật khẩu" required>
@@ -299,7 +299,7 @@
 
     <script>
         document.addEventListener("DOMContentLoaded", () => {
-           
+
             const urlParams = new URLSearchParams(window.location.search);
             const loginError = document.getElementById('loginError');
             if (urlParams.has('error')) {
@@ -307,7 +307,7 @@
                 loginError.textContent = 'Tên đăng nhập hoặc mật khẩu không đúng!';
             }
 
-          
+
             const registerModal = document.getElementById('registerModal');
             const btnOpen = document.getElementById('openRegisterModal');
             const btnClose = document.getElementById('closeRegisterModal');
@@ -329,7 +329,7 @@
                 }
             });
 
-           
+
             const registerForm = document.getElementById('registerForm');
 
             registerForm.addEventListener('submit', async (e) => {
@@ -359,7 +359,7 @@
 
                     const result = await response.json();
 
-                    if ( result.status === 201) {
+                    if (result.status === 201) {
                         alert('🎉 Đăng ký thành công! Vui lòng đăng nhập.');
 
                         // Đóng modal và xóa trắng form
@@ -369,7 +369,13 @@
                         document.querySelector('#loginForm input[name="username"]').value = username;
                         document.querySelector('#loginForm input[name="password"]').focus();
                         loginError.style.display = 'none';
-                    } else {
+                    }
+                    else if (result.status === 409) {
+                        // Backend trả về lỗi xác thực (ví dụ: email không hợp lệ, password quá ngắn...)
+                        alert('❌ ' + (`Username ${requestBody.username}  đã tồn tại. Vui lòng chọn username khác.`));
+
+                    }
+                    else {
                         // Backend báo lỗi (ví dụ: Trùng email, trùng username...)
                         alert('❌ ' + (result.message || 'Đăng ký thất bại. Vui lòng thử lại.'));
                     }

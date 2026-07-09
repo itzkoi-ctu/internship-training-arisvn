@@ -115,7 +115,11 @@ function renderTable() {
             
           <button class="btn btn-sm btn-outline" data-action="edit" data-id="${p.id}" title="Chỉnh sửa">✏️ Sửa</button>
           <button class="btn btn-sm btn-danger" data-action="delete" data-id="${p.id}" title="Xóa">🗑️ Xóa</button>
-        </td>` : ''}
+        </td>` : `    <td> <button class="btn btn-primary" data-action="buy" data-id="${p.id}">Mua ngay</button>
+        </td>      
+`}
+
+       
         
       </tr>
     `).join('');
@@ -152,13 +156,18 @@ function renderGrid() {
               <button class="btn btn-sm btn-outline" data-action="edit" data-id="${p.id}">✏️ Sửa</button>
               <button class="btn btn-sm btn-danger" data-action="delete" data-id="${p.id}">🗑️ Xóa</button>
             </div>
-                ` : ''}
+                ` : ` <td> <button class="btn btn-primary" data-action="buy" data-id="${p.id}">Mua ngay</button>
+        </td>`}
             
           </div>
         </article>
       `;
         }).join('');
     }
+}
+
+function renderUser() {
+    qs("#heroSub").textContent = `Xin chào ${state.username}`;
 }
 
 function renderPagination() {
@@ -375,7 +384,6 @@ function renderCategoryDropdown() {
             </button>`;
 
         state.categories.forEach(cat => {
-            console.log(cat.categoryCode)
             htmlCat += `
                 <button class="pill" data-cat="${cat.categoryCode.toLowerCase()}">
                     ${badgeHtml(cat.categoryCode.toLowerCase())}
@@ -393,8 +401,6 @@ function openEditModal(id) {
     state.editingName = plant.name;
     qs('#formModalTitle').textContent = '✏️ Chỉnh sửa cây';
     qs('#fieldName').value = plant.name;
-    console.log("Cate: " + plant.category)
-
     qs('#fieldCat').value = plant.category ? plant.category.toUpperCase() : '';
     qs('#fieldPrice').value = formatCurrencyInput(plant.price);
     qs('#fieldQuantity').value = plant.quantity

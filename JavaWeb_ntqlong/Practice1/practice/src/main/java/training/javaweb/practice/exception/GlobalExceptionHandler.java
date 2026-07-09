@@ -23,7 +23,7 @@ public class GlobalExceptionHandler {
     @ExceptionHandler(IllegalArgumentException.class)
     public ResponseEntity<ErrorResponse> illegalArgumentExceptionHandler(IllegalArgumentException e) {
 
-        return ResponseEntity.status(HttpStatus.BAD_REQUEST).body(new ErrorResponse(HttpStatus.BAD_REQUEST.value(), e.getMessage()));
+        return ResponseEntity.status(HttpStatus.CONFLICT).body(new ErrorResponse(HttpStatus.CONFLICT.value(), e.getMessage()));
 
     }
 
@@ -63,8 +63,9 @@ public class GlobalExceptionHandler {
                 new ErrorResponse(HttpStatus.BAD_REQUEST.value(), "Request body is invalid.")
         );
     }
+
     @ExceptionHandler(IllegalStateException.class)
-    public ResponseEntity<ErrorResponse> handleIllegalState(IllegalStateException e){
+    public ResponseEntity<ErrorResponse> handleIllegalState(IllegalStateException e) {
 
         return ResponseEntity.status(HttpStatus.CONFLICT)
                 .body(new ErrorResponse(
@@ -72,11 +73,11 @@ public class GlobalExceptionHandler {
                         e.getMessage()
                 ));
     }
+
     @ExceptionHandler(Exception.class)
     public ResponseEntity<ErrorResponse> handleException(Exception exception) {
         return ResponseEntity.status(HttpStatus.INTERNAL_SERVER_ERROR).body(new ErrorResponse(HttpStatus.INTERNAL_SERVER_ERROR.value(), exception.getMessage()));
     }
-
 
 
 }

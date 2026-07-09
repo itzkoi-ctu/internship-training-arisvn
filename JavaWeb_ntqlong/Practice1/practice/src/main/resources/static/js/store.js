@@ -30,6 +30,7 @@ const state = {
         newestPlant: null
     },
     isAdmin: false,
+    username: '',
     categories: []
 
 
@@ -89,7 +90,6 @@ async function fetchPlant() {
             state.plants = []
         }
     } catch (error) {
-        console.log(error);
         state.plants = []
         if (typeof error === 'function') {
             showToast("Error fetching plants...", error);
@@ -106,12 +106,9 @@ async function fetchCategories() {
             }
         })
         const result = await response.json();
-        console.log("===resCat: "+ response)
-                    console.log("===fetCat: "+ result.data)
-
+    
 
         if (result.status === 200 && result.data) {
-            console.log("===fetCat: "+ result.data)
             state.categories = result.data;
         }
     } catch (error) {
@@ -294,6 +291,9 @@ async function sortPlants(arr, mode) {
         showToast("Fail to search from server.", error)
         state.filtered = []
     }
+
+
+
 
 }
 

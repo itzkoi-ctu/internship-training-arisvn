@@ -20,7 +20,7 @@ function debounce(fn, delay = 300) {
 
 function findPlant(id) {
   let plant = state.filtered.find(p => p.id === id);
-  if(!plant) {
+  if (!plant) {
     plant = state.plants.find(p => p.id === id)
   }
 

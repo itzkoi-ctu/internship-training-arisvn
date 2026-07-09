@@ -1,23 +1,21 @@
 package training.javaweb.practice.service;
 
 import org.springframework.beans.factory.annotation.Autowired;
-import org.springframework.security.authentication.AuthenticationManager;
 import org.springframework.security.authentication.BadCredentialsException;
 import org.springframework.security.core.Authentication;
 import org.springframework.security.core.GrantedAuthority;
+import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 import training.javaweb.practice.dto.request.UserCreateRequest;
 import training.javaweb.practice.dto.response.UserResponse;
 import training.javaweb.practice.enums.RoleName;
-import training.javaweb.practice.persistence.mapper.RoleMapper;
 
 import training.javaweb.practice.model.Role;
 import training.javaweb.practice.model.User;
 import training.javaweb.practice.repository.RoleRepository;
 import training.javaweb.practice.repository.UserRepository;
 import training.javaweb.practice.repository.UserRoleRepository;
-import training.javaweb.practice.security.MD5Util;
 
 import java.util.List;
 import java.util.NoSuchElementException;
@@ -35,6 +33,8 @@ public class AuthService implements IAuthService {
     @Autowired
     private RoleRepository roleRepository;
 
+    @Autowired
+    private PasswordEncoder passwordEncoder;
 
     @Override
     @Transactional
@@ -45,7 +45,7 @@ public class AuthService implements IAuthService {
 
         User user = new User();
         user.setUsername(request.getUsername());
-        user.setPassword(MD5Util.encrypt(request.getPassword()));
+        user.setPassword(passwordEncoder.encode(request.getPassword()));
         user.setActive(true);
         Role defaultRole = Optional.ofNullable(roleRepository.findByName(RoleName.ROLE_USER.name()))
                 .orElseThrow(() -> new NoSuchElementException("Default role not found"));

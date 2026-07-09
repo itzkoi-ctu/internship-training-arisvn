@@ -104,8 +104,6 @@ function initEvents() {
 
   /* Add plant buttons */
   qs('#openAddModal')?.addEventListener('click', openAddModal);
-
-
   qs('#openAddModalSection')?.addEventListener('click', openAddModal);
   qs('#navSearchBtn').addEventListener('click', e => {
     e.preventDefault();
@@ -245,10 +243,12 @@ function onListClick(e) {
   const action = e.target.closest('[data-action]');
   const nameEl = e.target.closest('[data-id]:not([data-action])');
 
+
   if (action) {
     const id = +action.dataset.id;
     if (action.dataset.action === 'edit') openEditModal(id);
     if (action.dataset.action === 'delete') openDeleteConfirm(id);
+    if (action.dataset.action == 'buy') openDetailModal(id);
     return;
   }
   if (nameEl && nameEl.dataset.id) {
@@ -286,10 +286,13 @@ async function getAuth() {
   const result = await response.json();
 
   state.isAdmin = result.data.roles.includes("ROLE_ADMIN");
+  state.username = result.data.username;
+
 }
 
 async function init() {
   await getAuth();
+  renderUser();
   await fetchCategories();
   if (typeof renderCategoryDropdown === 'function') renderCategoryDropdown();
 

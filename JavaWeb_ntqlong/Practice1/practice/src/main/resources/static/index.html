@@ -28,11 +28,11 @@
 
   <header class="hero" id="hero">
     <div class="container hero-container">
-      
+
       <div class="hero-left">
         <p class="hero-eyebrow">Quản lý vườn cây của bạn</p>
         <h1 class="hero-title"><span aria-hidden="true">🌿</span> Plant Manager</h1>
-        <p class="hero-sub">Vườn cây ARIS.</p>
+        <p class="hero-sub" id="heroSub"></p>
 
         <div class="hero-stats" id="heroStats">
           <div class="stat-item">
@@ -67,10 +67,11 @@
         <div class="toolbar">
           <div class="search-box">
             <span class="search-icon" aria-hidden="true">🔍</span>
-            <input type="text" id="searchInput" placeholder="Tìm theo tên cây, danh mục..." aria-label="Tìm kiếm cây" autocomplete="off" />
+            <input type="text" id="searchInput" placeholder="Tìm theo tên cây, danh mục..." aria-label="Tìm kiếm cây"
+              autocomplete="off" />
             <button class="search-clear" id="searchClear" aria-label="Xóa tìm kiếm" style="display:none;">✕</button>
           </div>
-          
+
           <select id="sortSelect" aria-label="Sắp xếp">
             <option value="name-az">Tên A → Z</option>
             <option value="name-za">Tên Z → A</option>
@@ -81,14 +82,14 @@
           </select>
 
           <button class="btn btn-outline" id="toggleFilterBtn" title="Lọc nâng cao">
-             ⚙️ Lọc
+            ⚙️ Lọc
           </button>
 
           <div class="view-toggle" role="group" aria-label="Kiểu hiển thị">
             <button id="btnTableView" class="view-btn active" title="Dạng bảng" aria-pressed="true">☰</button>
             <button id="btnGridView" class="view-btn" title="Dạng thẻ" aria-pressed="false">⊞</button>
           </div>
-          
+
           <button class="btn btn-primary" id="openAddModal">➕ Thêm cây</button>
         </div>
 
@@ -106,7 +107,7 @@
             <span class="price-sep">-</span>
             <input type="text" id="filterPriceMax" placeholder="Đến..." aria-label="Giá đến" autocomplete="off" />
           </div>
-          
+
           <button class="btn btn-sm btn-outline" id="clearAdvancedFilters">Xóa bộ lọc</button>
         </div>
 
@@ -115,7 +116,7 @@
 
         <!-- Filter pills -->
         <div id="filterPills" class="filter-pills" role="group" aria-label="Lọc theo danh mục">
-          
+
         </div>
 
         <!-- Result info -->
@@ -214,7 +215,7 @@
           <label for="fieldCat">Danh mục <span class="required">*</span></label>
           <select id="fieldCat">
             <option value="">-- Chọn danh mục --</option>
-            
+
           </select>
           <p class="form-error" id="errCat" role="alert"></p>
         </div>
