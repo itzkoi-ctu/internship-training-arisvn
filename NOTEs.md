@@ -76,6 +76,15 @@
   - `refs #27889 - [Training][Nguyen Tran Quang Long] Spring Boot Restyle hero section Add chart for plant stat`
   - `refs #27889 - [Training][Nguyen Tran Quang Long] Spring Boot Get category from API`
 - **Ref mục Quyết định thiết kế:** Xem mục 2.3
+### Day 9 — 09/07
+- **Đã làm:** Sửa lỗi hiển thị biểu đồ (chart) và dropdown danh mục (category) trong form thêm/sửa khi gọi dữ liệu từ API. Cập nhật chức năng "Lọc theo danh mục" (Filter) để sử dụng dữ liệu động từ API. Nâng cấp bảo mật: cấu hình sử dụng `BCryptEncoder` để băm (hash) mật khẩu. Cập nhật giao diện (UI): bổ sung nút "Mua" dành riêng cho `ROLE_USER`, thay đổi phần hiển thị hero banner sang dạng slider, và bổ sung logic đếm tổng số lượng (total items) cho API thống kê.
+- **Khó khăn:** Lỗi biểu đồ render sai hoặc không lên dữ liệu do bất đồng bộ (JS vẽ biểu đồ trước khi API kịp trả về data thống kê). Khi áp dụng `BCryptEncoder`, các tài khoản đã tồn tại trong Database không thể đăng nhập do mật khẩu cũ lưu dưới dạng plain-text không khớp với chuẩn mã hóa mới.
+- **Cách giải quyết:** Xử lý lại luồng gọi API ở Frontend (sử dụng `async/await` hoặc `.then()`), đảm bảo chỉ khởi tạo Chart.js sau khi dữ liệu đã được fetch về thành công. Đăng ký Bean `BCryptPasswordEncoder` trong cấu hình Spring Security và tạo lại dữ liệu test (hoặc viết script update) để mã hóa mật khẩu cho các tài khoản cũ trong Database.
+- **Commit:** - `refs #27889 - [Training][Nguyen Tran Quang Long] Spring Boot Fix chart render when data from api GET stat Fix category dropdown in edit and add plant form`
+  - `refs #27889 - [Training][Nguyen Tran Quang Long] Spring Boot Change render Filter by category use data from API`
+  - `refs #27889 - [Training][Nguyen Tran Quang Long] Spring Boot Change PasswordEncoder use BCryptEncoder to hash password Add buy button for ROLE_USER in UI`
+  - `refs #27889 - [Training][Nguyen Tran Quang Long] Spring Boot Change display hero to slider Count total items for API stat`
+
 
 ---
 
