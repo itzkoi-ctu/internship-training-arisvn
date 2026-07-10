@@ -19,15 +19,20 @@
       <ul class="nav-links" id="navLinks">
         <li><a href="#danh-sach" class="nav-link">📋 Danh sách</a></li>
         <li><a href="#searchInput" class="nav-link" id="navSearchBtn">🔍 Tìm kiếm</a></li>
+        <li>
+          <a href="#" class="nav-link" id="navCartBtn" style="position: relative;">
+            🛒 Giỏ hàng <span class="cart-badge" id="cartBadge" style="display: none;">0</span>
+          </a>
+        </li>
         <li><a href="/logout" class="nav-link" style="color: #c81e1e;">Đăng xuất</a></li>
       </ul>
     </div>
   </nav>
 
   <header class="hero" id="hero">
-    
+
     <div class="hero-track" id="heroTrack">
-      
+
       <div class="hero-slide slide-image">
         <div class="container hero-slide-content">
           <p class="hero-eyebrow" style="color: var(--green-pale);">Đồng hành cùng thiên nhiên</p>
@@ -70,7 +75,7 @@
 
     <button class="hero-nav prev" id="heroPrev" aria-label="Slide trước">❮</button>
     <button class="hero-nav next" id="heroNext" aria-label="Slide tiếp theo">❯</button>
-    
+
     <div class="hero-dots" id="heroDots">
       <span class="dot active" data-index="0"></span>
       <span class="dot" data-index="1"></span>
@@ -196,8 +201,27 @@
         </div>
 
         <div class="footer-buttons">
-          <button class="btn btn-primary" id="buyPlantBtn">Mua ngay</button>
+          <button class="btn btn-primary" id="addToCartBtn">Đặt hàng ngay</button>
         </div>
+      </div>
+    </div>
+  </div>
+  <div class="modal-overlay" id="cartModal" role="dialog" aria-modal="true" style="display:none;">
+    <div class="modal" style="max-width: 600px; display: flex; flex-direction: column; max-height: 85vh;">
+      <button class="modal-close" id="closeCartModal" aria-label="Đóng">✕</button>
+      <h3 class="modal-title">🛒 Giỏ hàng của bạn</h3>
+
+      <div class="cart-items-wrap" id="cartItemsContainer" style="flex: 1; overflow-y: auto; padding-right: 10px;">
+      </div>
+
+      <div class="modal-footer" style="flex-direction: column; align-items: stretch; gap: 15px;">
+        <div
+          style="display: flex; justify-content: space-between; font-size: 1.1rem; font-weight: 800; color: var(--green-dark);">
+          <span>Tổng cộng:</span>
+          <span id="cartTotalPrice">0 VNĐ</span>
+        </div>
+        <button class="btn btn-primary" id="checkoutBtn" style="width: 100%; font-size: 1.05rem; padding: 0.75rem;">💳
+          Tiến hành Thanh toán</button>
       </div>
     </div>
   </div>

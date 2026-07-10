@@ -18,12 +18,17 @@ public class CartController {
     private ICartService cartService;
 
     @GetMapping()
-    public ResponseEntity<ApiResponse> getCartUser(@RequestParam Long userId) {
+    public ResponseEntity<ApiResponse> getCartUser(Authentication authentication) {
+        CustomUserDetail customUserDetail = (CustomUserDetail) authentication.getPrincipal();
+        assert customUserDetail != null;
+        Long userId = customUserDetail.getId();
+
         return ResponseEntity.ok().body(new ApiResponse(HttpStatus.OK.value(), "Get cart user successfully", cartService.findByUserId(userId)));
     }
 
     @PostMapping("/add/item")
     public ResponseEntity<ApiResponse> addItemToCart(@RequestBody AddToCartRequest request, Authentication authentication) {
+
         CustomUserDetail currentUser = (CustomUserDetail) authentication.getPrincipal();
         assert currentUser != null;
         cartService.addItemToCart(currentUser.getId(), request);
@@ -39,6 +44,15 @@ public class CartController {
 
         cartService.updateItemQuantity(userId, itemId, request.getQuantity());
         return ResponseEntity.ok().body(new ApiResponse<>(HttpStatus.OK.value(), "Item updated successfully"));
+    }
+
+    @DeleteMapping("/delete/item/{itemId}")
+    public ResponseEntity<ApiResponse> deleteItem(@PathVariable Long itemId, Authentication authentication) {
+        CustomUserDetail currentUser = (CustomUserDetail) authentication.getPrincipal();
+        assert currentUser != null;
+        Long userId = currentUser.getId();
+        cartService.deleteItem(userId, itemId);
+        return ResponseEntity.ok().body(new ApiResponse<>(HttpStatus.OK.value(), "Item deleted successfully"));
     }
 
 

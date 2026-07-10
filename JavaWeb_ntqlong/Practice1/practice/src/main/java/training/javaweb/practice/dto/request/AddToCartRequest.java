@@ -1,15 +1,15 @@
 package training.javaweb.practice.dto.request;
 
 public class AddToCartRequest {
-    private Long planId;
+    private Long plantId;
     private Integer quantity;
 
-    public Long getPlanId() {
-        return planId;
+    public Long getPlantId() {
+        return plantId;
     }
 
-    public void setPlanId(Long planId) {
-        this.planId = planId;
+    public void setPlantId(Long plantId) {
+        this.plantId = plantId;
     }
 
     public Integer getQuantity() {

@@ -57,7 +57,47 @@ function renderResultInfo() {
         el.textContent = `Tổng cộng ${total} cây`;
     }
 }
+function renderCartBadge() {
+    const badge = qs('#cartBadge');
+    if (!badge) return;
+    const total = state.cartData.totalItems || 0;
+    if (total > 0) {
+        badge.textContent = total;
+        badge.style.display = 'inline-block';
+    } else {
+        badge.style.display = 'none';
+    }
+}
 
+function renderCartModal() {
+    const container = qs('#cartItemsContainer');
+    const totalEl = qs('#cartTotalPrice');
+    if (!container || !totalEl) return;
+
+    if (!state.cartData.items || state.cartData.items.length === 0) {
+        container.innerHTML = `<div class="table-empty"><span>🛒</span><p>Giỏ hàng đang trống.</p></div>`;
+        totalEl.textContent = '0 VNĐ';
+        return;
+    }
+
+    container.innerHTML = state.cartData.items.map(item => `
+        <div class="cart-item">
+            <img class="cart-item-img" src="${item.imageUrl || ''}" alt="${item.plantName}">
+            <div class="cart-item-info">
+                <span class="cart-item-name">${item.plantName}</span>
+                <span class="cart-item-price">${formatPrice(item.price)} VNĐ</span>
+            </div>
+            <div class="cart-item-actions">
+                <button class="qty-btn btn-minus" data-id="${item.itemId}">-</button>
+                <span class="cart-item-qty">${item.quantity}</span>
+                <button class="qty-btn btn-plus" data-id="${item.itemId}">+</button>
+                <button class="cart-remove-btn" data-id="${item.itemId}" title="Xóa">🗑️</button>
+            </div>
+        </div>
+    `).join('');
+
+    totalEl.textContent = `${formatPrice(state.cartData.totalPrice)} VNĐ`;
+}
 function renderStats() {
     qs('#statTotal').textContent = state.stat.totalPlants;
 
@@ -324,27 +364,42 @@ function openDetailModal(id) {
     }
 
     const stockEl = qs('#detailStock')
-    const buyBtn = qs('#buyPlantBtn');
+    const buyBtn = qs('#addToCartBtn');
     const quantityInput = qs('#buyQuantity');
-
+    if (buyBtn) {
+        console.log(id)
+        buyBtn.dataset.id = id;
+    }
     if (stockEl && buyBtn && quantityInput) {
         const stock = plant.quantity;
-        stockEl.textContent = stock;
+
+        let inCartQty = 0;
+        if (state.cartData && state.cartData.items) {
+            const existingItem = state.cartData.items.find(item => item.plantId === plant.id);
+            if (existingItem) {
+                inCartQty = existingItem.quantity;
+            }
+        }
+
+        const availableStock = stock - inCartQty;
+
         quantityInput.value = 1;
-        quantityInput.max = stock;
-        if (stock <= 0) {
+        quantityInput.max = availableStock;
+
+        if (availableStock <= 0) {
             buyBtn.disabled = true;
-            buyBtn.textContent = 'Đã hết hàng';
+            buyBtn.textContent = stock <= 0 ? '❌ Đã hết hàng' : 'Đã đạt giới hạn giỏ';
             buyBtn.style.backgroundColor = '#ccc';
             buyBtn.style.borderColor = '#ccc';
             quantityInput.disabled = true;
+            stockEl.textContent = stock <= 0 ? "0" : "0 (Đã tối đa trong giỏ)";
         } else {
             buyBtn.disabled = false;
-            buyBtn.textContent = 'Mua ngay';
+            buyBtn.textContent = '🛒 Thêm vào giỏ';
             buyBtn.style.backgroundColor = '';
             buyBtn.style.borderColor = '';
-            buyBtn.dataset.id = plant.id;
             quantityInput.disabled = false;
+            stockEl.textContent = availableStock;
         }
     }
 

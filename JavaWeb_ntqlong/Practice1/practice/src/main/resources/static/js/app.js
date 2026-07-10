@@ -10,35 +10,36 @@ function initEvents() {
   const prevBtn = qs('#heroPrev');
   const nextBtn = qs('#heroNext');
   if (track) {
-      let currentSlide = 0;
-      const totalSlides = 2; // Chúng ta có 2 slides
-      let slideInterval;
+    let currentSlide = 0;
+    const totalSlides = 2; // Chúng ta có 2 slides
+    let slideInterval;
 
-      const goToSlide = (index) => {
-          currentSlide = index;
-          track.style.transform = `translateX(-${currentSlide * 50}%)`;
-          
-          dots.forEach(dot => dot.classList.remove('active'));
-          if(dots[currentSlide]) dots[currentSlide].classList.add('active');
-      };
+    const goToSlide = (index) => {
+      currentSlide = index;
+      track.style.transform = `translateX(-${currentSlide * 50}%)`;
 
-      const nextSlide = () => goToSlide((currentSlide + 1) % totalSlides);
-      const prevSlide = () => goToSlide((currentSlide - 1 + totalSlides) % totalSlides);
+      dots.forEach(dot => dot.classList.remove('active'));
+      if (dots[currentSlide]) dots[currentSlide].classList.add('active');
+    };
 
-      nextBtn?.addEventListener('click', () => { nextSlide(); resetInterval(); });
-      prevBtn?.addEventListener('click', () => { prevSlide(); resetInterval(); });
-      
-      dots.forEach((dot, index) => {
-          dot.addEventListener('click', () => {
-              goToSlide(index);
-              resetInterval();
-          });
+    const nextSlide = () => goToSlide((currentSlide + 1) % totalSlides);
+    const prevSlide = () => goToSlide((currentSlide - 1 + totalSlides) % totalSlides);
+
+    nextBtn?.addEventListener('click', () => { nextSlide(); resetInterval(); });
+    prevBtn?.addEventListener('click', () => { prevSlide(); resetInterval(); });
+
+    dots.forEach((dot, index) => {
+      dot.addEventListener('click', () => {
+        goToSlide(index);
+        resetInterval();
       });
+    });
 
-      const startInterval = () => { slideInterval = setInterval(nextSlide, 15000); };
-      const resetInterval = () => { clearInterval(slideInterval); startInterval(); };
+    const startInterval = () => { slideInterval = setInterval(nextSlide, 15000); };
+    const resetInterval = () => { clearInterval(slideInterval); startInterval(); };
 
-      startInterval();}
+    startInterval();
+  }
   const debouncedSearch = debounce(async () => {
     applyFilters({ retainScroll: true });
   }, 300);
@@ -176,50 +177,108 @@ function initEvents() {
   });
 
 
+  qs('#navCartBtn')?.addEventListener('click', (e) => {
+    e.preventDefault();
+    fetchCart();
+    openModal("cartModal")
+  })
+  qs('#closeCartModal')?.addEventListener('click', () => closeModal('cartModal'));
 
-  //BUY PLANTS
-  qs('#buyPlantBtn')?.addEventListener('click', async e => {
-    const id = +e.currentTarget.dataset.id;
-    const plant = findPlant(id);
+
+  //#ADD TO CART BTN
+  qs('#addToCartBtn')?.addEventListener('click', async e => {
+    const btn = e.currentTarget; 
+    
+    const id = +btn.dataset.id;
+    if (!id || Number.isNaN(id)) {
+      showToast('Lỗi: Không tìm thấy ID của cây cảnh này!', 'error');
+      console.error("Lỗi: btn.dataset.id đang bị undefined hoặc NaN", btn);
+      return;
+    }
     const quantityToBuy = parseInt(qs('#buyQuantity').value, 10);
-    if (quantityToBuy < 1 || quantityToBuy > plant.quantity) {
+    const plant = findPlant(id);
+
+    if (quantityToBuy < 1 || (plant && quantityToBuy > plant.quantity)) {
       showToast('Số lượng không hợp lệ hoặc vượt quá tồn kho', 'error');
       return;
     }
 
     try {
-      e.currentTarget.disabled = true;
-      e.currentTarget.textContent = 'Đang xử lý...'
-      const url = `${BASE_URL}/plants/${encodeURIComponent(plant.name)}/sell?quantity=${quantityToBuy}`;
+      btn.disabled = true;
+      btn.textContent = 'Đang xử lý...';
+      
+      const url = `${BASE_URL}/carts/add/item`; // Hoặc URL API của bạn
 
       const response = await api(url, {
         method: 'POST',
-        headers: {
-          'Content-Type': 'application/json'
-        }
+        headers: { 'Content-Type': 'application/json()' },
+        body: JSON.stringify({ plantId: id, quantity: quantityToBuy })
       });
+      
       if (!response.ok) throw new Error("Lỗi kết nối đến máy chủ");
       const result = await response.json();
-      if (response.status === 200) {
-        showToast(`Đã mua thành công ${quantityToBuy} cây "${plant.name}"`, 'success');
+      
+      if (result.status === 200) {
+        showToast(`Đã thêm thành công vào giỏ hàng!`, 'success');
         closeModal('detailModal');
-
-        if (typeof fetchStat === 'function') await fetchStat();
-
-        await applyFilters({ retainScroll: true })
+        if (typeof fetchCart === 'function') await fetchCart();
       } else {
-        throw new Error(result.message || "Mua cây thất bại");
+        throw new Error(result.message || "Thêm thất bại");
       }
 
     } catch (error) {
       showToast(error.message, 'error');
     } finally {
-      if (e.currentTarget) {
-        e.currentTarget.disabled = false;
-        e.currentTarget.textContent = 'Mua ngay'
+      if (btn) {
+        btn.disabled = false;
+        btn.textContent = '🛒 Thêm vào giỏ'; 
       }
     }
-  })
+  });
+
+  //BUY PLANTS
+  // qs('#buyPlantBtn')?.addEventListener('click', async e => {
+  //   const id = +e.currentTarget.dataset.id;
+  //   const plant = findPlant(id);
+  //   const quantityToBuy = parseInt(qs('#buyQuantity').value, 10);
+  //   if (quantityToBuy < 1 || quantityToBuy > plant.quantity) {
+  //     showToast('Số lượng không hợp lệ hoặc vượt quá tồn kho', 'error');
+  //     return;
+  //   }
+
+  //   try {
+  //     e.currentTarget.disabled = true;
+  //     e.currentTarget.textContent = 'Đang xử lý...'
+  //     const url = `${BASE_URL}/plants/${encodeURIComponent(plant.name)}/sell?quantity=${quantityToBuy}`;
+
+  //     const response = await api(url, {
+  //       method: 'POST',
+  //       headers: {
+  //         'Content-Type': 'application/json'
+  //       }
+  //     });
+  //     if (!response.ok) throw new Error("Lỗi kết nối đến máy chủ");
+  //     const result = await response.json();
+  //     if (response.status === 200) {
+  //       showToast(`Đã mua thành công ${quantityToBuy} cây "${plant.name}"`, 'success');
+  //       closeModal('detailModal');
+
+  //       if (typeof fetchStat === 'function') await fetchStat();
+
+  //       await applyFilters({ retainScroll: true })
+  //     } else {
+  //       throw new Error(result.message || "Mua cây thất bại");
+  //     }
+
+  //   } catch (error) {
+  //     showToast(error.message, 'error');
+  //   } finally {
+  //     if (e.currentTarget) {
+  //       e.currentTarget.disabled = false;
+  //       e.currentTarget.textContent = 'Mua ngay'
+  //     }
+  //   }
+  // })
 
   qs('#closeConfirmModal')?.addEventListener('click', () => closeModal('confirmModal'));
   qs('#cancelDeleteBtn')?.addEventListener('click', () => closeModal('confirmModal'));
@@ -346,6 +405,7 @@ async function init() {
   // if (typeof renderCategoryDropdown === 'function') renderCategoryDropdown();
   await fetchStat();
 
+  await fetchCart();
   setView(state.viewMode, { render: false });
   applyFilters({ loading: false, retainScroll: false });
 }

@@ -15,7 +15,6 @@ import training.javaweb.practice.persistence.mapper.PlantMapper;
 import training.javaweb.practice.repository.CartRepository;
 import training.javaweb.practice.repository.PlantRepository;
 
-import java.util.ArrayList;
 import java.util.List;
 import java.util.NoSuchElementException;
 
@@ -63,7 +62,7 @@ public class CartService implements ICartService {
     @Override
     @Transactional
     public void addItemToCart(Long userId, AddToCartRequest request) {
-        Plant plant = plantRepository.findById(request.getPlanId());
+        Plant plant = plantRepository.findById(request.getPlantId());
         if (plant == null) {
             throw new NoSuchElementException("Plant not found");
 
@@ -95,11 +94,24 @@ public class CartService implements ICartService {
     }
 
     @Override
-    public void removeItemFromCart(Cart cart) {
+    @Transactional
+    public void deleteItem(Long userId, Long itemId) {
+        CartItem cartItem = cartRepository.findItemByItemId(itemId);
+        if (cartItem == null) {
+            throw new NoSuchElementException("Item not found");
+
+        }
+        Cart cart = cartRepository.findCartByUserId(userId);
+        if (cart == null) {
+            throw new NoSuchElementException("You dont have permission to delete this cart");
+        }
+
+        cartRepository.deleteItemByItemId(itemId);
 
     }
 
     @Override
+    @Transactional
     public void updateItemQuantity(Long userId, Long itemId, Integer newQuantity) {
         CartItem item = cartRepository.findItemByItemId(itemId);
         log.info(item.toString());
@@ -114,15 +126,15 @@ public class CartService implements ICartService {
 
         }
 
-        if(newQuantity <= 0){
+        if (newQuantity <= 0) {
             cartRepository.deleteItemByItemId(itemId);
             return;
         }
 
         Plant plant = plantRepository.findById(item.getPlantId());
 
-        if(plant.getQuantity() < newQuantity){
-            throw new IllegalArgumentException("Invalid quantity, current quantity in stock "+ plant.getQuantity());
+        if (plant.getQuantity() < newQuantity) {
+            throw new IllegalArgumentException("Invalid quantity, current quantity in stock " + plant.getQuantity());
 
         }
         cartRepository.updateQuantity(itemId, newQuantity);

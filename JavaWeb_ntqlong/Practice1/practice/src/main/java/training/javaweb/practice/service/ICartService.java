@@ -9,7 +9,7 @@ public interface ICartService {
 
     void addItemToCart(Long userId,AddToCartRequest request);
 
-    void removeItemFromCart(Cart cart);
+    void deleteItem(Long userId,Long itemId);
 
     void updateItemQuantity(Long userId, Long itemId, Integer quantity);
 }

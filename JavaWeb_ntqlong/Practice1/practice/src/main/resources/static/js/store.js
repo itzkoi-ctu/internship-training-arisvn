@@ -31,7 +31,12 @@ const state = {
     },
     isAdmin: false,
     username: '',
-    categories: []
+    categories: [],
+    cartData: {
+        items: [],
+        totalItem: 0,
+        totalPrice: 0
+    }
 
 
 
@@ -41,6 +46,33 @@ const state = {
 FETCH FROM API
  */
 
+
+
+async function fetchCart() {
+    try {
+        const response = await api(`${BASE_URL}/carts`, {
+            method: 'GET',
+            headers: {
+                'Content-Type': 'application/json()'
+            }
+        })
+
+        if (response.ok) {
+            const result = await response.json();
+            state.cartData = result.data || {
+                items: [],
+                totalItem: 0,
+                totalPrice: 0
+            }
+
+            if (typeof renderCartBadge === 'function') renderCartBadge();
+            if (typeof renderCartModal === 'function') renderCartModal();
+        }
+    } catch (error) {
+        showToast("Lỗi khi lấy giỏ hàng " + error.message,'error')
+    }
+    
+}
 
 async function fetchStat() {
     try {
@@ -82,6 +114,7 @@ async function fetchPlant() {
                 category: mapCategoryFromDB(dto.categoryCode || dto.categoryId),
                 price: dto.price,
                 plantedDate: dto.plantedDate,
+                quantity: dto.quantity,
                 description: dto.description,
                 image: dto.imageUrl
 
@@ -106,7 +139,7 @@ async function fetchCategories() {
             }
         })
         const result = await response.json();
-    
+
 
         if (result.status === 200 && result.data) {
             state.categories = result.data;
@@ -281,6 +314,7 @@ async function sortPlants(arr, mode) {
                 category: mapCategoryFromDB(dto.categoryCode || dto.categoryId),
                 price: dto.price,
                 plantedDate: dto.plantedDate,
+                quantity: dto.quantity,
                 description: dto.description,
                 image: dto.imageUrl
             }))
