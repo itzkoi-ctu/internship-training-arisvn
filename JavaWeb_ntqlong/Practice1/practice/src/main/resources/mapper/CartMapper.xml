@@ -1,0 +1,76 @@
+<?xml version="1.0" encoding="UTF-8"?>
+
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "https://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="training.javaweb.practice.persistence.mapper.CartMapper">
+    <insert id="insertCart" useGeneratedKeys="true">
+        INSERT INTO carts(user_id) VALUES (#{userId})
+    </insert>
+    <insert id="insertItem" parameterType="training.javaweb.practice.model.CartItem">
+        INSERT INTO cart_items (cart_id, plant_id, quantity)
+        VALUES (#{cartId}, #{plantId}, #{quantity})
+
+    </insert>
+    <update id="updateQuantity">
+        UPDATE cart_items
+        SET quantity = #{quantity}
+        WHERE id= #{itemId}
+
+    </update>
+    <delete id="deleteItemByItemId">
+        DELETE FROM cart_items WHERE id = #{itemId}
+    </delete>
+
+    <select id="findItemsByCartId" resultType="training.javaweb.practice.dto.response.CartItemResponse">
+
+        SELECT ci.id AS itemId,
+        p.name AS plantName,
+        p.price AS price,
+        ci.quantity AS quantity,
+        p.image_url AS imageUrl,
+        p.id AS plantId
+        FROM cart_items ci
+        INNER JOIN plants p ON ci.plant_id = p.id
+        WHERE ci.cart_id = #{cartId}
+
+    </select>
+
+    <select id="findCartByUserId" resultType="training.javaweb.practice.model.Cart">
+        SELECT id,
+        user_id AS userId
+        FROM carts
+        WHERE user_id = #{userId}
+    </select>
+    <select id="findByCartIdAndPlantId" resultType="training.javaweb.practice.model.CartItem">
+
+        SELECT * FROM cart_items WHERE cart_id = #{cartId} AND plant_id = #{plantId}
+
+    </select>
+    <select id="findItemByItemId" resultType="training.javaweb.practice.model.CartItem">
+        SELECT
+        id,
+        cart_id AS cartId,
+        quantity,
+        plant_id AS plantId
+        FROM cart_items WHERE id = #{itemId}
+    </select>
+    <select id="findById" resultType="training.javaweb.practice.model.Cart">
+        SELECT
+        id,
+        user_id AS userId
+        FROM carts WHERE id = #{id}
+
+    </select>
+
+
+    <resultMap id="cartMap" type="training.javaweb.practice.model.Cart">
+        <id property="id" column="id"/>
+        <result property="userId" column="user_id"/>
+        <collection property="items" ofType="training.javaweb.practice.model.CartItem">
+            <id property="id" column="id"/>
+            <result property="cartId" column="cart_id"/>
+            <result property="quantity" column="quantity"/>
+            <result property="plantId" column="plant_id"/>
+
+        </collection>
+    </resultMap>
+</mapper>
