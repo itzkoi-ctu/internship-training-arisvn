@@ -192,7 +192,6 @@ function initEvents() {
     const id = +btn.dataset.id;
     if (!id || Number.isNaN(id)) {
       showToast('Lỗi: Không tìm thấy ID của cây cảnh này!', 'error');
-      console.error("Lỗi: btn.dataset.id đang bị undefined hoặc NaN", btn);
       return;
     }
     const quantityToBuy = parseInt(qs('#buyQuantity').value, 10);
@@ -207,11 +206,11 @@ function initEvents() {
       btn.disabled = true;
       btn.textContent = 'Đang xử lý...';
       
-      const url = `${BASE_URL}/carts/add/item`; // Hoặc URL API của bạn
+      const url = `${BASE_URL}/carts/add/item`; 
 
       const response = await api(url, {
         method: 'POST',
-        headers: { 'Content-Type': 'application/json()' },
+        headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({ plantId: id, quantity: quantityToBuy })
       });
       
@@ -235,6 +234,48 @@ function initEvents() {
       }
     }
   });
+
+  qs('#cartItemsContainer')?.addEventListener('click', async e => {
+      const target = e.target;
+      const itemId = target.dataset.id;
+      if (!itemId) return;
+
+      if (target.classList.contains('cart-remove-btn')) {
+          if (!confirm('Bỏ cây này khỏi giỏ?')) return;
+          await callCartApi(`${BASE_URL}/carts/delete/item/${itemId}`, 'DELETE');
+      }
+      
+      if (target.classList.contains('btn-plus')) {
+          const currentQty = parseInt(target.previousElementSibling.textContent);
+          await callCartApi(`${BASE_URL}/carts/update/item/${itemId}`, 'PUT', { quantity: currentQty + 1 });
+      }
+
+      if (target.classList.contains('btn-minus')) {
+          const currentQty = parseInt(target.nextElementSibling.textContent);
+          if (currentQty <= 1) {
+              if (confirm('Bỏ cây này khỏi giỏ?')) {
+                  await callCartApi(`${BASE_URL}/carts/delete/item/${itemId}`, 'DELETE');
+              }
+          } else {
+              await callCartApi(`${BASE_URL}/carts/update/item/${itemId}`, 'PUT', { quantity: currentQty - 1 });
+          }
+      }
+  });
+
+  async function callCartApi(url, method, bodyObj = null) {
+      try {
+          const options = { method, headers: { 'Content-Type': 'application/json' } };
+          if (bodyObj) options.body = JSON.stringify(bodyObj);
+          
+          const res = await api(url, options);
+          if(res.status === 409) throw new Error("Số lượng trong giỏ vượt quá tồn kho")
+          if (!res.ok) throw new Error("Lỗi xử lý giỏ hàng");
+          
+          await fetchCart(); 
+      } catch (err) {
+          showToast(err.message, "error");
+      }
+  }
 
   //BUY PLANTS
   // qs('#buyPlantBtn')?.addEventListener('click', async e => {

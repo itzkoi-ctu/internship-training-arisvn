@@ -371,12 +371,10 @@
                         loginError.style.display = 'none';
                     }
                     else if (result.status === 409) {
-                        // Backend trả về lỗi xác thực (ví dụ: email không hợp lệ, password quá ngắn...)
                         alert('❌ ' + (`Username ${requestBody.username}  đã tồn tại. Vui lòng chọn username khác.`));
 
                     }
                     else {
-                        // Backend báo lỗi (ví dụ: Trùng email, trùng username...)
                         alert('❌ ' + (result.message || 'Đăng ký thất bại. Vui lòng thử lại.'));
                     }
                 } catch (error) {

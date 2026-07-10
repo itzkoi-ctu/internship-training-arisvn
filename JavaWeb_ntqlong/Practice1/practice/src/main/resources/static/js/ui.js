@@ -367,7 +367,6 @@ function openDetailModal(id) {
     const buyBtn = qs('#addToCartBtn');
     const quantityInput = qs('#buyQuantity');
     if (buyBtn) {
-        console.log(id)
         buyBtn.dataset.id = id;
     }
     if (stockEl && buyBtn && quantityInput) {
@@ -392,7 +391,7 @@ function openDetailModal(id) {
             buyBtn.style.backgroundColor = '#ccc';
             buyBtn.style.borderColor = '#ccc';
             quantityInput.disabled = true;
-            stockEl.textContent = stock <= 0 ? "0" : "0 (Đã tối đa trong giỏ)";
+            stockEl.textContent = stock <= 0 ? "0" : "(Đã tối đa trong giỏ)";
         } else {
             buyBtn.disabled = false;
             buyBtn.textContent = '🛒 Thêm vào giỏ';
