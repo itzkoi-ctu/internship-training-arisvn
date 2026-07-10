@@ -85,7 +85,23 @@
   - `refs #27889 - [Training][Nguyen Tran Quang Long] Spring Boot Change PasswordEncoder use BCryptEncoder to hash password Add buy button for ROLE_USER in UI`
   - `refs #27889 - [Training][Nguyen Tran Quang Long] Spring Boot Change display hero to slider Count total items for API stat`
 
-
+### Day 10 — 10/07
+- **Đã làm:** - Hoàn thiện Backend: Viết bộ API quản lý giỏ hàng (`/api/carts/...`) và API Thanh toán (`/api/checkout`) với logic trừ tồn kho nguyên tử (atomic update).
+  - Tích hợp UI Giỏ hàng: Thêm Modal giỏ hàng, hiển thị số lượng cây trên badge (Header), và logic thêm/sửa/xóa item trực tiếp trên UI mà không cần tải lại trang.
+  - Fix lỗi trải nghiệm người dùng (UX): Đồng bộ hiển thị số lượng tồn kho khả dụng trong Modal chi tiết, xử lý lỗi `null` ID khi bấm nút và lỗi `Cannot set properties of null` ở các nút bấm khi gọi API bất đồng bộ.
+  - Cập nhật SQL script để hỗ trợ bảng `cart`, `cart_items`, `orders`, `order_details`.
+- **Khó khăn:**
+  - Race condition: Rủi ro bán quá số lượng (overselling) khi nhiều user cùng mua cây cuối cùng.
+  - Bất đồng bộ UI: Giá trị hiển thị "tồn kho" trong Modal chi tiết bị lệch giữa kho gốc và kho khả dụng.
+  - Lỗi Context: Nút bấm bị mất thuộc tính `disabled` do cơ chế `async/await` làm mất ngữ cảnh `e.currentTarget`.
+- **Cách giải quyết:**
+  - Áp dụng `@Transactional` và cập nhật SQL kiểu `UPDATE ... SET quantity = quantity - ? WHERE quantity >= ?` để chặn race condition tại database level.
+  - Tính toán `availableStock = plant.quantity - inCartQty` làm nguồn dữ liệu duy nhất cho cả Modal để đồng bộ 100%.
+  - Lưu tham chiếu nút bấm vào biến cục bộ `const btn = e.currentTarget` ngay đầu hàm `async` để giữ ngữ cảnh trước khi gọi `await`.
+- **Commit:** - `refs #27889 - [Training][Nguyen Tran Quang Long] Spring Boot Add API for Cart logic: add item to cart, update item quantity, get cart summary`
+  - `refs #27889 - [Training][Nguyen Tran Quang Long] Spring Boot Connect API to get cart items and add items to UI`
+  - `refs #27889 - [Training][Nguyen Tran Quang Long] Spring Boot Fix error display quantity in detail modal`
+  - `refs #27889 - [Training][Nguyen Tran Quang Long] Spring Boot Update SQL script`
 ---
 
 ## 2. Quyết định thiết kế (các phần đề không đặc tả đầy đủ)
