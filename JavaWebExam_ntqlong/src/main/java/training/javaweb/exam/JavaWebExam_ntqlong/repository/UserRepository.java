@@ -1,0 +1,10 @@
+package training.javaweb.exam.JavaWebExam_ntqlong.repository;
+
+
+import training.javaweb.exam.JavaWebExam_ntqlong.model.User;
+
+public interface UserRepository {
+    boolean existsByUsername(String username);
+    void insert(User user);
+    void deleteByOwnerId(Long ownerId);
+}

@@ -1,0 +1,65 @@
+<?xml version="1.0" encoding="UTF-8"?>
+
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "https://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="training.javaweb.exam.JavaWebExam_ntqlong.persistence.mapper.PetMapper">
+    <insert id="insert" useGeneratedKeys="true" keyProperty="id">
+        INSERT INTO pets(name, type, breed, age, weight, image_url, owner_id)
+        VALUE(#{pet.name}, #{pet.type}, #{pet.breed}, #{pet.age}, #{pet.weight}, #{pet.imageUrl}, #{pet.ownerId})
+
+    </insert>
+    <update id="update">
+
+        UPDATE pets
+        SET name = #{name}, type = #{type}, breed = #{breed},
+        age = #{age}, weight = #{weight}, image_url = #{imageUrl}, owner_id = #{ownerId}
+        WHERE id = #{id}
+
+
+    </update>
+    <delete id="deleteById">
+        DELETE from pets WHERE id = #{id}
+    </delete>
+    <select id="findByOwnerId" resultType="training.javaweb.exam.JavaWebExam_ntqlong.model.Pet">
+        SELECT
+        id, name, type, age, weight, image_url AS imageUrl, owner_id AS ownerId
+        FROM pets
+        WHERE owner_id = #{ownerId}
+        ORDER BY created_at DESC
+    </select>
+
+    <select id="countByOwnerId" resultType="int">
+        SELECT COUNT(1) FROM pets
+        WHERE owner_id = #{ownerId}
+    </select>
+    <select id="findAll" resultType="training.javaweb.exam.JavaWebExam_ntqlong.model.Pet">
+        SELECT id, name, type, breed, age, weight, image_url AS imageUrl, owner_id AS ownerId, created_at AS createdAt
+        FROM pets
+    </select>
+    <select id="findById" resultType="training.javaweb.exam.JavaWebExam_ntqlong.model.Pet">
+        SELECT id, name, type, age, weight, image_url AS imageUrl, owner_id AS ownerId FROM pets WHERE id = #{id}
+    </select>
+    <select id="findByType" resultType="training.javaweb.exam.JavaWebExam_ntqlong.model.Pet">
+        SELECT id, name, type, age, weight, image_url AS imageUrl, owner_id AS ownerId FROM pets WHERE type = #{type}
+    </select>
+    <select id="findCustomerPetsWithStatus"
+            resultType="training.javaweb.exam.JavaWebExam_ntqlong.dto.response.CustomerPetResponse">
+        SELECT
+        p.id,
+        p.name,
+        p.type,
+        p.breed,
+        p.age,
+        p.weight,
+        p.image_url AS imageUrl,
+        COALESCE(
+        (SELECT br.status FROM boarding_records br
+        WHERE br.pet_id = p.id
+        ORDER BY br.created_at DESC LIMIT 1),
+        'AT_HOME') AS currentStatus
+        FROM pets p
+        WHERE p.owner_id = #{ownerId}
+        ORDER BY p.created_at DESC
+
+    </select>
+
+</mapper>

@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="UTF-8"?>
+
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "https://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="training.javaweb.exam.JavaWebExam_ntqlong.persistence.mapper.BoardingRecordMapper">
+
+
+    <select id="countByPetId" resultType="java.lang.Integer">
+        SELECT COUNT(1) from boarding_records
+        WHERE pet_id = #{petId}
+
+    </select>
+</mapper>

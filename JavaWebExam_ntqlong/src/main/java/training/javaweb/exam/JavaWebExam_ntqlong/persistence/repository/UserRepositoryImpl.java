@@ -1,0 +1,29 @@
+package training.javaweb.exam.JavaWebExam_ntqlong.persistence.repository;
+
+import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.stereotype.Repository;
+import training.javaweb.exam.JavaWebExam_ntqlong.model.User;
+import training.javaweb.exam.JavaWebExam_ntqlong.persistence.mapper.UserMapper;
+import training.javaweb.exam.JavaWebExam_ntqlong.repository.UserRepository;
+
+@Repository
+public class UserRepositoryImpl implements UserRepository {
+    @Autowired
+    private UserMapper userMapper;
+
+
+    @Override
+    public boolean existsByUsername(String username) {
+        return userMapper.existsByUsername(username);
+    }
+
+    @Override
+    public void insert(User user) {
+        userMapper.insert(user);
+    }
+
+    @Override
+    public void deleteByOwnerId(Long ownerId) {
+        userMapper.deleteByOwnerId(ownerId);
+    }
+}

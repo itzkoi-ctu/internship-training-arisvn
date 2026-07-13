@@ -1,0 +1,51 @@
+<?xml version="1.0" encoding="UTF-8"?>
+
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "https://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="training.javaweb.exam.JavaWebExam_ntqlong.persistence.mapper.OwnerMapper">
+    <insert id="insert" useGeneratedKeys="true" keyProperty="id">
+        INSERT INTO owners (name, phone, email, address)
+        VALUES (#{name}, #{phone}, #{email}, #{address})
+    </insert>
+
+    <select id="findAll" resultType="training.javaweb.exam.JavaWebExam_ntqlong.model.Owner">
+        SELECT
+        id,
+        name,
+        email,
+        phone,
+        address,
+        created_at AS createdAt
+
+        FROM owners ORDER BY created_at DESC
+    </select>
+
+    <select id="searchByNameOrPhone" resultType="training.javaweb.exam.JavaWebExam_ntqlong.model.Owner">
+        SELECT * FROM owners
+        WHERE name LIKE CONCAT('%', #{keyword}, '%')
+        OR phone LIKE CONCAT('%', #{keyword}, '%')
+        ORDER BY created_at DESC
+    </select>
+
+    <select id="findById" resultType="training.javaweb.exam.JavaWebExam_ntqlong.model.Owner">
+        SELECT * FROM owners WHERE id = #{id}
+    </select>
+
+    <!--Them dynamic sql check null-->
+    <update id="update">
+        UPDATE owners
+        SET name = #{name}, email = #{email}, address = #{address}, phone = #{phone}
+        WHERE id = #{id}
+    </update>
+
+    <delete id="delete">
+        DELETE FROM owners WHERE id = #{id}
+    </delete>
+
+    <select id="existsByPhone" resultType="boolean">
+        SELECT COUNT(1) FROM owners WHERE phone = #{phone}
+    </select>
+
+    <select id="existsByPhoneAndNotId" resultType="boolean">
+        SELECT COUNT(1) FROM owners WHERE phone = #{phone} AND id != #{id}
+    </select>
+</mapper>

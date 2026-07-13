@@ -1,0 +1,147 @@
+package training.javaweb.exam.JavaWebExam_ntqlong.service;
+
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
+import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
+import training.javaweb.exam.JavaWebExam_ntqlong.dto.request.PetRequest;
+import training.javaweb.exam.JavaWebExam_ntqlong.dto.response.CustomerPetResponse;
+import training.javaweb.exam.JavaWebExam_ntqlong.dto.response.OwnerResponse;
+import training.javaweb.exam.JavaWebExam_ntqlong.dto.response.PetDetailResponse;
+import training.javaweb.exam.JavaWebExam_ntqlong.dto.response.PetResponse;
+import training.javaweb.exam.JavaWebExam_ntqlong.model.Owner;
+import training.javaweb.exam.JavaWebExam_ntqlong.model.Pet;
+import training.javaweb.exam.JavaWebExam_ntqlong.persistence.mapper.PetMapper;
+import training.javaweb.exam.JavaWebExam_ntqlong.repository.BoardingRecordsRepository;
+import training.javaweb.exam.JavaWebExam_ntqlong.repository.OwnerRepository;
+import training.javaweb.exam.JavaWebExam_ntqlong.repository.PetRepository;
+
+import java.util.List;
+import java.util.NoSuchElementException;
+import java.util.stream.Collectors;
+
+
+@Service
+public class PetService implements IPetService {
+
+    private static final Logger log = LoggerFactory.getLogger(PetService.class);
+    @Autowired
+    private PetRepository petRepository;
+    @Autowired
+    private OwnerRepository ownerRepository;
+    @Autowired
+    private PetMapper petMapper;
+    @Autowired
+    private BoardingRecordsRepository  boardingRecordsRepository;
+
+
+    @Override
+    @Transactional
+    public PetResponse createPet(PetRequest request) {
+        Owner owner = ownerRepository.findById(request.getOwnerId())
+                .orElseThrow(() -> new NoSuchElementException("Không tìm thấy owner có id " + request.getOwnerId()));
+
+        Pet pet = new Pet();
+        pet.setName(request.getName());
+        pet.setType(request.getType());
+        pet.setBreed(request.getBreed());
+        pet.setAge(request.getAge());
+        pet.setWeight(request.getWeight());
+        pet.setImageUrl(request.getImageUrl());
+        pet.setOwnerId(owner.getId());
+        petRepository.insert(pet);
+        return mapToResponse(pet);
+    }
+
+    private PetResponse mapToResponse(Pet pet) {
+        PetResponse petResponse = new PetResponse();
+        petResponse.setId(pet.getId());
+        petResponse.setName(pet.getName());
+        petResponse.setType(pet.getType());
+        petResponse.setAge(pet.getAge());
+        petResponse.setWeight(pet.getWeight());
+        petResponse.setImageUrl(pet.getImageUrl());
+        petResponse.setOwnerId(pet.getOwnerId());
+        return petResponse;
+    }
+
+    @Override
+    public List<PetResponse> findAllPets() {
+        return petRepository.findAll().stream()
+                .map(this::mapToResponse)
+                .collect(Collectors.toList());
+    }
+
+    @Override
+    public PetDetailResponse findById(Long id) {
+        log.info("===SV=" + id);
+        Pet pet = petRepository.findById(id)
+                .orElseThrow(() -> new NoSuchElementException("Không tìm thấy thú cưng"));
+
+        log.info("====" + pet.getName());
+        Owner owner = ownerRepository.findById(pet.getOwnerId())
+                .orElseThrow(() -> new NoSuchElementException("Dữ liệu lỗi, không tìm thấy chủ nuôi"));
+
+        OwnerResponse ownerResponse = new OwnerResponse(owner.getId(), owner.getName(), owner.getPhone(), owner.getEmail(), owner.getAddress());
+
+        return new PetDetailResponse(pet.getId(), pet.getName(), pet.getType(), pet.getAge(), pet.getWeight(), pet.getImageUrl(), ownerResponse);
+
+    }
+
+    @Override
+    public PetResponse update(Long id, PetRequest request) {
+        Pet pet = petRepository.findById(id)
+                .orElseThrow(() -> new NoSuchElementException("Không tìm thây thú cưng"));
+
+        pet.setName(request.getName());
+        pet.setType(request.getType());
+        pet.setBreed(request.getBreed());
+        pet.setAge(request.getAge());
+        pet.setWeight(request.getWeight());
+        pet.setImageUrl(request.getImageUrl());
+        pet.setOwnerId(request.getOwnerId());
+        petMapper.update(pet);
+
+        return mapToResponse(pet);
+    }
+
+    @Override
+    public void deleteById(Long id) {
+        Pet pet = petRepository.findById(id)
+                .orElseThrow(() -> new NoSuchElementException("Không tìm thấy thú cưng"));
+
+        int recordCount = boardingRecordsRepository.countByPetId(id);
+        if (recordCount > 0) {
+            throw new IllegalStateException("Không thể xóa. Thú cưng này có " + recordCount + " lịch sử/phiếu gửi trong hệ thống.");
+        }
+
+
+        petRepository.deleteById(pet.getId());
+
+
+    }
+
+    @Override
+    public List<PetResponse> filterByType(String type) {
+        if (type == null) {
+            throw new IllegalArgumentException("Type must not be null");
+        }
+        return petRepository.findByType(type).stream()
+                .map(this::mapToResponse)
+                .collect(Collectors.toList());
+    }
+
+    @Override
+    public List<PetResponse> findByOwnerId(Long id) {
+        return petRepository.findByOwnerId(id)
+                .stream()
+                .map(this::mapToResponse)
+                .collect(Collectors.toList());
+    }
+
+    @Override
+    public List<CustomerPetResponse> findCustomerPetsWithStatus(Long ownerId) {
+        return petRepository.findCustomerPetWithStatus(ownerId);
+    }
+}
