@@ -26,5 +26,5 @@ public interface CartMapper {
     CartItem findItemByItemId(@Param("itemId")  Long itemId);
     Cart findById(@Param("id") Long id);
     void deleteItemByItemId(@Param("itemId") Long itemId);
-
+    void deleteItemByCartId(@Param("cartId") Long cartId);
 }

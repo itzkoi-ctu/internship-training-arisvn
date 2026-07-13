@@ -235,6 +235,21 @@ function initEvents() {
     }
   });
 
+  qs('#checkoutBtn')?.addEventListener('click', async e => {
+          const url = `${BASE_URL}/carts/checkout`; 
+
+    const response = await api(url, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' }      });
+
+      if (!response.ok) throw new Error("Lỗi kết nối đến máy chủ");
+
+      const result = await response.json();
+      if(result.status === 200) {
+        showToast("Đã thanh toán thành công số tiền "+ result.data , 'success')
+      }
+  })
+
   qs('#cartItemsContainer')?.addEventListener('click', async e => {
       const target = e.target;
       const itemId = target.dataset.id;

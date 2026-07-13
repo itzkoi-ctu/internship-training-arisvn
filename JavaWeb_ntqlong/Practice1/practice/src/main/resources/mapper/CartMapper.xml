@@ -19,6 +19,9 @@
     <delete id="deleteItemByItemId">
         DELETE FROM cart_items WHERE id = #{itemId}
     </delete>
+    <delete id="deleteItemByCartId">
+        DELETE FROM cart_items WHERE cart_id= #{cartId}
+    </delete>
 
     <select id="findItemsByCartId" resultType="training.javaweb.practice.dto.response.CartItemResponse">
 

@@ -56,4 +56,6 @@ public interface PlantRepository  {
                              BigDecimal maxPrice,
                              LocalDate fromDate,
                              LocalDate toDate);
+
+    int deductStock(Long plantId, Integer quantity);
 }

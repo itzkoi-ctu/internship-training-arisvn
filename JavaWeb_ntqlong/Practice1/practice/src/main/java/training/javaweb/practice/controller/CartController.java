@@ -55,5 +55,14 @@ public class CartController {
         return ResponseEntity.ok().body(new ApiResponse<>(HttpStatus.OK.value(), "Item deleted successfully"));
     }
 
+    @PostMapping("/checkout")
+    public ResponseEntity<ApiResponse> checkout(Authentication authentication) {
+        CustomUserDetail currentUser = (CustomUserDetail) authentication.getPrincipal();
+        assert currentUser != null;
+        Long userId = currentUser.getId();
+        cartService.processCheckout(userId);
+        return ResponseEntity.ok().body(new ApiResponse<>(HttpStatus.OK.value(), "Checkout successfully",  cartService.processCheckout(userId)));
+    }
+
 
 }

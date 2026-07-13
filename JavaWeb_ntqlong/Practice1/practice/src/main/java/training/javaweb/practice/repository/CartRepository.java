@@ -24,4 +24,6 @@ public interface CartRepository {
 
     Cart findById(Long cartId);
     void deleteItemByItemId(Long itemId);
+
+    void deleteItemByCartId(Long cartId);
 }

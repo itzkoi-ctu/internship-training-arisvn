@@ -37,6 +37,11 @@
         </set>
         WHERE id = #{req.id}
     </update>
+    <update id="deductStock">
+        UPDATE plants
+        SET quantity = quantity - #{quantity}
+        WHERE id = #{id} AND quantity >= #{quantity}
+    </update>
     <delete id="deleteByName">
         DELETE FROM plants WHERE name = #{name}
     </delete>

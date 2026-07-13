@@ -63,4 +63,6 @@ public interface PlantMapper {
             @Param("fromDate") LocalDate fromDate,
             @Param("toDate") LocalDate toDate
     );
+
+    int deductStock(@Param("id") Long id, @Param("quantity") int quantity);
 }

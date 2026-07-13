@@ -15,6 +15,7 @@ import training.javaweb.practice.persistence.mapper.PlantMapper;
 import training.javaweb.practice.repository.CartRepository;
 import training.javaweb.practice.repository.PlantRepository;
 
+import java.math.BigDecimal;
 import java.util.List;
 import java.util.NoSuchElementException;
 
@@ -26,8 +27,6 @@ public class CartService implements ICartService {
 
     @Autowired
     private PlantRepository plantRepository;
-    @Autowired
-    private PlantMapper plantMapper;
 
 
     @Override
@@ -138,5 +137,32 @@ public class CartService implements ICartService {
 
         }
         cartRepository.updateQuantity(itemId, newQuantity);
+    }
+
+    @Override
+    @Transactional(rollbackFor = Exception.class)
+    public BigDecimal processCheckout(Long userId) {
+        Cart cart = cartRepository.findCartByUserId(userId);
+        if (cart == null) throw new NoSuchElementException("Cart not found");
+
+        List<CartItemResponse> items = cartRepository.findItemsByCartId(cart.getId());
+        if (items.isEmpty()) throw new NoSuchElementException("Your cart is empty in checkout");
+
+        BigDecimal totalPrice = BigDecimal.ZERO;
+
+        for (CartItemResponse item : items) {
+            int updatedRows = plantRepository.deductStock(item.getPlantId(), item.getQuantity());
+
+            if (updatedRows == 0) {
+                throw new IllegalArgumentException("Cây '" + item.getPlantName() + "' đã hết hàng hoặc không đủ số lượng.");
+            }
+
+            Plant plant = plantRepository.findById(item.getPlantId());
+            totalPrice = totalPrice.add(plant.getPrice().multiply(BigDecimal.valueOf(item.getQuantity())));
+        }
+
+        cartRepository.deleteItemByCartId(cart.getId());
+
+        return totalPrice;
     }
 }

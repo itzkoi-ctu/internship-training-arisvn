@@ -67,4 +67,9 @@ public class CartRepositoryImpl implements CartRepository {
     public void deleteItemByItemId(Long itemId) {
         cartMapper.deleteItemByItemId(itemId);
     }
+
+    @Override
+    public void deleteItemByCartId(Long cartId) {
+        cartMapper.deleteItemByCartId(cartId);
+    }
 }

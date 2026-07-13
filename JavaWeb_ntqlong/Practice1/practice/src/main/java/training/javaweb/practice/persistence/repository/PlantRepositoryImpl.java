@@ -98,4 +98,9 @@ public class PlantRepositoryImpl implements PlantRepository {
     public long countFilteredPlants(String keyword, String categoryCode, BigDecimal minPrice, BigDecimal maxPrice, LocalDate fromDate, LocalDate toDate) {
         return plantMapper.countFilteredPlants(keyword, categoryCode, minPrice, maxPrice, fromDate, toDate);
     }
+
+    @Override
+    public int deductStock(Long plantId, Integer quantity) {
+        return plantMapper.deductStock(plantId, quantity);
+    }
 }

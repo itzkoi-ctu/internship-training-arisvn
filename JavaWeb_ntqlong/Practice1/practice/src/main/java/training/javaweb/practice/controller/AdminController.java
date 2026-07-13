@@ -19,7 +19,6 @@ import java.util.Map;
 
 @RestController
 @RequestMapping("${api.prefix}/admin/plants")
-@PreAuthorize("hasRole('ADMIN')")
 public class AdminController {
 
     private static final Logger log = LoggerFactory.getLogger(AdminController.class);
