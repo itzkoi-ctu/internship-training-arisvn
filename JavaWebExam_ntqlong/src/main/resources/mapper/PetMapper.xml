@@ -10,8 +10,30 @@
     <update id="update">
 
         UPDATE pets
-        SET name = #{name}, type = #{type}, breed = #{breed},
-        age = #{age}, weight = #{weight}, image_url = #{imageUrl}, owner_id = #{ownerId}
+        <set>
+            <if test="name != null">
+                name = #{name},
+            </if>
+            <if test="age != null">
+                age = #{age},
+            </if>
+            <if test="breed != null">
+                breed = #{breed},
+            </if>
+            <if test="imageUrl != null">
+                image_url = #{imageUrl},
+            </if>
+            <if test="ownerId != null">
+                owner_id = #{ownerId},
+            </if>
+            <if test="type != null">
+                type = #{type},
+             </if>
+            <if test="weight != null">
+                weight = #{weight}
+            </if>
+        </set>
+
         WHERE id = #{id}
 
 

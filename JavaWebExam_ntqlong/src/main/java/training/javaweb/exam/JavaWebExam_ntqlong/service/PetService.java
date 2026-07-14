@@ -30,8 +30,7 @@ public class PetService implements IPetService {
     private PetRepository petRepository;
     @Autowired
     private OwnerRepository ownerRepository;
-    @Autowired
-    private PetMapper petMapper;
+
     @Autowired
     private BoardingRecordsRepository  boardingRecordsRepository;
 
@@ -93,6 +92,14 @@ public class PetService implements IPetService {
     public PetResponse update(Long id, PetRequest request) {
         Pet pet = petRepository.findById(id)
                 .orElseThrow(() -> new NoSuchElementException("Không tìm thây thú cưng"));
+        if(request.getOwnerId() != null) {
+            Owner owner= ownerRepository.findById(request.getOwnerId())
+                    .orElseThrow(() -> new NoSuchElementException("Không tìm thấy chủ nuôi"));
+            pet.setOwnerId(owner.getId());
+        }
+
+
+
 
         pet.setName(request.getName());
         pet.setType(request.getType());
@@ -100,8 +107,7 @@ public class PetService implements IPetService {
         pet.setAge(request.getAge());
         pet.setWeight(request.getWeight());
         pet.setImageUrl(request.getImageUrl());
-        pet.setOwnerId(request.getOwnerId());
-        petMapper.update(pet);
+        petRepository.update(pet);
 
         return mapToResponse(pet);
     }

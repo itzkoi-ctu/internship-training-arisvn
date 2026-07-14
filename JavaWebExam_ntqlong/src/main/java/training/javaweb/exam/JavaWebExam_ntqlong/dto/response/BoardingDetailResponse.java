@@ -1,0 +1,120 @@
+package training.javaweb.exam.JavaWebExam_ntqlong.dto.response;
+
+import java.time.LocalDate;
+import java.util.List;
+
+public class BoardingDetailResponse {
+    private Long id;
+    private LocalDate checkInDate;
+    private LocalDate expectedCheckOutDate;
+    private LocalDate actualCheckOut;
+    private Long baseFee;
+    private Long totalFee;
+    private Long lateFee;
+    private String status;
+    private String notes;
+    PetDetailResponse pet;
+    List<CareNoteResponse> careNotes;
+
+    public BoardingDetailResponse(Long id, LocalDate checkInDate, LocalDate expectedCheckOutDate, LocalDate actualCheckOutDate, Long baseFee, Long totalFee, Long lateFee, String status, String notes, PetDetailResponse pet, List<CareNoteResponse> careNotes) {
+        this.id = id;
+        this.checkInDate = checkInDate;
+        this.expectedCheckOutDate = expectedCheckOutDate;
+        this.actualCheckOut = actualCheckOutDate;
+        this.baseFee = baseFee;
+        this.totalFee = totalFee;
+        this.lateFee = lateFee;
+        this.status = status;
+        this.notes = notes;
+        this.pet = pet;
+        this.careNotes = careNotes;
+    }
+
+    public Long getId() {
+        return id;
+    }
+
+    public void setId(Long id) {
+        this.id = id;
+    }
+
+    public LocalDate getCheckInDate() {
+        return checkInDate;
+    }
+
+    public void setCheckInDate(LocalDate checkInDate) {
+        this.checkInDate = checkInDate;
+    }
+
+    public LocalDate getExpectedCheckOutDate() {
+        return expectedCheckOutDate;
+    }
+
+    public void setExpectedCheckOutDate(LocalDate expectedCheckOutDate) {
+        this.expectedCheckOutDate = expectedCheckOutDate;
+    }
+
+    public LocalDate getActualCheckOutDate() {
+        return actualCheckOut;
+    }
+
+    public void setActualCheckOutDate(LocalDate actualCheckOutDate) {
+        this.actualCheckOut = actualCheckOutDate;
+    }
+
+    public Long getBaseFee() {
+        return baseFee;
+    }
+
+    public void setBaseFee(Long baseFee) {
+        this.baseFee = baseFee;
+    }
+
+    public Long getTotalFee() {
+        return totalFee;
+    }
+
+    public void setTotalFee(Long totalFee) {
+        this.totalFee = totalFee;
+    }
+
+    public Long getLateFee() {
+        return lateFee;
+    }
+
+    public void setLateFee(Long lateFee) {
+        this.lateFee = lateFee;
+    }
+
+    public String getStatus() {
+        return status;
+    }
+
+    public void setStatus(String status) {
+        this.status = status;
+    }
+
+    public String getNotes() {
+        return notes;
+    }
+
+    public void setNotes(String notes) {
+        this.notes = notes;
+    }
+
+    public PetDetailResponse getPet() {
+        return pet;
+    }
+
+    public void setPet(PetDetailResponse pet) {
+        this.pet = pet;
+    }
+
+    public List<CareNoteResponse> getCareNotes() {
+        return careNotes;
+    }
+
+    public void setCareNotes(List<CareNoteResponse> careNotes) {
+        this.careNotes = careNotes;
+    }
+}

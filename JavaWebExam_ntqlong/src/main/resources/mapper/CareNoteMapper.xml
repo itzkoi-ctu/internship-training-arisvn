@@ -1,0 +1,19 @@
+<?xml version="1.0" encoding="UTF-8"?>
+
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "https://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="training.javaweb.exam.JavaWebExam_ntqlong.persistence.mapper.CareNoteMapper">
+
+
+    <insert id="insert" useGeneratedKeys="true" keyProperty="id">
+        INSERT INTO care_notes(boarding_record_id, note)
+        VALUE(#{boardingRecordId}, #{note})
+    </insert>
+    <select id="findByBoardingRecordId" resultType="training.javaweb.exam.JavaWebExam_ntqlong.model.CareNote">
+        SELECT id, boarding_record_id AS boardingRecordId, note, created_at AS createdAt
+        FROM care_notes
+        WHERE boarding_record_id = #{recordId}
+        ORDER BY created_at DESC
+
+
+    </select>
+</mapper>

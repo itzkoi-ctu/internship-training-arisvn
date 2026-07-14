@@ -5,7 +5,6 @@ import training.javaweb.exam.JavaWebExam_ntqlong.dto.request.PetRequest;
 import training.javaweb.exam.JavaWebExam_ntqlong.dto.response.CustomerPetResponse;
 import training.javaweb.exam.JavaWebExam_ntqlong.dto.response.PetDetailResponse;
 import training.javaweb.exam.JavaWebExam_ntqlong.dto.response.PetResponse;
-import training.javaweb.exam.JavaWebExam_ntqlong.model.Pet;
 
 import java.util.List;
 

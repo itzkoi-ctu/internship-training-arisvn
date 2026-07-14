@@ -17,7 +17,7 @@ public interface OwnerMapper {
 
     Optional<Owner> findById(Long id);
 
-    void update(Owner owner);
+    void update(@Param("ownerId") Long ownerId,@Param("owner") Owner owner);
 
     void delete(Long id);
 

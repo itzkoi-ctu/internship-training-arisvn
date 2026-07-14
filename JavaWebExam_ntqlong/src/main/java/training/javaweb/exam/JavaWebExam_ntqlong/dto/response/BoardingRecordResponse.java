@@ -7,14 +7,22 @@ public class BoardingRecordResponse {
     private Long id;
     private Long petId;
     private LocalDate checkInDate;
-    private LocalDate actualCheckOutDate;
-    private BigDecimal baseFee;
-    private BigDecimal totalFee;
-    private BigDecimal lateFee;
+    private LocalDate expectedCheckOutDate;
+    private LocalDate actualCheckOut;
+    private Long baseFee;
+    private Long totalFee;
+    private Long lateFee;
     private String status;
     private String notes;
     private LocalDate createdAt;
 
+    public LocalDate getExpectedCheckOutDate() {
+        return expectedCheckOutDate;
+    }
+
+    public void setExpectedCheckOutDate(LocalDate expectedCheckOutDate) {
+        this.expectedCheckOutDate = expectedCheckOutDate;
+    }
 
     public Long getId() {
         return id;
@@ -40,35 +48,35 @@ public class BoardingRecordResponse {
         this.checkInDate = checkInDate;
     }
 
-    public LocalDate getActualCheckOutDate() {
-        return actualCheckOutDate;
+    public LocalDate getActualCheckOut() {
+        return actualCheckOut;
     }
 
-    public void setActualCheckOutDate(LocalDate actualCheckOutDate) {
-        this.actualCheckOutDate = actualCheckOutDate;
+    public void setActualCheckOut(LocalDate actualCheckOut) {
+        this.actualCheckOut = actualCheckOut;
     }
 
-    public BigDecimal getBaseFee() {
+    public Long getBaseFee() {
         return baseFee;
     }
 
-    public void setBaseFee(BigDecimal baseFee) {
+    public void setBaseFee(Long baseFee) {
         this.baseFee = baseFee;
     }
 
-    public BigDecimal getTotalFee() {
+    public Long getTotalFee() {
         return totalFee;
     }
 
-    public void setTotalFee(BigDecimal totalFee) {
+    public void setTotalFee(Long totalFee) {
         this.totalFee = totalFee;
     }
 
-    public BigDecimal getLateFee() {
+    public Long getLateFee() {
         return lateFee;
     }
 
-    public void setLateFee(BigDecimal lateFee) {
+    public void setLateFee(Long lateFee) {
         this.lateFee = lateFee;
     }
 

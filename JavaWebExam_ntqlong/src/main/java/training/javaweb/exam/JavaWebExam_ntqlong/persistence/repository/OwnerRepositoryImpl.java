@@ -36,7 +36,7 @@ public class OwnerRepositoryImpl implements OwnerRepository {
 
     @Override
     public void update(Owner owner) {
-        ownerMapper.update(owner);
+        ownerMapper.update(owner.getId(), owner);
     }
 
     @Override

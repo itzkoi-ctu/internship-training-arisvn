@@ -1,0 +1,156 @@
+package training.javaweb.exam.JavaWebExam_ntqlong.service;
+
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
+import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
+import training.javaweb.exam.JavaWebExam_ntqlong.dto.request.BoardingRecordRequest;
+import training.javaweb.exam.JavaWebExam_ntqlong.dto.response.BoardingDetailResponse;
+import training.javaweb.exam.JavaWebExam_ntqlong.dto.response.BoardingRecordResponse;
+import training.javaweb.exam.JavaWebExam_ntqlong.dto.response.CareNoteResponse;
+import training.javaweb.exam.JavaWebExam_ntqlong.dto.response.PetDetailResponse;
+import training.javaweb.exam.JavaWebExam_ntqlong.enums.RecordStatus;
+import training.javaweb.exam.JavaWebExam_ntqlong.model.BoardingRecord;
+import training.javaweb.exam.JavaWebExam_ntqlong.model.Pet;
+
+import training.javaweb.exam.JavaWebExam_ntqlong.model.User;
+import training.javaweb.exam.JavaWebExam_ntqlong.repository.BoardingRecordsRepository;
+import training.javaweb.exam.JavaWebExam_ntqlong.repository.PetRepository;
+import training.javaweb.exam.JavaWebExam_ntqlong.repository.UserRepository;
+
+import java.time.LocalDate;
+import java.time.temporal.ChronoUnit;
+import java.util.ArrayList;
+import java.util.List;
+import java.util.NoSuchElementException;
+import java.util.stream.Collectors;
+
+@Service
+public class BoardingRecordsService implements IBoardingRecordsService {
+    private static final Logger log = LoggerFactory.getLogger(BoardingRecordsService.class);
+    @Autowired
+    private BoardingRecordsRepository boardingRecordsRepository;
+    @Autowired
+    private PetRepository petRepository;
+    @Autowired
+    private PetService petService;
+    @Autowired
+    private UserRepository userRepository;
+
+    @Override
+    @Transactional
+    public BoardingRecordResponse createRecord(BoardingRecordRequest request) {
+        Pet pet = petRepository.findById(request.getPetId())
+                .orElseThrow(() -> new NoSuchElementException("Không tìm thấy thú cưng"));
+
+        if (request.getExpectedCheckOutDate().isBefore(request.getCheckInDate())) {
+            throw new IllegalArgumentException("Ngày dự kiến trả không được trước ngày gửi");
+        }
+
+        if (boardingRecordsRepository.existsByPetIdAndStatus(request.getPetId(), RecordStatus.BOARDING.name())) {
+            throw new IllegalArgumentException("Thú cưng đang được gửi tại trung tâm");
+        }
+
+        BoardingRecord boardingRecord = new BoardingRecord();
+        boardingRecord.setPetId(pet.getId());
+        boardingRecord.setStatus(RecordStatus.BOARDING.name());
+        boardingRecord.setCheckInDate(request.getCheckInDate());
+        boardingRecord.setExpectedCheckOutDate(request.getExpectedCheckOutDate());
+        boardingRecord.setPricePerDay(request.getPricePerDay());
+        boardingRecord.setNotes(request.getNotes());
+        boardingRecordsRepository.insert(boardingRecord);
+        return mapToResponse(boardingRecord);
+    }
+
+    @Override
+    public BoardingDetailResponse getBoardingDetail(Long id) {
+        log.info("+++BD record" + id);
+
+        BoardingRecord boardingRecord = boardingRecordsRepository.findById(id)
+                .orElseThrow(() -> new NoSuchElementException("Không tìm thấy phiếu gửi"));
+
+        log.info("+++BD petId" + boardingRecord.getPetId());
+        PetDetailResponse petDetail = petService.findById(boardingRecord.getPetId());
+
+
+        //Bổ sung khi code module Note
+        List<CareNoteResponse> careNotes = new ArrayList<>();
+
+
+        return new BoardingDetailResponse(boardingRecord.getId(), boardingRecord.getCheckInDate(), boardingRecord.getExpectedCheckOutDate(), boardingRecord.getActualCheckOut(), boardingRecord.getBaseFee(), boardingRecord.getTotalFee(), boardingRecord.getLateFee(), boardingRecord.getStatus(), boardingRecord.getNotes(), petDetail, careNotes);
+    }
+
+    @Override
+    public BoardingRecordResponse checkout(Long id, LocalDate actualCheckOutDate) {
+        BoardingRecord record = boardingRecordsRepository.findById(id)
+                .orElseThrow(() -> new NoSuchElementException("Không tìm thấy phiếu gửi"));
+
+        if (record.getStatus().equals(RecordStatus.RETURNED.name())) {
+            throw new IllegalStateException("Phiếu gửi đã được thanh toán và thú cưng đã trả");
+        }
+
+        if (actualCheckOutDate.isBefore(record.getCheckInDate())) {
+            throw new IllegalArgumentException("Ngày trả thực tế không thể trước ngày gửi");
+
+        }
+
+        long daysExpected = ChronoUnit.DAYS.between(record.getCheckInDate(), record.getExpectedCheckOutDate());
+
+        if (daysExpected <= 0) daysExpected = 1;
+
+        long baseFee = daysExpected * record.getPricePerDay();
+
+        long lateFee = 0;
+
+        long lateDays = ChronoUnit.DAYS.between(record.getExpectedCheckOutDate(), actualCheckOutDate);
+
+        if (lateDays > 0) {
+            lateFee = (long) (lateDays * record.getPricePerDay() * 0.2);
+        }
+
+        record.setActualCheckOut(actualCheckOutDate);
+        record.setBaseFee(baseFee);
+        record.setLateFee(lateFee);
+        record.setTotalFee(baseFee + lateFee);
+        record.setStatus(RecordStatus.RETURNED.name());
+        boardingRecordsRepository.update(record);
+        return mapToResponse(record);
+    }
+
+    @Override
+    public List<BoardingRecordResponse> searchRecords(String status, Long petId, Long ownerId, LocalDate fromDate, LocalDate toDate) {
+        return boardingRecordsRepository.searchBoardingRecords(status, petId, ownerId, fromDate, toDate)
+                .stream()
+                .map(this::mapToResponse)
+                .collect(Collectors.toList());
+    }
+
+    @Override
+    public List<BoardingRecordResponse> getCustomerRecords(Long userId, String status) {
+        User user = userRepository.findById(userId)
+                .orElseThrow(() -> new NoSuchElementException("Không tìm thấy user"));
+        log.info("userId: "+ user.getOwnerId());
+
+        return boardingRecordsRepository.searchBoardingRecords(status,null, user.getOwnerId(),null, null)
+                .stream()
+                .map(this::mapToResponse)
+                .collect(Collectors.toList());
+    }
+
+    private BoardingRecordResponse mapToResponse(BoardingRecord boardingRecord) {
+        BoardingRecordResponse boardingRecordResponse = new BoardingRecordResponse();
+        boardingRecordResponse.setId(boardingRecord.getId());
+        boardingRecordResponse.setPetId(boardingRecord.getPetId());
+        boardingRecordResponse.setStatus(boardingRecord.getStatus());
+        boardingRecordResponse.setCheckInDate(boardingRecord.getCheckInDate());
+        boardingRecordResponse.setExpectedCheckOutDate(boardingRecord.getExpectedCheckOutDate());
+        boardingRecordResponse.setTotalFee(boardingRecord.getTotalFee());
+        boardingRecordResponse.setLateFee(boardingRecord.getLateFee());
+        boardingRecordResponse.setBaseFee(boardingRecord.getBaseFee());
+        boardingRecordResponse.setCreatedAt(boardingRecord.getCreatedAt());
+        boardingRecordResponse.setNotes(boardingRecord.getNotes());
+        boardingRecordResponse.setActualCheckOut(boardingRecord.getActualCheckOut());
+        return boardingRecordResponse;
+    }
+}

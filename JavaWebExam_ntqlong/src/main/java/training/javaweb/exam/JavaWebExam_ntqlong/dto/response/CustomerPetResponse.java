@@ -1,6 +1,5 @@
 package training.javaweb.exam.JavaWebExam_ntqlong.dto.response;
 
-import training.javaweb.exam.JavaWebExam_ntqlong.enums.RecordStatus;
 
 public class CustomerPetResponse {
     private Long id;

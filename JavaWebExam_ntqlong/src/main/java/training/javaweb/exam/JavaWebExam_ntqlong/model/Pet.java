@@ -1,6 +1,5 @@
 package training.javaweb.exam.JavaWebExam_ntqlong.model;
 
-import java.math.BigDecimal;
 import java.time.LocalDate;
 
 public class Pet {

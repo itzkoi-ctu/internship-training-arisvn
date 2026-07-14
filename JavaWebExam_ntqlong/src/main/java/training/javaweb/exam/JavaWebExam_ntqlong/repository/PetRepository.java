@@ -23,4 +23,6 @@ public interface PetRepository {
     List<Pet> findByType(String type);
 
     List<CustomerPetResponse> findCustomerPetWithStatus(Long ownerId);
+
+    void update(Pet pet);
 }

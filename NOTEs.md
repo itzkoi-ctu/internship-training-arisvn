@@ -1,6 +1,6 @@
-"# NOTES — JavaWebExam_ntqlong
+# NOTES — JavaWebExam_ntqlong
 
-Học viên: Nguyễn Trần Quang Long	
+Học viên: Nguyễn Trần Quang Long
 Ngày bắt đầu: 13/07/2026
 Branch: java-web/exam
 
@@ -11,13 +11,20 @@ Branch: java-web/exam
 > Bắt buộc cập nhật mỗi ngày làm việc trước khi commit (theo yêu cầu đề bài).
 
 ### Day 1 — 13/07
+
 - **Đã làm:** Hoàn thành cơ bản 2 modules Owner và Pet service
 - **Khó khăn:** Chưa có khó khăn nào đáng kể, đang phân vân giữ việc xóa mềm hoặc validate không cho xóa nếu tồn tại bản ghi ở các bảng có quan hệ. Tạm thời chưa apply Spring security nên chưa mã hóa mật khẩu khi lưu vào DB.
 - **Cách giải quyết:** ...
-- **Commit:** `[Day 1] ...`
+- **Commit:** `[Day 01] refs #27889 - [Training][Nguyen Tran Quang Long] Spring Boot Initial project Build base of 2 modules Owner and Pet Service`
 - **Ref mục Quyết định thiết kế (nếu có):** ...
 
+### Day 2 — 14/07
 
+- **Đã làm:** Hoàn thành cơ bản 2 modules BoardingRecord và CareNote service
+- **Khó khăn:** Không đủ thông tin để tính totalFee
+- **Cách giải quyết:** Thêm cột trong boarding_records
+- **Commit:** `[Day 01] ...`
+- **Ref mục Quyết định thiết kế (nếu có):** 2.1
 
 ---
 
@@ -26,12 +33,12 @@ Branch: java-web/exam
 > Đề cho phép tự thêm vào schema và tự quyết định cách làm cho các phần mơ hồ,
 > miễn là **nhất quán** và **giải thích được lý do** ở đây.
 
-### 2.1 [Vấn đề]
+### 2.1 [Không đủ thông tin để tính totalFee]
 
-- **Vấn đề:** ...
-- **Quyết định của tôi:** ...
-- **Lý do chọn:** ...
-- **Thay đổi schema (nếu có):** liệt kê cột/bảng đã thêm.
+- **Vấn đề:** Database ban đầu cung cấp chưa có expected_check_out_date trong khi yêu cầu câu C4 nói rõ là "baseFee = expectedDate x pricePerDay" và lateFee sẽ dựa trên số ngày trễ.
+- **Quyết định của tôi:** Thêm 2 coulumn expected_check_out_date và price_per_day vào table boarding_records
+- **Lý do chọn:** Sau khi thêm mới có đầy đủ dữ kiện để tính toán theo logic nghiệp vụ của đề
+- **Thay đổi schema (nếu có):** Bảng boarding_records: thêm 2 cột expected_check_out_date và price_per_day
 
 ### 2.2 [Vấn đề]
 

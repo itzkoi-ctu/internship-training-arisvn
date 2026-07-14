@@ -1,5 +1,8 @@
 package training.javaweb.exam.JavaWebExam_ntqlong.dto.response;
 
+import com.fasterxml.jackson.annotation.JsonInclude;
+
+@JsonInclude(JsonInclude.Include.NON_NULL)
 public class PetResponse {
     private Long id;
     private String name;

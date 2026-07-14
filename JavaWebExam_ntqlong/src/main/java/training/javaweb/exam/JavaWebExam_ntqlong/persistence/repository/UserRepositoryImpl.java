@@ -6,6 +6,8 @@ import training.javaweb.exam.JavaWebExam_ntqlong.model.User;
 import training.javaweb.exam.JavaWebExam_ntqlong.persistence.mapper.UserMapper;
 import training.javaweb.exam.JavaWebExam_ntqlong.repository.UserRepository;
 
+import java.util.Optional;
+
 @Repository
 public class UserRepositoryImpl implements UserRepository {
     @Autowired
@@ -25,5 +27,10 @@ public class UserRepositoryImpl implements UserRepository {
     @Override
     public void deleteByOwnerId(Long ownerId) {
         userMapper.deleteByOwnerId(ownerId);
+    }
+
+    @Override
+    public Optional<User> findById(Long id) {
+        return userMapper.findById(id);
     }
 }
