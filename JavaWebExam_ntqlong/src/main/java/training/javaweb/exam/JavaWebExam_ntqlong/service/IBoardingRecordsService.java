@@ -1,5 +1,6 @@
 package training.javaweb.exam.JavaWebExam_ntqlong.service;
 
+import org.springframework.security.core.Authentication;
 import training.javaweb.exam.JavaWebExam_ntqlong.dto.request.BoardingRecordRequest;
 import training.javaweb.exam.JavaWebExam_ntqlong.dto.response.BoardingDetailResponse;
 import training.javaweb.exam.JavaWebExam_ntqlong.dto.response.BoardingRecordResponse;
@@ -15,5 +16,5 @@ public interface IBoardingRecordsService {
 
      List<BoardingRecordResponse> searchRecords(String status, Long petId, Long ownerId, LocalDate fromDate, LocalDate toDate);
 
-     List<BoardingRecordResponse> getCustomerRecords(Long userId, String status);
+     List<BoardingRecordResponse> getCustomerRecords(Authentication authentication, String status);
 }

@@ -23,9 +23,16 @@ Branch: java-web/exam
 - **Đã làm:** Hoàn thành cơ bản 2 modules BoardingRecord và CareNote service
 - **Khó khăn:** Không đủ thông tin để tính totalFee
 - **Cách giải quyết:** Thêm cột trong boarding_records
-- **Commit:** `[Day 01] ...`
+- **Commit:** `[Day 02] refs #27889 - [Training][Nguyen Tran Quang Long] Spring Boot Build BoardingRecordService and CareNoteService. Add 2 columns to boarding_records table.`
 - **Ref mục Quyết định thiết kế (nếu có):** 2.1
 
+### Day 3 — 15/07
+
+- **Đã làm:** Tiếp tục với hoàn thiện 3 modules cuối theo đề cho phần Backend (BoardingRecord, CareNote và Report). Cấu hình security và phân quyền các API hiện có.
+- **Khó khăn:** Phân bố cho API thú cưng (E1) Việc tính percentage đang phân vân là tính ở Service hay DB
+- **Cách giải quyết:** Quyết định tính ở Service có thể handle được lỗi chia số cho 0 khi chưa có pet nào 1 cách dễ dàng hơn.
+- **Commit:** `[Day 03] refs #27889 - [Training][Nguyen Tran Quang Long] Spring Boot Continue 3 modules BoardingRecords,CareNote and Report. Apply Spring security with authorization (ROLE_ADMIN, ROLE_CUSTOMER)`
+- **Ref mục Quyết định thiết kế (nếu có):** 
 ---
 
 ## 2. Quyết định thiết kế (các phần đề không đặc tả đầy đủ)
@@ -40,7 +47,7 @@ Branch: java-web/exam
 - **Lý do chọn:** Sau khi thêm mới có đầy đủ dữ kiện để tính toán theo logic nghiệp vụ của đề
 - **Thay đổi schema (nếu có):** Bảng boarding_records: thêm 2 cột expected_check_out_date và price_per_day
 
-### 2.2 [Vấn đề]
+
 
 ---
 

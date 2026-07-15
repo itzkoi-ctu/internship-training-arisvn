@@ -1,5 +1,6 @@
 package training.javaweb.exam.JavaWebExam_ntqlong.service;
 
+import org.springframework.security.core.Authentication;
 import org.springframework.stereotype.Service;
 import training.javaweb.exam.JavaWebExam_ntqlong.dto.request.PetRequest;
 import training.javaweb.exam.JavaWebExam_ntqlong.dto.response.CustomerPetResponse;
@@ -20,5 +21,5 @@ public interface IPetService {
     List<PetResponse> filterByType(String type);
 
     List<PetResponse> findByOwnerId(Long id);
-    List<CustomerPetResponse> findCustomerPetsWithStatus(Long ownerId);
+    List<CustomerPetResponse> findCustomerPetsWithStatus(Authentication authentication);
 }

@@ -14,4 +14,6 @@ public interface UserMapper {
     void deleteByOwnerId(@Param("ownerId") Long ownerId);
 
     Optional<User> findById(Long id);
+
+    Optional<User> findByUsername(String username);
 }

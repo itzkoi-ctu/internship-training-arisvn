@@ -17,8 +17,17 @@
         FROM users
         WHERE id = #{id}
     </select>
+    <select id="findByUsername" resultType="training.javaweb.exam.JavaWebExam_ntqlong.model.User">
+        SELECT
+        id,
+        owner_id AS ownerId,
+        role,
+        username,
+        password
+        FROM users
+        WHERE username = #{username}
+    </select>
 
-    <!-- Insert user với các trường bắt buộc, lấy lại ID tự tăng[cite: 1] -->
     <insert id="insert" useGeneratedKeys="true" keyProperty="id"
             parameterType="training.javaweb.exam.JavaWebExam_ntqlong.model.User">
         INSERT INTO users (username, password, role, owner_id, enabled)

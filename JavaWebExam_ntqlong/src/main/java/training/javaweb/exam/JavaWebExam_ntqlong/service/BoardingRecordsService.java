@@ -3,6 +3,7 @@ package training.javaweb.exam.JavaWebExam_ntqlong.service;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.security.core.Authentication;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 import training.javaweb.exam.JavaWebExam_ntqlong.dto.request.BoardingRecordRequest;
@@ -18,6 +19,7 @@ import training.javaweb.exam.JavaWebExam_ntqlong.model.User;
 import training.javaweb.exam.JavaWebExam_ntqlong.repository.BoardingRecordsRepository;
 import training.javaweb.exam.JavaWebExam_ntqlong.repository.PetRepository;
 import training.javaweb.exam.JavaWebExam_ntqlong.repository.UserRepository;
+import training.javaweb.exam.JavaWebExam_ntqlong.security.CustomUserDetail;
 
 import java.time.LocalDate;
 import java.time.temporal.ChronoUnit;
@@ -127,11 +129,14 @@ public class BoardingRecordsService implements IBoardingRecordsService {
     }
 
     @Override
-    public List<BoardingRecordResponse> getCustomerRecords(Long userId, String status) {
+    public List<BoardingRecordResponse> getCustomerRecords(Authentication authentication, String status) {
+        CustomUserDetail userDetail = (CustomUserDetail) authentication.getPrincipal();
+        Long userId = null;
+        if(userDetail != null) {
+            userId = userDetail.getId();
+        }
         User user = userRepository.findById(userId)
                 .orElseThrow(() -> new NoSuchElementException("Không tìm thấy user"));
-        log.info("userId: "+ user.getOwnerId());
-
         return boardingRecordsRepository.searchBoardingRecords(status,null, user.getOwnerId(),null, null)
                 .stream()
                 .map(this::mapToResponse)

@@ -3,6 +3,7 @@ package training.javaweb.exam.JavaWebExam_ntqlong.service;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.security.core.Authentication;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 import training.javaweb.exam.JavaWebExam_ntqlong.dto.request.PetRequest;
@@ -12,10 +13,13 @@ import training.javaweb.exam.JavaWebExam_ntqlong.dto.response.PetDetailResponse;
 import training.javaweb.exam.JavaWebExam_ntqlong.dto.response.PetResponse;
 import training.javaweb.exam.JavaWebExam_ntqlong.model.Owner;
 import training.javaweb.exam.JavaWebExam_ntqlong.model.Pet;
+import training.javaweb.exam.JavaWebExam_ntqlong.model.User;
 import training.javaweb.exam.JavaWebExam_ntqlong.persistence.mapper.PetMapper;
 import training.javaweb.exam.JavaWebExam_ntqlong.repository.BoardingRecordsRepository;
 import training.javaweb.exam.JavaWebExam_ntqlong.repository.OwnerRepository;
 import training.javaweb.exam.JavaWebExam_ntqlong.repository.PetRepository;
+import training.javaweb.exam.JavaWebExam_ntqlong.repository.UserRepository;
+import training.javaweb.exam.JavaWebExam_ntqlong.security.CustomUserDetail;
 
 import java.util.List;
 import java.util.NoSuchElementException;
@@ -34,6 +38,9 @@ public class PetService implements IPetService {
     @Autowired
     private BoardingRecordsRepository  boardingRecordsRepository;
 
+    @Autowired
+    private UserRepository userRepository;
+
 
     @Override
     @Transactional
@@ -43,7 +50,7 @@ public class PetService implements IPetService {
 
         Pet pet = new Pet();
         pet.setName(request.getName());
-        pet.setType(request.getType());
+        pet.setType(request.getType().getValue());
         pet.setBreed(request.getBreed());
         pet.setAge(request.getAge());
         pet.setWeight(request.getWeight());
@@ -98,11 +105,8 @@ public class PetService implements IPetService {
             pet.setOwnerId(owner.getId());
         }
 
-
-
-
         pet.setName(request.getName());
-        pet.setType(request.getType());
+        pet.setType(request.getType().getValue());
         pet.setBreed(request.getBreed());
         pet.setAge(request.getAge());
         pet.setWeight(request.getWeight());
@@ -147,7 +151,19 @@ public class PetService implements IPetService {
     }
 
     @Override
-    public List<CustomerPetResponse> findCustomerPetsWithStatus(Long ownerId) {
-        return petRepository.findCustomerPetWithStatus(ownerId);
+    public List<CustomerPetResponse> findCustomerPetsWithStatus(Authentication authentication) {
+        CustomUserDetail customUserDetail = (CustomUserDetail) authentication.getPrincipal();
+        Long userId = null;
+        if(customUserDetail != null) {
+            userId = customUserDetail.getId();
+        }
+
+        User user = userRepository.findById(userId)
+                .orElseThrow(() -> new NoSuchElementException("Không tồn tại người dùng"));
+        if(user.getOwnerId() != null){
+            return petRepository.findCustomerPetWithStatus(user.getOwnerId());
+        }else {
+            throw new  IllegalStateException("Tài khoản hiện tại không gán với chủ nuôi nào");
+        }
     }
 }

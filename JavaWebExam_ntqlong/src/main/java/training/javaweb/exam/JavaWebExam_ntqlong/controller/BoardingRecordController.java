@@ -5,6 +5,7 @@ import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.format.annotation.DateTimeFormat;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
+import org.springframework.security.core.Authentication;
 import org.springframework.web.bind.annotation.*;
 import training.javaweb.exam.JavaWebExam_ntqlong.dto.request.BoardingRecordRequest;
 import training.javaweb.exam.JavaWebExam_ntqlong.dto.response.ApiResponse;
@@ -48,12 +49,11 @@ public class BoardingRecordController {
 
     }
 
-    //tạm thời id lấy từ path, thêm security sẽ lấy từ authentication
-    @GetMapping("/customer/{userId}/boarding")
+    @GetMapping("/customer/boarding")
     public ResponseEntity<ApiResponse> getCustomerBoardingHistory(
-            @PathVariable Long userId,
+            Authentication authentication,
             @RequestParam(required = false) String status
     ) {
-        return ResponseEntity.ok(new ApiResponse<>(HttpStatus.OK.value(), "Lấy lịch sử phiếu gửi thành công", boardingRecordsService.getCustomerRecords(userId, status)));
+        return ResponseEntity.ok(new ApiResponse<>(HttpStatus.OK.value(), "Lấy lịch sử phiếu gửi thành công", boardingRecordsService.getCustomerRecords(authentication, status)));
     }
 }

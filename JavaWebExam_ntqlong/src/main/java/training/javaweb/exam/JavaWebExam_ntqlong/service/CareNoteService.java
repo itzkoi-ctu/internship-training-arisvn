@@ -4,6 +4,7 @@ import com.sun.jdi.LongValue;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.security.core.Authentication;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 import training.javaweb.exam.JavaWebExam_ntqlong.dto.request.CareNoteRequest;
@@ -16,6 +17,7 @@ import training.javaweb.exam.JavaWebExam_ntqlong.repository.BoardingRecordsRepos
 import training.javaweb.exam.JavaWebExam_ntqlong.repository.CareNoteRepository;
 import training.javaweb.exam.JavaWebExam_ntqlong.repository.PetRepository;
 import training.javaweb.exam.JavaWebExam_ntqlong.repository.UserRepository;
+import training.javaweb.exam.JavaWebExam_ntqlong.security.CustomUserDetail;
 
 import java.util.List;
 import java.util.NoSuchElementException;
@@ -61,7 +63,15 @@ public class CareNoteService implements ICareNoteService {
     }
 
     @Override
-    public List<CareNoteResponse> findByBoardingRecordIdForCustomer(Long userId, Long recordId) {
+    public List<CareNoteResponse> findByBoardingRecordIdForCustomer(Authentication authentication, Long recordId) {
+        CustomUserDetail  customUserDetail = (CustomUserDetail) authentication.getPrincipal();
+        Long userId = null;
+        if(customUserDetail != null) {
+            userId = customUserDetail.getId();
+        }
+
+
+
         User user = userRepository.findById(userId)
                 .orElseThrow(() -> new NoSuchElementException("Không tìm thấy user hiện tại"));
 
@@ -72,8 +82,6 @@ public class CareNoteService implements ICareNoteService {
         Pet pet = petRepository.findById(record.getPetId())
                 .orElseThrow((() -> new NoSuchElementException("Không tìm thấy thú cưng tương ứng với phiếu gửi")));
 
-
-        log.info("===user-owner "+user.getOwnerId()+" pet---owner " + pet.getOwnerId());
         if(!pet.getOwnerId().equals(user.getOwnerId())){
             throw new IllegalStateException("Bạn không có quyền xem ghi chú của phiếu gửi này");
         }

@@ -1,0 +1,396 @@
+<!DOCTYPE html>
+<html lang="vi">
+
+<head>
+    <meta charset="UTF-8">
+    <title>Login</title>
+
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: Arial, sans-serif;
+        }
+
+        body {
+            min-height: 100vh;
+            background: linear-gradient(135deg,
+            #1b4332 0%,
+            #2d6a4f 55%,
+            #40916c 100%);
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            padding: 20px;
+        }
+
+        .container {
+            width: 100%;
+            max-width: 420px;
+            background: #fff;
+            border-radius: 18px;
+            padding: 32px;
+            box-shadow: 0 15px 40px rgba(0, 0, 0, .15);
+        }
+
+        h2 {
+            text-align: center;
+            margin-bottom: 20px;
+            color: #1b4332;
+        }
+
+        .logo {
+            font-size: 48px;
+            text-align: center;
+            margin-bottom: 10px;
+        }
+
+        h1 {
+            text-align: center;
+            color: #1b4332;
+            margin-bottom: 6px;
+        }
+
+        .subtitle {
+            text-align: center;
+            color: #6b7280;
+            margin-bottom: 30px;
+        }
+
+        form {
+            display: flex;
+            flex-direction: column;
+            gap: 12px;
+            margin-bottom: 25px;
+        }
+
+        input {
+            width: 100%;
+            padding: 14px 16px;
+            border: 1px solid #d9d9d9;
+            border-radius: 10px;
+            outline: none;
+            transition: .2s;
+        }
+
+        input:focus {
+            border-color: #2d6a4f;
+            box-shadow: 0 0 0 3px rgba(45, 106, 79, .18);
+        }
+
+        button {
+            width: 100%;
+            padding: 14px;
+            border: none;
+            border-radius: 10px;
+            background: #2d6a4f;
+            color: #fff;
+            font-size: 16px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: .2s;
+        }
+
+        button:hover {
+            background: #1b4332;
+            transform: translateY(-1px);
+        }
+
+        button:hover {
+            background: #0868a8;
+        }
+
+        .error {
+            display: none;
+            padding: 12px;
+            margin-bottom: 18px;
+            border-radius: 10px;
+            background: #fff1f1;
+            color: #d00000;
+            border: 1px solid #ffc8c8;
+        }
+
+        .divider {
+            display: flex;
+            align-items: center;
+            margin: 24px 0;
+            color: #777;
+        }
+
+        .divider::before,
+        .divider::after {
+            content: "";
+            flex: 1;
+            height: 1px;
+            background: #ddd;
+        }
+
+        .divider span {
+            padding: 0 12px;
+        }
+
+        .register-box {
+            text-align: center;
+        }
+
+        .register-box p {
+            margin-bottom: 12px;
+            color: #666;
+        }
+
+        .btn-outline {
+            background: white;
+            color: #2d6a4f;
+            border: 2px solid #2d6a4f;
+        }
+
+        .btn-outline:hover {
+            background: #2d6a4f;
+            color: white;
+        }
+
+        .modal-overlay {
+            position: fixed;
+            inset: 0;
+            background: rgba(0, 0, 0, .45);
+
+            display: none;
+
+            justify-content: center;
+            align-items: center;
+
+            padding: 20px;
+
+            z-index: 1000;
+        }
+
+        .modal {
+            width: 100%;
+            max-width: 420px;
+
+            background: white;
+
+            border-radius: 18px;
+            border-top: 5px solid #2d6a4f;
+
+            padding: 30px;
+
+            position: relative;
+
+            animation: show .25s ease;
+        }
+
+        .close-btn {
+            position: absolute;
+
+            top: 15px;
+            right: 15px;
+
+            width: 36px;
+            height: 36px;
+
+            border: none;
+            border-radius: 50%;
+
+            background: #edf5ef;
+            color: #1b4332;
+
+            cursor: pointer;
+        }
+
+        .close-btn:hover {
+            background: #d8f3dc;
+        }
+
+        @keyframes show {
+
+            from {
+                opacity: 0;
+                transform: translateY(-15px);
+            }
+
+            to {
+                opacity: 1;
+                transform: none;
+            }
+        }
+
+        @media (max-width:480px) {
+
+            body {
+                padding: 16px;
+            }
+
+            .container {
+                padding: 24px;
+            }
+
+            h2 {
+                font-size: 24px;
+            }
+        }
+    </style>
+
+</head>
+
+<body>
+
+<div class="container">
+    <div class="logo">🌿</div>
+    <h1>Plant</h1>
+
+    <h2>Đăng nhập</h2>
+
+    <div class="error" id="loginError">
+
+    </div>
+
+    <form id="loginForm" method="post" action="/login">
+
+        <input type="text" name="username" placeholder="Tên đăng nhập" required>
+
+        <input type="password" name="password" placeholder="Mật khẩu" required>
+
+        <button type="submit">
+            Đăng nhập
+        </button>
+
+    </form>
+
+    <div class="register-box">
+        <p>Chưa có tài khoản?</p>
+
+        <button type="button" id="openRegisterModal" class="btn-outline">
+            Đăng ký
+        </button>
+    </div>
+
+</div>
+
+<div class="modal-overlay" id="registerModal">
+
+    <div class="modal">
+
+        <button class="close-btn" id="closeRegisterModal">
+            ✕
+        </button>
+
+        <h2>Đăng ký</h2>
+
+        <form id="registerForm">
+
+            <input type="text" name="username" placeholder="Username" required>
+
+
+            <input type="password" name="password" placeholder="Mật khẩu" required>
+
+            <button type="submit">
+                Tạo tài khoản
+            </button>
+
+        </form>
+
+    </div>
+
+</div>
+
+
+
+<script>
+    document.addEventListener("DOMContentLoaded", () => {
+
+        const urlParams = new URLSearchParams(window.location.search);
+        const loginError = document.getElementById('loginError');
+        if (urlParams.has('error')) {
+            loginError.style.display = 'block';
+            loginError.textContent = 'Tên đăng nhập hoặc mật khẩu không đúng!';
+        }
+
+
+        const registerModal = document.getElementById('registerModal');
+        const btnOpen = document.getElementById('openRegisterModal');
+        const btnClose = document.getElementById('closeRegisterModal');
+
+        // Mở Modal
+        btnOpen.addEventListener('click', () => {
+            registerModal.style.display = 'flex';
+        });
+
+        // Đóng Modal khi bấm nút X
+        btnClose.addEventListener('click', () => {
+            registerModal.style.display = 'none';
+        });
+
+        // Đóng Modal khi click ra ngoài vùng form trắng
+        registerModal.addEventListener('click', (e) => {
+            if (e.target === registerModal) {
+                registerModal.style.display = 'none';
+            }
+        });
+
+
+        const registerForm = document.getElementById('registerForm');
+
+        registerForm.addEventListener('submit', async (e) => {
+            e.preventDefault(); // Ngăn trình duyệt load lại trang
+
+            // Lấy dữ liệu từ các ô input
+            const username = registerForm.elements['username'].value.trim();
+            const password = registerForm.elements['password'].value;
+            const submitBtn = registerForm.querySelector('button[type="submit"]');
+
+            submitBtn.disabled = true;
+            submitBtn.textContent = 'Đang xử lý...';
+
+            const requestBody = {
+                username: username, // Dùng email làm tên đăng nhập
+                password: password
+            };
+
+            try {
+                const response = await fetch('http://localhost:8086/api/auth/register', {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json'
+                    },
+                    body: JSON.stringify(requestBody)
+                });
+
+                const result = await response.json();
+
+                if (result.status === 201) {
+                    alert('🎉 Đăng ký thành công! Vui lòng đăng nhập.');
+
+                    // Đóng modal và xóa trắng form
+                    registerModal.style.display = 'none';
+                    registerForm.reset();
+
+                    document.querySelector('#loginForm input[name="username"]').value = username;
+                    document.querySelector('#loginForm input[name="password"]').focus();
+                    loginError.style.display = 'none';
+                }
+                else if (result.status === 409) {
+                    alert('❌ ' + (`Username ${requestBody.username}  đã tồn tại. Vui lòng chọn username khác.`));
+
+                }
+                else {
+                    alert('❌ ' + (result.message || 'Đăng ký thất bại. Vui lòng thử lại.'));
+                }
+            } catch (error) {
+                console.error("Lỗi gọi API:", error);
+                alert('❌ Không thể kết nối đến máy chủ.');
+            } finally {
+                // Mở khóa lại nút bấm
+                submitBtn.disabled = false;
+                submitBtn.textContent = 'Tạo tài khoản';
+            }
+        });
+    });
+</script>
+</body>
+
+</html>
+</body>
+
+</html>

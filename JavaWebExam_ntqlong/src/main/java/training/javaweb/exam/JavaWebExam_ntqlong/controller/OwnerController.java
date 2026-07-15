@@ -11,7 +11,7 @@ import training.javaweb.exam.JavaWebExam_ntqlong.dto.response.ApiResponse;
 import training.javaweb.exam.JavaWebExam_ntqlong.service.IOwnerService;
 
 @RestController
-@RequestMapping("${api.prefix}/admin/owners")
+@RequestMapping("${api.prefix}/owners")
 public class OwnerController {
     @Autowired
     private IOwnerService ownerService;

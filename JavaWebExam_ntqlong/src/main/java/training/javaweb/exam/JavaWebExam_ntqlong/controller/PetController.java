@@ -7,9 +7,11 @@ import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
+import org.springframework.security.core.Authentication;
 import org.springframework.web.bind.annotation.*;
 import training.javaweb.exam.JavaWebExam_ntqlong.dto.request.PetRequest;
 import training.javaweb.exam.JavaWebExam_ntqlong.dto.response.ApiResponse;
+import training.javaweb.exam.JavaWebExam_ntqlong.security.CustomUserDetail;
 import training.javaweb.exam.JavaWebExam_ntqlong.service.IPetService;
 
 @RestController
@@ -32,7 +34,6 @@ public class PetController {
 
     @GetMapping("/admin/{id}")
     public ResponseEntity<ApiResponse> getPetById(@PathVariable Long id){
-        log.info("===SV="+ id);
         return ResponseEntity.ok(new ApiResponse(HttpStatus.OK.value(), "Lấy thông tin thú cưng thành công", petService.findById(id)));
     }
 
@@ -53,13 +54,14 @@ public class PetController {
         return ResponseEntity.ok(new ApiResponse(HttpStatus.OK.value(),  "Lấy thú cưng thành công", petService.filterByType(type)));
     }
 
-    @GetMapping("/admin/{id}/owner")
-    public ResponseEntity<ApiResponse> getByOwner(@PathVariable Long id){
-        return ResponseEntity.ok(new ApiResponse(HttpStatus.OK.value(), "Lấy danh sách thú cưng thành công", petService.findByOwnerId(id)));
+    @GetMapping("/admin/{ownerId}/owner")
+    public ResponseEntity<ApiResponse> getByOwner(@PathVariable Long ownerId){
+        return ResponseEntity.ok(new ApiResponse(HttpStatus.OK.value(), "Lấy danh sách thú cưng thành công", petService.findByOwnerId(ownerId)));
     }
 
-    @GetMapping("/{id}/my-pets")
-    public ResponseEntity<ApiResponse> getMyPets(@PathVariable Long id){
-        return ResponseEntity.ok(new ApiResponse<>(HttpStatus.OK.value(), "Lấy danh sách thú cưng thành công", petService.findCustomerPetsWithStatus(id)));
+
+    @GetMapping("/customer/my-pets")
+    public ResponseEntity<ApiResponse> getMyPets(Authentication authentication){
+        return ResponseEntity.ok(new ApiResponse<>(HttpStatus.OK.value(), "Lấy danh sách thú cưng thành công", petService.findCustomerPetsWithStatus(authentication)));
     }
 }

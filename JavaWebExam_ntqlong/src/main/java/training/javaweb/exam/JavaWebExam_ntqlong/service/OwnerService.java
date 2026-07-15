@@ -1,6 +1,7 @@
 package training.javaweb.exam.JavaWebExam_ntqlong.service;
 
 import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 import training.javaweb.exam.JavaWebExam_ntqlong.dto.request.OwnerRequest;
@@ -27,6 +28,8 @@ public class OwnerService implements IOwnerService {
     private UserRepository userRepository;
     @Autowired
     private PetRepository petRepository;
+    @Autowired
+    private PasswordEncoder passwordEncoder;
 
 
     @Override
@@ -100,8 +103,9 @@ public class OwnerService implements IOwnerService {
     @Transactional
     public void createCustomerAccount(Long ownerId, UserCreateRequest request) {
         Owner owner = ownerRepository.findById(ownerId)
-                .orElseThrow(() ->  new NoSuchElementException("Không tìm thấy owner có id "+ ownerId));
-        //them check exists user
+                .orElseThrow(() ->  new NoSuchElementException("Không tìm thấy chủ nuôi"));
+        //them check existsUser
+
 
         User user = new User();
         user.setOwnerId(ownerId);
@@ -111,7 +115,7 @@ public class OwnerService implements IOwnerService {
             user.setUsername(request.getUsername());
         }
 
-        user.setPassword(request.getPassword());
+        user.setPassword(passwordEncoder.encode(request.getPassword()));
         user.setRole(Role.ROLE_CUSTOMER.name());
         user.setEnabled(true);
         userRepository.insert(user);

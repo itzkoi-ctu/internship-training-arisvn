@@ -3,11 +3,11 @@
 -- Java Web Exam
 -- ================================================================
 
-CREATE DATABASE IF NOT EXISTS pet_boarding
+CREATE DATABASE IF NOT EXISTS pet_boarding_ntqlong
     CHARACTER SET utf8mb4
     COLLATE utf8mb4_unicode_ci;
 
-USE pet_boarding;
+USE pet_boarding_ntqlong;
 
 -- ================================================================
 -- TABLE: owners
@@ -196,3 +196,18 @@ INSERT INTO users (id, username, password, role, owner_id) VALUES
 --              username=0912345678    / password=Test@1234  (Trần Thị Bình)
 --              username=0956789012    / password=Test@1234  (Võ Thị Phương)
 -- ================================================================
+
+
+-- Thêm cột vào bảng boarding_records
+ALTER TABLE boarding_records 
+ADD COLUMN expected_check_out_date DATE AFTER check_in_date,
+ADD COLUMN price_per_day BIGINT AFTER expected_check_out_date;
+
+UPDATE boarding_records 
+SET expected_check_out_date = COALESCE(actual_check_out, DATE_ADD(check_in_date, INTERVAL 7 DAY)),
+    price_per_day = 150000
+WHERE id > 0;
+
+ALTER TABLE boarding_records 
+MODIFY COLUMN expected_check_out_date DATE NOT NULL,
+MODIFY COLUMN price_per_day BIGINT NOT NULL;

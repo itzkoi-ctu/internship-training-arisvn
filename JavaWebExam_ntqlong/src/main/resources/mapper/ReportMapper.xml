@@ -1,0 +1,60 @@
+<?xml version="1.0" encoding="UTF-8"?>
+
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "https://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="training.javaweb.exam.JavaWebExam_ntqlong.persistence.mapper.ReportMapper">
+
+    <select id="countTotalOwners" resultType="java.lang.Long">
+        SELECT COUNT(id) from owners
+    </select>
+    <select id="countTotalPets" resultType="java.lang.Long">
+        SELECT COUNT(id) from pets
+
+    </select>
+    <select id="countCurrentBoardings" resultType="java.lang.Long">
+        SELECT COUNT(id) FROM boarding_records
+        WHERE status = 'BOARDING'
+    </select>
+    <select id="countTotalCareNotes" resultType="java.lang.Long">
+        SELECT count(id) FROM care_notes
+    </select>
+    <select id="sumRevenueByYear" resultType="java.lang.Long">
+        SELECT SUM(total_fee) FROM boarding_records
+        WHERE status = 'RETURNED'
+            AND YEAR(actual_check_out) = #{year}
+    </select>
+    <select id="getPetDistribution" resultType="java.util.Map">
+        SELECT type, count(id) AS count
+        FROM pets
+        GROUP BY type
+    </select>
+    <select id="getTopBoardingPet"
+            resultType="training.javaweb.exam.JavaWebExam_ntqlong.dto.response.TopPetResponse">
+        SELECT p.id AS petId, p.name AS petName, p.type, p.breed, COUNT(br.id) AS totalBoardings
+        FROM pets p
+        JOIN boarding_records br ON p.id = br.pet_id
+        GROUP BY p.id
+        ORDER BY totalBoardings DESC, p. created_at ASC
+        LIMIT 1
+    </select>
+    <select id="getRevenueReport" resultType="java.util.Map">
+        SELECT
+            <choose>
+                <when test="groupBy == 'month'" >
+                    MONTH(actual_check_out) AS period,
+                </when>
+                <otherwise>
+                    QUARTER(actual_check_out) AS period,
+                </otherwise>
+
+
+            </choose>
+        SUM(total_fee) AS totalRevenue
+        FROM boarding_records
+        WHERE status = 'RETURNED'
+        AND YEAR(actual_check_out) = #{year}
+        GROUP BY period
+        ORDER By period ASC
+    </select>
+
+
+</mapper>

@@ -33,4 +33,9 @@ public class UserRepositoryImpl implements UserRepository {
     public Optional<User> findById(Long id) {
         return userMapper.findById(id);
     }
+
+    @Override
+    public Optional<User> findByUsername(String username) {
+        return userMapper.findByUsername(username);
+    }
 }

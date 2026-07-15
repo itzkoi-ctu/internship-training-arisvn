@@ -2,12 +2,13 @@ package training.javaweb.exam.JavaWebExam_ntqlong.dto.request;
 
 import jakarta.validation.constraints.NotBlank;
 import jakarta.validation.constraints.NotNull;
+import training.javaweb.exam.JavaWebExam_ntqlong.enums.PetType;
 
 public class PetRequest {
     @NotBlank(message = "Tên thú cưng không được để trống")
     private String name;
     @NotNull(message = "Loại thú cưng không được để trống")
-    private String type;
+    private PetType type;
     @NotNull(message = "Giống thú cưng không được để trống")
     private String breed;
     private Double weight;
@@ -23,11 +24,11 @@ public class PetRequest {
         this.name = name;
     }
 
-    public String getType() {
+    public PetType getType() {
         return type;
     }
 
-    public void setType(String type) {
+    public void setType(PetType type) {
         this.type = type;
     }
 
