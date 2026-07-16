@@ -7,10 +7,7 @@ import org.springframework.security.core.Authentication;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 import training.javaweb.exam.JavaWebExam_ntqlong.dto.request.BoardingRecordRequest;
-import training.javaweb.exam.JavaWebExam_ntqlong.dto.response.BoardingDetailResponse;
-import training.javaweb.exam.JavaWebExam_ntqlong.dto.response.BoardingRecordResponse;
-import training.javaweb.exam.JavaWebExam_ntqlong.dto.response.CareNoteResponse;
-import training.javaweb.exam.JavaWebExam_ntqlong.dto.response.PetDetailResponse;
+import training.javaweb.exam.JavaWebExam_ntqlong.dto.response.*;
 import training.javaweb.exam.JavaWebExam_ntqlong.enums.RecordStatus;
 import training.javaweb.exam.JavaWebExam_ntqlong.model.BoardingRecord;
 import training.javaweb.exam.JavaWebExam_ntqlong.model.Pet;
@@ -121,11 +118,19 @@ public class BoardingRecordsService implements IBoardingRecordsService {
     }
 
     @Override
-    public List<BoardingRecordResponse> searchRecords(String status, Long petId, Long ownerId, LocalDate fromDate, LocalDate toDate) {
-        return boardingRecordsRepository.searchBoardingRecords(status, petId, ownerId, fromDate, toDate)
-                .stream()
-                .map(this::mapToResponse)
-                .collect(Collectors.toList());
+    public PageResponse<BoardingRecordResponse> searchRecords(String status, String keyword, LocalDate fromDate, LocalDate toDate, int page, int size) {
+
+        int offset = (page - 1) * size;
+        int totalElements = boardingRecordsRepository.countBoardingRecords(status, keyword, fromDate, toDate);
+        List<BoardingRecordResponse> items = new ArrayList<>();
+        if (totalElements > 0) {
+            items = boardingRecordsRepository.searchBoardingRecords(status, keyword, fromDate, toDate, size, offset)
+                    .stream()
+                    .map(this::mapToResponse)
+                    .collect(Collectors.toList());
+        }
+        int totalPages = (int) Math.ceil((double) totalElements / size);
+        return new PageResponse<>(items, page, totalPages, totalElements, size);
     }
 
     @Override
@@ -137,14 +142,16 @@ public class BoardingRecordsService implements IBoardingRecordsService {
         }
         User user = userRepository.findById(userId)
                 .orElseThrow(() -> new NoSuchElementException("Không tìm thấy user"));
-        return boardingRecordsRepository.searchBoardingRecords(status,null, user.getOwnerId(),null, null)
+        return boardingRecordsRepository.searchBoardingRecords(status,null,null, null, 1, 5)
                 .stream()
                 .map(this::mapToResponse)
                 .collect(Collectors.toList());
     }
 
     private BoardingRecordResponse mapToResponse(BoardingRecord boardingRecord) {
+
         BoardingRecordResponse boardingRecordResponse = new BoardingRecordResponse();
+        boardingRecordResponse.setPetName(boardingRecord.getPetName());
         boardingRecordResponse.setId(boardingRecord.getId());
         boardingRecordResponse.setPetId(boardingRecord.getPetId());
         boardingRecordResponse.setStatus(boardingRecord.getStatus());
@@ -154,6 +161,7 @@ public class BoardingRecordsService implements IBoardingRecordsService {
         boardingRecordResponse.setLateFee(boardingRecord.getLateFee());
         boardingRecordResponse.setBaseFee(boardingRecord.getBaseFee());
         boardingRecordResponse.setCreatedAt(boardingRecord.getCreatedAt());
+        boardingRecordResponse.setOwnerName(boardingRecord.getOwnerName());
         boardingRecordResponse.setNotes(boardingRecord.getNotes());
         boardingRecordResponse.setActualCheckOut(boardingRecord.getActualCheckOut());
         return boardingRecordResponse;

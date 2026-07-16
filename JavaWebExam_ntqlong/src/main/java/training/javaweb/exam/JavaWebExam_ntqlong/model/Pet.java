@@ -12,6 +12,7 @@ public class Pet {
     private Double weight;
     private String imageUrl;
     private Long ownerId;
+    private String ownerName;
     private LocalDate createdDate;
 
     public Pet() {}
@@ -26,6 +27,15 @@ public class Pet {
         this.imageUrl = imageUrl;
         this.ownerId = ownerId;
         this.createdDate = createdDate;
+    }
+
+
+    public String getOwnerName() {
+        return ownerName;
+    }
+
+    public void setOwnerName(String ownerName) {
+        this.ownerName = ownerName;
     }
 
     public Long getId() {

@@ -17,12 +17,18 @@ public interface BoardingRecordMapper {
     void update(BoardingRecord record);
 
     boolean existsByPetIdAndStatus(@Param("petId") Long petId, @Param("status") String status);
+    int countBoardingRecords(@Param("status") String status,
+                             @Param("keyword") String keyword,
 
+                             @Param("fromDate") LocalDate fromDate,
+                             @Param("toDate") LocalDate toDate);
     List<BoardingRecord> searchBoardingRecords(
             @Param("status") String status,
-            @Param("petId") Long petId,
-            @Param("ownerId") Long ownerId,
+            @Param("keyword") String keyword,
+
             @Param("fromDate") LocalDate fromDate,
-            @Param("toDate") LocalDate toDate
+            @Param("toDate") LocalDate toDate,
+            @Param("limit") int limit,
+            @Param("offset") int offset
     );
 }

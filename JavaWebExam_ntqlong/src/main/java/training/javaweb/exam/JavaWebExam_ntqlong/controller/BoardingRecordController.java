@@ -15,7 +15,6 @@ import java.time.LocalDate;
 
 @RestController
 @RequestMapping("${api.prefix}/boardings")
-
 public class BoardingRecordController {
     @Autowired
     private IBoardingRecordsService boardingRecordsService;
@@ -39,13 +38,14 @@ public class BoardingRecordController {
     @GetMapping("/admin/search")
     public ResponseEntity<ApiResponse> searchRecord(
             @RequestParam(required = false) String status,
-            @RequestParam(required = false) Long petId,
-            @RequestParam(required = false) Long ownerId,
+            @RequestParam(required = false) String keyword,
             @RequestParam(required = false) @DateTimeFormat(iso = DateTimeFormat.ISO.DATE) LocalDate fromDate,
-            @RequestParam(required = false) @DateTimeFormat(iso = DateTimeFormat.ISO.DATE) LocalDate toDate
+            @RequestParam(required = false) @DateTimeFormat(iso = DateTimeFormat.ISO.DATE) LocalDate toDate,
+            @RequestParam(required = true, defaultValue = "1") int page,
+            @RequestParam(required = true, defaultValue = "5") int size
 
     ) {
-        return ResponseEntity.ok(new ApiResponse<>(HttpStatus.OK.value(), "Lấy danh sách phiếu gửi thành công", boardingRecordsService.searchRecords(status, petId, ownerId, fromDate, toDate)));
+        return ResponseEntity.ok(new ApiResponse<>(HttpStatus.OK.value(), "Lấy danh sách phiếu gửi thành công", boardingRecordsService.searchRecords(status, keyword, fromDate, toDate, page, size)));
 
     }
 

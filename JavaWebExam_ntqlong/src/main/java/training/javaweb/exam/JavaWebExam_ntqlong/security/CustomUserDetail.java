@@ -31,12 +31,10 @@ public class CustomUserDetail implements UserDetails
 
     public static CustomUserDetail buildUserDetails(User user){
         List<GrantedAuthority> authorities = new ArrayList<GrantedAuthority>();
-        log.info("User {} has been created", user.getUsername(), user.getPassword(), user.getRole());
 
         authorities.add(new SimpleGrantedAuthority(user.getRole()));
         if(!authorities.isEmpty()){
             for(GrantedAuthority grantedAuthority : authorities){
-                log.info("User {} has been created", grantedAuthority.getAuthority());
             }
         }
 

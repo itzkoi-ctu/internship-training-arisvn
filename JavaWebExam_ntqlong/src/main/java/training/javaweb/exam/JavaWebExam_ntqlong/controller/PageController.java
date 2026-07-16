@@ -9,4 +9,9 @@ public class PageController {
     public String loginPage(){
         return "forward:/login.html";
     }
+
+    @GetMapping("/manage")
+    public String managePage(){
+        return "forward:/admin.html";
+        }
 }

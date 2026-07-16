@@ -21,6 +21,13 @@
         WHERE pet_id = #{petId}
 
     </select>
+    <select id="countBoardingRecords" resultType="int">
+        SELECT COUNT(1)
+        FROM boarding_records br
+        LEFT JOIN pets p ON br.pet_id = p.id
+        LEFT JOIN owners o ON o.id = p.owner_id
+        <include refid="boardingsSearchCondition" />
+    </select>
     <select id="findById" resultType="training.javaweb.exam.JavaWebExam_ntqlong.model.BoardingRecord">
         SELECT
         id,
@@ -43,36 +50,28 @@
         SELECT COUNT(1) from boarding_records br
         WHERE pet_id = #{petId} AND status = #{status}
     </select>
-    <select id="searchBoardingRecords"
-            resultType="training.javaweb.exam.JavaWebExam_ntqlong.model.BoardingRecord">
-
-
+    <select id="searchBoardingRecords" resultType="training.javaweb.exam.JavaWebExam_ntqlong.model.BoardingRecord">
         SELECT
-
-        br.id,
-        br.pet_id AS petId,
-        br.check_in_date AS checkInDate,
-        br.expected_check_out_date AS expectedCheckOutDate,
-        br.actual_check_out AS actualCheckOut,
-        br.price_per_day AS pricePerDay,
-        br.base_fee AS baseFee,
-        br.late_fee AS lateFee,
-        br.total_fee AS totalFee,
-        br.status,
-        br.notes,
-        br.created_at AS createdAt
+        br.id, br.pet_id AS petId, br.check_in_date AS checkInDate,
+        br.expected_check_out_date AS expectedCheckOutDate, br.actual_check_out AS actualCheckOut,
+        br.price_per_day AS pricePerDay, br.base_fee AS baseFee, br.late_fee AS lateFee,
+        br.total_fee AS totalFee, br.status, br.notes, br.created_at AS createdAt,
+        o.name AS ownerName, p.name AS petName
         FROM boarding_records br
         LEFT JOIN pets p ON br.pet_id = p.id
+        LEFT JOIN owners o ON o.id = p.owner_id
+        <include refid="boardingsSearchCondition" />
+        ORDER BY br.created_at DESC
+        LIMIT #{limit} OFFSET #{offset}
+    </select>
 
+    <sql id="boardingsSearchCondition">
         <where>
             <if test="status != null and status != ''">
                 AND br.status = #{status}
             </if>
-            <if test="petId != null">
-                AND br.pet_id = #{petId}
-            </if>
-            <if test="ownerId != null">
-                AND p.owner_id = #{ownerId}
+            <if test="keyword != null and keyword != ''">
+                AND (o.name LIKE CONCAT('%', #{keyword}, '%') OR p.name LIKE CONCAT('%', #{keyword}, '%'))
             </if>
             <if test="fromDate != null">
                 AND br.check_in_date >= #{fromDate}
@@ -81,9 +80,5 @@
                 <![CDATA[ AND br.check_in_date <= #{toDate} ]]>
             </if>
         </where>
-
-        ORDER BY br.created_at DESC
-    </select>
-
-
+    </sql>
 </mapper>

@@ -11,6 +11,7 @@ public class PetResponse {
     private Double weight;
     private String imageUrl;
     private Long ownerId;
+    private String ownerName;
 
     public PetResponse() {
     }
@@ -23,6 +24,14 @@ public class PetResponse {
         this.weight = weight;
         this.imageUrl = imageUrl;
         this.ownerId = ownerId;
+    }
+
+    public String getOwnerName() {
+        return ownerName;
+    }
+
+    public void setOwnerName(String ownerName) {
+        this.ownerName = ownerName;
     }
 
     public Long getOwnerId() {

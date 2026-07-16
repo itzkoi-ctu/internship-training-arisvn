@@ -29,10 +29,18 @@ Branch: java-web/exam
 ### Day 3 — 15/07
 
 - **Đã làm:** Tiếp tục với hoàn thiện 3 modules cuối theo đề cho phần Backend (BoardingRecord, CareNote và Report). Cấu hình security và phân quyền các API hiện có.
-- **Khó khăn:** Phân bố cho API thú cưng (E1) Việc tính percentage đang phân vân là tính ở Service hay DB
+- **Khó khăn:** Phân bố cho API thú cưng (E1) Việc tính percentage đang phân vân là tính ở Service hay DB.
 - **Cách giải quyết:** Quyết định tính ở Service có thể handle được lỗi chia số cho 0 khi chưa có pet nào 1 cách dễ dàng hơn.
 - **Commit:** `[Day 03] refs #27889 - [Training][Nguyen Tran Quang Long] Spring Boot Continue 3 modules BoardingRecords,CareNote and Report. Apply Spring security with authorization (ROLE_ADMIN, ROLE_CUSTOMER)`
 - **Ref mục Quyết định thiết kế (nếu có):** 
+
+### Day 4 — 16/07
+
+- **Đã làm:** Thêm phân trang cho API GET all records, thêm giao diện cho admin quản lý record cơ bản.
+- **Khó khăn:** Lỗi hiển thị số lượng records theo status chưa đồng bộ khi chuyển trang trên giao diện.
+- **Cách giải quyết:** Chưa có cách giải quyết
+- **Commit:** `[Day 04] refs #27889 - [Training][Nguyen Tran Quang Long] Spring Boot Custom Login form. UI for Boarding Record section. Call api add record. Modify get all records with pagination`
+- **Ref mục Quyết định thiết kế (nếu có):**
 ---
 
 ## 2. Quyết định thiết kế (các phần đề không đặc tả đầy đủ)

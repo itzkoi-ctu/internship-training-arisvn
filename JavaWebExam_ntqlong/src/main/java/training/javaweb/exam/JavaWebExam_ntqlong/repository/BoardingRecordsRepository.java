@@ -17,12 +17,13 @@ public interface BoardingRecordsRepository {
     void update(BoardingRecord record);
 
     boolean existsByPetIdAndStatus(Long petId, String status);
-
+    int countBoardingRecords(String status, String keyword, LocalDate fromDate, LocalDate toDate);
     List<BoardingRecord> searchBoardingRecords(
             String status,
-            Long petId,
-            Long ownerId,
+            String keyword,
             LocalDate fromDate,
-            LocalDate toDate
+            LocalDate toDate,
+            int limit,
+            int offset
     );
 }

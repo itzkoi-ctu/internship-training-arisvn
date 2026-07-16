@@ -6,15 +6,34 @@ import java.time.LocalDate;
 public class BoardingRecordResponse {
     private Long id;
     private Long petId;
+    private String petName;
     private LocalDate checkInDate;
     private LocalDate expectedCheckOutDate;
     private LocalDate actualCheckOut;
+    private String ownerName;
     private Long baseFee;
     private Long totalFee;
     private Long lateFee;
     private String status;
     private String notes;
     private LocalDate createdAt;
+
+
+    public String getPetName() {
+        return petName;
+    }
+
+    public void setPetName(String petName) {
+        this.petName = petName;
+    }
+
+    public String getOwnerName() {
+        return ownerName;
+    }
+
+    public void setOwnerName(String ownerName) {
+        this.ownerName = ownerName;
+    }
 
     public LocalDate getExpectedCheckOutDate() {
         return expectedCheckOutDate;

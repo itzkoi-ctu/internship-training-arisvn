@@ -5,10 +5,15 @@ import java.time.LocalDate;
 public class BoardingRecord {
     private Long id;
     private Long petId;
+    private String petName;
+
+
+
     private LocalDate checkInDate;
     private LocalDate expectedCheckOutDate;
     private LocalDate actualCheckOut;
     private Long pricePerDay;
+    private String ownerName;
     private Long baseFee;
     private Long totalFee;
     private Long lateFee;
@@ -16,7 +21,13 @@ public class BoardingRecord {
     private String notes;
     private LocalDate createdAt;
 
+    public String getPetName() {
+        return petName;
+    }
 
+    public void setPetName(String petName) {
+        this.petName = petName;
+    }
     public LocalDate getActualCheckOut() {
         return actualCheckOut;
     }
@@ -112,5 +123,12 @@ public class BoardingRecord {
 
     public void setCreatedAt(LocalDate createdAt) {
         this.createdAt = createdAt;
+    }
+
+    public String getOwnerName() {
+        return ownerName;
+    }
+    public void setOwnerName(String ownerName) {
+        this.ownerName = ownerName;
     }
 }
