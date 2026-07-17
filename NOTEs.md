@@ -10,13 +10,13 @@ Branch: java-web/exam
 
 > Bắt buộc cập nhật mỗi ngày làm việc trước khi commit (theo yêu cầu đề bài).
 
-### Day 1 — 13/07
 
+### Day 1 — 13/07
 - **Đã làm:** Hoàn thành cơ bản 2 modules Owner và Pet service
 - **Khó khăn:** Chưa có khó khăn nào đáng kể, đang phân vân giữ việc xóa mềm hoặc validate không cho xóa nếu tồn tại bản ghi ở các bảng có quan hệ. Tạm thời chưa apply Spring security nên chưa mã hóa mật khẩu khi lưu vào DB.
 - **Cách giải quyết:** ...
 - **Commit:** `[Day 01] refs #27889 - [Training][Nguyen Tran Quang Long] Spring Boot Initial project Build base of 2 modules Owner and Pet Service`
-- **Ref mục Quyết định thiết kế (nếu có):** ...
+
 
 ### Day 2 — 14/07
 
@@ -26,40 +26,52 @@ Branch: java-web/exam
 - **Commit:** `[Day 02] refs #27889 - [Training][Nguyen Tran Quang Long] Spring Boot Build BoardingRecordService and CareNoteService. Add 2 columns to boarding_records table.`
 - **Ref mục Quyết định thiết kế (nếu có):** 2.1
 
-### Day 3 — 15/07
+### Day 3 - 15/07
 
 - **Đã làm:** Tiếp tục với hoàn thiện 3 modules cuối theo đề cho phần Backend (BoardingRecord, CareNote và Report). Cấu hình security và phân quyền các API hiện có.
 - **Khó khăn:** Phân bố cho API thú cưng (E1) Việc tính percentage đang phân vân là tính ở Service hay DB.
 - **Cách giải quyết:** Quyết định tính ở Service có thể handle được lỗi chia số cho 0 khi chưa có pet nào 1 cách dễ dàng hơn.
 - **Commit:** `[Day 03] refs #27889 - [Training][Nguyen Tran Quang Long] Spring Boot Continue 3 modules BoardingRecords,CareNote and Report. Apply Spring security with authorization (ROLE_ADMIN, ROLE_CUSTOMER)`
-- **Ref mục Quyết định thiết kế (nếu có):** 
+### Day 4 - 16/07
 
-### Day 4 — 16/07
+- **Đã làm:** Tiếp tục với hoàn thiện 3 modules cuối theo đề cho phần Backend (BoardingRecord, CareNote và Report). Cấu hình security và phân quyền các API hiện có.
+- **Khó khăn:** Phân bố cho API thú cưng (E1) Việc tính percentage đang phân vân là tính ở Service hay DB.
+- **Cách giải quyết:** Quyết định tính ở Service có thể handle được lỗi chia số cho 0 khi chưa có pet nào 1 cách dễ dàng hơn.
+- **Commit:** `[Day 03] refs #27889 - [Training][Nguyen Tran Quang Long] Spring Boot Continue 3 modules BoardingRecords,CareNote and Report. Apply Spring security with authorization (ROLE_ADMIN, ROLE_CUSTOMER)`
 
-- **Đã làm:** Thêm phân trang cho API GET all records, thêm giao diện cho admin quản lý record cơ bản.
-- **Khó khăn:** Lỗi hiển thị số lượng records theo status chưa đồng bộ khi chuyển trang trên giao diện.
-- **Cách giải quyết:** Chưa có cách giải quyết
-- **Commit:** `[Day 04] refs #27889 - [Training][Nguyen Tran Quang Long] Spring Boot Custom Login form. UI for Boarding Record section. Call api add record. Modify get all records with pagination`
-- **Ref mục Quyết định thiết kế (nếu có):**
+
+### Day 5 - 17/07
+
+- **Đã làm:** Rà soát và sửa các lỗi logic backend: update Owner bind sau tham số SQL, tạo tài khoản Customer có check trùng username/owner, lịch sử phiếu của Customer lọc đúng theo owner, boarding detail trả về CareNotes đầy đủ, report overview tính toán doanh thu tất cả phiếu đã trả, schema thêm unique cho `users.owner_id`. Cơ bản giao diện cho ADMIN, còn 1 số lỗi như render khi chuyển tab pet type hay record status.
+- **Khó khăn:** 
+- **Cách giải quyết:** 
+- **Commit:** `[Day 05] refs #27889 - [Training][Nguyen Tran Quang Long] Spring Boot Fix logic in backend. Add UI for admin page`
+- **Ref mục Quyết định thiết kế (nếu có):** 2.2, 2.3
 ---
 
-## 2. Quyết định thiết kế (các phần đề không đặc tả đầy đủ)
+## 2. Quyết định thiết kế
 
-> Đề cho phép tự thêm vào schema và tự quyết định cách làm cho các phần mơ hồ,
-> miễn là **nhất quán** và **giải thích được lý do** ở đây.
 
-### 2.1 [Không đủ thông tin để tính totalFee]
+### 2.1 Không đủ thông tin để tính totalFee
 
 - **Vấn đề:** Database ban đầu cung cấp chưa có expected_check_out_date trong khi yêu cầu câu C4 nói rõ là "baseFee = expectedDate x pricePerDay" và lateFee sẽ dựa trên số ngày trễ.
 - **Quyết định của tôi:** Thêm 2 coulumn expected_check_out_date và price_per_day vào table boarding_records
 - **Lý do chọn:** Sau khi thêm mới có đầy đủ dữ kiện để tính toán theo logic nghiệp vụ của đề
 - **Thay đổi schema (nếu có):** Bảng boarding_records: thêm 2 cột expected_check_out_date và price_per_day
 
+### 2.2 1 owner chỉ nên có 1 customer account
 
+- **Vấn đề:**: Nếu không khóa 1 owner có thể tạo nhiều tài khoản customer 
+- **Quyết định của tôi:** Thêm unique cho `users.owner_id` va check ở service trước khi tạo account.
+- **Lý do chọn:** Đúng với nghiệp vụ "tạo User ROLE_CUSTOMER, liên kết với Owner".
+
+### 2.3. Revenue overview
+
+- **Vấn đề:**: Tổng doanh thu overview không nên bị giới hạn theo năm hiện tại nếu dữ liệu demo nằm ở năm khác.
+- **Quyết định của tôi:**  Overview tính tổng doanh thu tất cả thời gian; chart doanh thu vẫn lọc theo year.
+- **Lý do chọn:** Dashboard ổn định hơn và không bị 0 khi data ở năm trước.
 
 ---
 
-## 3. Ghi chú kỹ thuật khác
+## 3. Ghi chu ky thuat khac
 
-- Điểm chưa hoàn thành hoặc biết còn lỗi (nếu deadline không đủ thời gian).
-- ..."

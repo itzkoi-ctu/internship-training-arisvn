@@ -62,14 +62,16 @@ public class OwnerService implements IOwnerService {
     public OwnerDetailResponse getOwnerById(Long id) {
         Owner owner = ownerRepository.findById(id)
                 .orElseThrow(() -> new NoSuchElementException("Không tìm thấy chủ nuôi có id "+ id));
+        boolean hasAccount = userRepository.existsByOwnerId(id);
 
         List<PetResponse> pets= petRepository.findByOwnerId(id).stream()
-                .map(pet -> new PetResponse(pet.getId(), pet.getName(), pet.getType(), pet.getAge(), pet.getWeight(), pet.getImageUrl(), pet.getOwnerId()))
+                .map(this::mapPetToResponse)
                 .collect(Collectors.toList());
-        return new OwnerDetailResponse(
-                owner.getId(), owner.getName(), owner.getPhone(), owner.getAddress(), owner.getEmail(), pets
-
+        OwnerDetailResponse response = new OwnerDetailResponse(
+                owner.getId(), owner.getName(), owner.getPhone(), owner.getEmail(), owner.getAddress(), pets
         );
+        response.setHasAccount(hasAccount);
+        return response;
     }
 
     @Override
@@ -77,7 +79,7 @@ public class OwnerService implements IOwnerService {
     public OwnerResponse updateOwner(Long id, OwnerRequest request) {
         Owner owner = ownerRepository.findById(id)
                 .orElseThrow(() -> new NoSuchElementException("Không tìm thấy owner với id "+ id));
-        if(ownerRepository.existsByPhoneAndNotId(owner.getPhone(), id)){
+        if(ownerRepository.existsByPhoneAndNotId(request.getPhone(), id)){
             throw new IllegalArgumentException("Số điện thoại này đã được đăng ký bởi người dùng khác");
 
         }
@@ -104,12 +106,19 @@ public class OwnerService implements IOwnerService {
     public void createCustomerAccount(Long ownerId, UserCreateRequest request) {
         Owner owner = ownerRepository.findById(ownerId)
                 .orElseThrow(() ->  new NoSuchElementException("Không tìm thấy chủ nuôi"));
-        //them check existsUser
+        if (userRepository.existsByOwnerId(ownerId)) {
+            throw new IllegalStateException("Chủ nuôi này đã có tài khoản customer");
+        }
+        if (userRepository.existsByUsername(request.getUsername())) {
+            throw new IllegalArgumentException("Username đã tồn tại trong hệ thống");
+        }
 
 
         User user = new User();
         user.setOwnerId(ownerId);
-        if(request.getUsername().equals(owner.getPhone())){
+        if(request.getUsername() == null || request.getUsername().isBlank()){
+            user.setUsername(owner.getPhone());
+        }else if(request.getUsername().equals(owner.getPhone())){
             user.setUsername(owner.getPhone());
         }else {
             user.setUsername(request.getUsername());
@@ -146,6 +155,21 @@ public class OwnerService implements IOwnerService {
         ownerResponse.setPhone(owner.getPhone());
         ownerResponse.setAddress(owner.getAddress());
         ownerResponse.setEmail(owner.getEmail());
+        ownerResponse.setHasAccount(userRepository.existsByOwnerId(owner.getId()));
         return ownerResponse;
+    }
+
+    private PetResponse mapPetToResponse(training.javaweb.exam.JavaWebExam_ntqlong.model.Pet pet) {
+        PetResponse response = new PetResponse();
+        response.setId(pet.getId());
+        response.setName(pet.getName());
+        response.setType(pet.getType());
+        response.setBreed(pet.getBreed());
+        response.setAge(pet.getAge());
+        response.setWeight(pet.getWeight());
+        response.setImageUrl(pet.getImageUrl());
+        response.setOwnerId(pet.getOwnerId());
+        response.setOwnerName(pet.getOwnerName());
+        return response;
     }
 }

@@ -33,8 +33,8 @@
     <!--Them dynamic sql check null-->
     <update id="update">
         UPDATE owners
-        SET name = #{name}, email = #{email}, address = #{address}, phone = #{phone}
-        WHERE id = #{id}
+        SET name = #{owner.name}, email = #{owner.email}, address = #{owner.address}, phone = #{owner.phone}
+        WHERE id = #{ownerId}
     </update>
 
     <delete id="delete">

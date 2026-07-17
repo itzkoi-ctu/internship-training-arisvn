@@ -9,6 +9,10 @@
         SELECT COUNT(1) FROM users
         WHERE username = #{username}
     </select>
+    <select id="existsByOwnerId" resultType="boolean">
+        SELECT COUNT(1) FROM users
+        WHERE owner_id = #{ownerId}
+    </select>
     <select id="findById" resultType="training.javaweb.exam.JavaWebExam_ntqlong.model.User">
         SELECT
         id,

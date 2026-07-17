@@ -36,6 +36,11 @@ public class ReportRepositoryImpl implements ReportRepository {
     }
 
     @Override
+    public Long sumTotalRevenue() {
+        return reportMapper.sumTotalRevenue();
+    }
+
+    @Override
     public Long sumRevenueByYear(int year) {
         return reportMapper.sumRevenueByYear(year);
     }

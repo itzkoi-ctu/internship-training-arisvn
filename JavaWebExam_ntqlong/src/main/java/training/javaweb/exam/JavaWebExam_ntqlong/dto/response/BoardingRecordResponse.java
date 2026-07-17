@@ -14,10 +14,37 @@ public class BoardingRecordResponse {
     private Long baseFee;
     private Long totalFee;
     private Long lateFee;
+    private Long pricePerDay;
     private String status;
     private String notes;
     private LocalDate createdAt;
 
+    public BoardingRecordResponse() {}
+
+    public BoardingRecordResponse(Long id, Long petId, String petName, LocalDate checkInDate, LocalDate expectedCheckOutDate, LocalDate actualCheckOut, String ownerName, Long baseFee, Long totalFee, Long lateFee, Long pricePerDay, String status, String notes, LocalDate createdAt) {
+        this.id = id;
+        this.petId = petId;
+        this.petName = petName;
+        this.checkInDate = checkInDate;
+        this.expectedCheckOutDate = expectedCheckOutDate;
+        this.actualCheckOut = actualCheckOut;
+        this.ownerName = ownerName;
+        this.baseFee = baseFee;
+        this.totalFee = totalFee;
+        this.lateFee = lateFee;
+        this.pricePerDay = pricePerDay;
+        this.status = status;
+        this.notes = notes;
+        this.createdAt = createdAt;
+    }
+
+    public Long getPricePerDay() {
+        return pricePerDay;
+    }
+
+    public void setPricePerDay(Long pricePerDay) {
+        this.pricePerDay = pricePerDay;
+    }
 
     public String getPetName() {
         return petName;

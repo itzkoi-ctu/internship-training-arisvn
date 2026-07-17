@@ -20,6 +20,11 @@ public class UserRepositoryImpl implements UserRepository {
     }
 
     @Override
+    public boolean existsByOwnerId(Long ownerId) {
+        return userMapper.existsByOwnerId(ownerId);
+    }
+
+    @Override
     public void insert(User user) {
         userMapper.insert(user);
     }

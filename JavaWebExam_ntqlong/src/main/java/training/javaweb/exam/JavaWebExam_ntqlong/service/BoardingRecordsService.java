@@ -36,6 +36,8 @@ public class BoardingRecordsService implements IBoardingRecordsService {
     private PetService petService;
     @Autowired
     private UserRepository userRepository;
+    @Autowired
+    private ICareNoteService careNoteService;
 
     @Override
     @Transactional
@@ -73,11 +75,10 @@ public class BoardingRecordsService implements IBoardingRecordsService {
         PetDetailResponse petDetail = petService.findById(boardingRecord.getPetId());
 
 
-        //Bổ sung khi code module Note
-        List<CareNoteResponse> careNotes = new ArrayList<>();
+        List<CareNoteResponse> careNotes = careNoteService.findByBoardingRecordIdForAdmin(boardingRecord.getId());
 
 
-        return new BoardingDetailResponse(boardingRecord.getId(), boardingRecord.getCheckInDate(), boardingRecord.getExpectedCheckOutDate(), boardingRecord.getActualCheckOut(), boardingRecord.getBaseFee(), boardingRecord.getTotalFee(), boardingRecord.getLateFee(), boardingRecord.getStatus(), boardingRecord.getNotes(), petDetail, careNotes);
+        return new BoardingDetailResponse(boardingRecord.getId(), boardingRecord.getCheckInDate(), boardingRecord.getExpectedCheckOutDate(), boardingRecord.getActualCheckOut(), boardingRecord.getPricePerDay(), boardingRecord.getBaseFee(), boardingRecord.getTotalFee(), boardingRecord.getLateFee(), boardingRecord.getStatus(), boardingRecord.getNotes(), petDetail, careNotes);
     }
 
     @Override
@@ -142,7 +143,10 @@ public class BoardingRecordsService implements IBoardingRecordsService {
         }
         User user = userRepository.findById(userId)
                 .orElseThrow(() -> new NoSuchElementException("Không tìm thấy user"));
-        return boardingRecordsRepository.searchBoardingRecords(status,null,null, null, 1, 5)
+        if (user.getOwnerId() == null) {
+            throw new IllegalStateException("Tài khoản hiện tại không gắn với chủ nuôi nào");
+        }
+        return boardingRecordsRepository.findByOwnerIdAndStatus(user.getOwnerId(), status)
                 .stream()
                 .map(this::mapToResponse)
                 .collect(Collectors.toList());
@@ -164,6 +168,7 @@ public class BoardingRecordsService implements IBoardingRecordsService {
         boardingRecordResponse.setOwnerName(boardingRecord.getOwnerName());
         boardingRecordResponse.setNotes(boardingRecord.getNotes());
         boardingRecordResponse.setActualCheckOut(boardingRecord.getActualCheckOut());
+        boardingRecordResponse.setPricePerDay(boardingRecord.getPricePerDay());
         return boardingRecordResponse;
     }
 }

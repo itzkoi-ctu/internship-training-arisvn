@@ -2,6 +2,7 @@ package training.javaweb.exam.JavaWebExam_ntqlong.dto.request;
 
 import jakarta.validation.constraints.NotBlank;
 import jakarta.validation.constraints.NotNull;
+import jakarta.validation.constraints.PositiveOrZero;
 import training.javaweb.exam.JavaWebExam_ntqlong.enums.PetType;
 
 public class PetRequest {
@@ -11,7 +12,11 @@ public class PetRequest {
     private PetType type;
     @NotNull(message = "Giống thú cưng không được để trống")
     private String breed;
+    @NotNull(message = "Cân nặng không được để trống")
+    @PositiveOrZero(message = "Cân nặng phải lớn hơn hoặc bằng 0")
     private Double weight;
+    @NotNull(message = "Tuổi thú cưng không được để trống")
+    @PositiveOrZero(message = "Tuổi thú cưng phải lớn hơn hoặc bằng 0")
     private Integer age;
     private String imageUrl;
     private Long ownerId;

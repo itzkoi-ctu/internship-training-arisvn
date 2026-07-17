@@ -24,13 +24,11 @@ public class ReportService implements IReportService {
 
     @Override
     public DashboardOverviewResponse getOverviewDashboard() {
-        int currentYear = LocalDate.now().getYear();
-
         long totalOwners = reportRepository.countTotalOwners();
         long totalPets = reportRepository.countTotalPets();
         long boardingCount = reportRepository.countCurrentBoardings();
         long totalCareNotes = reportRepository.countTotalCareNotes();
-        Long totalRev = reportRepository.sumRevenueByYear(currentYear);
+        Long totalRev = reportRepository.sumTotalRevenue();
         long totalRevenue = (totalRev != null) ? totalRev : 0;
         TopPetResponse topPet = reportRepository.getTopBoardingPet()
                 .orElse(null);
@@ -57,14 +55,17 @@ public class ReportService implements IReportService {
     }
 
     @Override
-    public List<RevenueReportResponse> getRevenueChart(int year, String groupBy) {
+    public List<RevenueReportResponse> getRevenueChart(Integer year, String groupBy) {
+        if(year == null){
+            year = LocalDate.now().getYear();
+        }
         if(!"month".equals(groupBy) && !"quarter".equals(groupBy)){
-            throw new IllegalStateException("Param groupBy chỉ nhận 'year' hoặc 'quarter'");
+            throw new IllegalStateException("Param groupBy chỉ nhận 'month' hoặc 'quarter'");
         }
 
         int maxPeriod = "month".equals(groupBy) ? 12 : 4;
         Map<Integer, Long> initializedData = new HashMap<>();
-        for ( int i = 0; i <= maxPeriod; i++) {
+        for ( int i = 1; i <= maxPeriod; i++) {
             initializedData.put(i, 0L);
         }
 
@@ -74,9 +75,6 @@ public class ReportService implements IReportService {
             Integer period = ((Number) row.get("period")).intValue();
             Long revenue = ((Number) row.get("totalRevenue")).longValue();
             initializedData.put(period, revenue);
-
-
-
         }
         List<RevenueReportResponse> result = new ArrayList<>();
         for(int i = 1; i <= maxPeriod; i++) {

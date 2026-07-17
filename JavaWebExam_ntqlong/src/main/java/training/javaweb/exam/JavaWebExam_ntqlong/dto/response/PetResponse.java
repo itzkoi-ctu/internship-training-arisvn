@@ -7,6 +7,7 @@ public class PetResponse {
     private Long id;
     private String name;
     private String type;
+    private String breed;
     private Integer age;
     private Double weight;
     private String imageUrl;
@@ -80,6 +81,14 @@ public class PetResponse {
 
     public void setType(String type) {
         this.type = type;
+    }
+
+    public String getBreed() {
+        return breed;
+    }
+
+    public void setBreed(String breed) {
+        this.breed = breed;
     }
 
     public Integer getAge() {

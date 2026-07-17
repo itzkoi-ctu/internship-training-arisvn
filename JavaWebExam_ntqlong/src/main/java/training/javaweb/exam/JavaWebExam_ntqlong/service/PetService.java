@@ -65,10 +65,12 @@ public class PetService implements IPetService {
         petResponse.setId(pet.getId());
         petResponse.setName(pet.getName());
         petResponse.setType(pet.getType());
+        petResponse.setBreed(pet.getBreed());
         petResponse.setAge(pet.getAge());
         petResponse.setWeight(pet.getWeight());
         petResponse.setImageUrl(pet.getImageUrl());
         petResponse.setOwnerId(pet.getOwnerId());
+        petResponse.setOwnerName(pet.getOwnerName());
         return petResponse;
     }
 

@@ -1,11 +1,12 @@
 package training.javaweb.exam.JavaWebExam_ntqlong.dto.request;
 
 import jakarta.validation.constraints.NotNull;
+import jakarta.validation.constraints.NotBlank;
 
 public class UserCreateRequest {
-    @NotNull(message = "username không được để trống")
+    @NotBlank(message = "username không được để trống")
     private String username;
-    @NotNull(message = "Password không được để trống")
+    @NotBlank(message = "Password không được để trống")
     private String password;
 
     public String getUsername() {

@@ -14,6 +14,7 @@ public interface ReportMapper {
     long countTotalPets();
     long countCurrentBoardings();
     long countTotalCareNotes();
+    Long sumTotalRevenue();
 
     Long sumRevenueByYear(@Param("year") int year);
 

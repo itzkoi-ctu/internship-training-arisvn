@@ -41,6 +41,11 @@ public class BoardingRecordRepositoryImpl implements BoardingRecordsRepository {
     }
 
     @Override
+    public List<BoardingRecord> findByOwnerIdAndStatus(Long ownerId, String status) {
+        return boardingRecordMapper.findByOwnerIdAndStatus(ownerId, status);
+    }
+
+    @Override
     public int countBoardingRecords(String status, String keyword, LocalDate fromDate, LocalDate toDate) {
         return boardingRecordMapper.countBoardingRecords( status,  keyword,  fromDate,  toDate);
     }

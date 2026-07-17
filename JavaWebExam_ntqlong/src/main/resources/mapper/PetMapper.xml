@@ -43,10 +43,19 @@
     </delete>
     <select id="findByOwnerId" resultType="training.javaweb.exam.JavaWebExam_ntqlong.model.Pet">
         SELECT
-        id, name, type, age, weight, image_url AS imageUrl, owner_id AS ownerId
-        FROM pets
-        WHERE owner_id = #{ownerId}
-        ORDER BY created_at DESC
+        p.id AS id,
+        p.name,
+        p.type,
+        p.breed,
+        p.age,
+        p.weight,
+        p.image_url AS imageUrl,
+        p.owner_id AS ownerId,
+        o.name AS ownerName
+        FROM pets p
+        LEFT JOIN owners o ON p.owner_id = o.id
+        WHERE p.owner_id = #{ownerId}
+        ORDER BY p.created_at DESC
     </select>
 
     <select id="countByOwnerId" resultType="int">
@@ -59,10 +68,34 @@
         LEFT JOIN owners o ON p.owner_id = o.id
     </select>
     <select id="findById" resultType="training.javaweb.exam.JavaWebExam_ntqlong.model.Pet">
-        SELECT id, name, type, age, weight, image_url AS imageUrl, owner_id AS ownerId FROM pets WHERE id = #{id}
+        SELECT
+        p.id AS id,
+        p.name,
+        p.type,
+        p.breed,
+        p.age,
+        p.weight,
+        p.image_url AS imageUrl,
+        p.owner_id AS ownerId,
+        o.name AS ownerName
+        FROM pets p
+        LEFT JOIN owners o ON p.owner_id = o.id
+        WHERE p.id = #{id}
     </select>
     <select id="findByType" resultType="training.javaweb.exam.JavaWebExam_ntqlong.model.Pet">
-        SELECT id, name, type, age, weight, image_url AS imageUrl, owner_id AS ownerId FROM pets WHERE type = #{type}
+        SELECT
+        p.id AS id,
+        p.name,
+        p.type,
+        p.breed,
+        p.age,
+        p.weight,
+        p.image_url AS imageUrl,
+        p.owner_id AS ownerId,
+        o.name AS ownerName
+        FROM pets p
+        LEFT JOIN owners o ON p.owner_id = o.id
+        WHERE p.type = #{type}
     </select>
     <select id="findCustomerPetsWithStatus"
             resultType="training.javaweb.exam.JavaWebExam_ntqlong.dto.response.CustomerPetResponse">
@@ -75,7 +108,11 @@
         p.weight,
         p.image_url AS imageUrl,
         COALESCE(
-        (SELECT br.status FROM boarding_records br
+        (SELECT CASE
+            WHEN br.status = 'BOARDING' THEN 'BOARDING'
+            ELSE 'AT_HOME'
+        END
+        FROM boarding_records br
         WHERE br.pet_id = p.id
         ORDER BY br.created_at DESC LIMIT 1),
         'AT_HOME') AS currentStatus

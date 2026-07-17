@@ -1,115 +1,1320 @@
 <!DOCTYPE html>
 <html lang="vi">
+
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Pet Shop Admin - Phiếu gửi</title>
+    <title>PawStay — Quản lý gửi thú cưng</title>
+    <link rel="icon"
+        href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Ctext y='.9em' font-size='90'%3E%F0%9F%90%BE%3C/text%3E%3C/svg%3E">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link
+        href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;600;700;800&family=IBM+Plex+Mono:wght@500;600&display=swap"
+        rel="stylesheet">
     <link rel="stylesheet" href="./css/style.css">
 </head>
+
 <body>
-<div class="layout">
-    <aside class="sidebar">
-        <div class="logo">
-            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 2C8.13 2 5 5.13 5 9c0 5.25 7 13 7 13s7-7.75 7-13c0-3.87-3.13-7-7-7z"/><circle cx="12" cy="9" r="2.5"/></svg>
-        </div>
-        <nav class="nav-menu">
-            <a href="#" class="nav-item" title="Tổng quan">📊</a>
-            <a href="#" class="nav-item" title="Khách hàng">👤</a>
-            <a href="#" class="nav-item" title="Thú cưng">🐾</a>
-            <a href="#" class="nav-item active" title="Phiếu gửi">📋</a>
-            <a href="#" class="nav-item" title="Thống kê">📈</a>
-        </nav>
-        <div class="sidebar-bottom">
-            <a href="#" class="nav-item admin-profile">AD</a>
-        </div>
-    </aside>
 
-    <main class="main-content">
-        <header class="header">
-            <h1>Phiếu gửi</h1>
-            <div class="toolbar">
-                <div class="search-box">
-                    <svg class="icon-search" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
-                    <input type="text" id="searchInput" placeholder="Tìm thú cưng, chủ nuôi...">
-                </div>
-                <input type="date" id="startDate" class="date-input">
-                <input type="date" id="endDate" class="date-input">
-                <button id="btnOpenCreate" class="btn btn-primary">+ Tạo phiếu</button>
+    <!-- ============ SVG ICON SPRITE ============ -->
+    <svg style="display:none" aria-hidden="true">
+        <symbol id="i-paw" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"
+            stroke-linecap="round" stroke-linejoin="round">
+            <ellipse cx="12" cy="16.4" rx="5.6" ry="4.6" />
+            <ellipse cx="5" cy="9.6" rx="2.1" ry="2.6" />
+            <ellipse cx="10.2" cy="5.7" rx="2" ry="2.5" />
+            <ellipse cx="15.2" cy="5.7" rx="2" ry="2.5" />
+            <ellipse cx="19.4" cy="9.9" rx="2" ry="2.5" />
+        </symbol>
+        <symbol id="i-chart" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"
+            stroke-linecap="round" stroke-linejoin="round">
+            <line x1="5" y1="21" x2="5" y2="11" />
+            <line x1="12" y1="21" x2="12" y2="6" />
+            <line x1="19" y1="21" x2="19" y2="14" />
+            <line x1="3" y1="21" x2="21" y2="21" />
+        </symbol>
+        <symbol id="i-user" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"
+            stroke-linecap="round" stroke-linejoin="round">
+            <path d="M5 20c0-3.9 3.1-7 7-7s7 3.1 7 7" />
+            <circle cx="12" cy="7" r="4" />
+        </symbol>
+        <symbol id="i-clipboard" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"
+            stroke-linecap="round" stroke-linejoin="round">
+            <rect x="5" y="4" width="14" height="17" rx="2" />
+            <path d="M9 4V3a1 1 0 0 1 1-1h4a1 1 0 0 1 1 1v1" />
+            <line x1="8.5" y1="10.5" x2="15.5" y2="10.5" />
+            <line x1="8.5" y1="14.5" x2="15.5" y2="14.5" />
+            <line x1="8.5" y1="18.5" x2="12.5" y2="18.5" />
+        </symbol>
+        <symbol id="i-trending" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"
+            stroke-linecap="round" stroke-linejoin="round">
+            <polyline points="3 17 9.5 10.5 14 15 21 7" />
+            <polyline points="15 7 21 7 21 13" />
+        </symbol>
+        <symbol id="i-search" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"
+            stroke-linecap="round" stroke-linejoin="round">
+            <circle cx="11" cy="11" r="7" />
+            <line x1="21" y1="21" x2="16.2" y2="16.2" />
+        </symbol>
+        <symbol id="i-plus" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"
+            stroke-linecap="round">
+            <line x1="12" y1="5" x2="12" y2="19" />
+            <line x1="5" y1="12" x2="19" y2="12" />
+        </symbol>
+        <symbol id="i-close" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"
+            stroke-linecap="round">
+            <line x1="6" y1="6" x2="18" y2="18" />
+            <line x1="18" y1="6" x2="6" y2="18" />
+        </symbol>
+        <symbol id="i-edit" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"
+            stroke-linecap="round" stroke-linejoin="round">
+            <path d="M12 20h9" />
+            <path d="M16.5 3.5a2.12 2.12 0 0 1 3 3L7 19l-4 1 1-4Z" />
+        </symbol>
+        <symbol id="i-trash" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"
+            stroke-linecap="round" stroke-linejoin="round">
+            <line x1="4" y1="7" x2="20" y2="7" />
+            <path d="M9 7V4h6v3" />
+            <path d="M6 7l1 13a1 1 0 0 0 1 1h8a1 1 0 0 0 1-1l1-13" />
+            <line x1="10" y1="11" x2="10" y2="17" />
+            <line x1="14" y1="11" x2="14" y2="17" />
+        </symbol>
+        <symbol id="i-eye" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"
+            stroke-linecap="round" stroke-linejoin="round">
+            <path d="M1.5 12S5 5 12 5s10.5 7 10.5 7-3.5 7-10.5 7S1.5 12 1.5 12Z" />
+            <circle cx="12" cy="12" r="3" />
+        </symbol>
+        <symbol id="i-check-circle" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"
+            stroke-linecap="round" stroke-linejoin="round">
+            <circle cx="12" cy="12" r="9" />
+            <polyline points="8 12.5 11 15.5 16 9" />
+        </symbol>
+        <symbol id="i-x-circle" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"
+            stroke-linecap="round" stroke-linejoin="round">
+            <circle cx="12" cy="12" r="9" />
+            <line x1="9" y1="9" x2="15" y2="15" />
+            <line x1="15" y1="9" x2="9" y2="15" />
+        </symbol>
+        <symbol id="i-chevron-left" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"
+            stroke-linecap="round" stroke-linejoin="round">
+            <polyline points="15 18 9 12 15 6" />
+        </symbol>
+        <symbol id="i-chevron-right" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"
+            stroke-linecap="round" stroke-linejoin="round">
+            <polyline points="9 18 15 12 9 6" />
+        </symbol>
+        <symbol id="i-money" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"
+            stroke-linecap="round" stroke-linejoin="round">
+            <line x1="12" y1="2" x2="12" y2="22" />
+            <path d="M17 6.5H9.5a3 3 0 0 0 0 6h5a3 3 0 0 1 0 6H6" />
+        </symbol>
+        <symbol id="i-note" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"
+            stroke-linecap="round" stroke-linejoin="round">
+            <path d="M14.5 3H7a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V8.5Z" />
+            <polyline points="14.5 3 14.5 8.5 20 8.5" />
+            <line x1="8.5" y1="13" x2="15.5" y2="13" />
+            <line x1="8.5" y1="17" x2="13" y2="17" />
+        </symbol>
+        <symbol id="i-star" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"
+            stroke-linecap="round" stroke-linejoin="round">
+            <polygon points="12 2.5 15.1 9 22 10 17 15.1 18.2 22 12 18.6 5.8 22 7 15.1 2 10 8.9 9" />
+        </symbol>
+        <symbol id="i-alert" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"
+            stroke-linecap="round" stroke-linejoin="round">
+            <path d="M12 3 2 20h20L12 3Z" />
+            <line x1="12" y1="10" x2="12" y2="14.5" />
+            <circle cx="12" cy="17.2" r="0.5" fill="currentColor" stroke="none" />
+        </symbol>
+        <symbol id="i-menu" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"
+            stroke-linecap="round">
+            <line x1="4" y1="7" x2="20" y2="7" />
+            <line x1="4" y1="12" x2="20" y2="12" />
+            <line x1="4" y1="17" x2="20" y2="17" />
+        </symbol>
+        <symbol id="i-arrow-right" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"
+            stroke-linecap="round" stroke-linejoin="round">
+            <line x1="4" y1="12" x2="20" y2="12" />
+            <polyline points="14 6 20 12 14 18" />
+        </symbol>
+        <symbol id="i-sort" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"
+            stroke-linecap="round" stroke-linejoin="round">
+            <polyline points="7 10 12 5 17 10" />
+            <polyline points="7 14 12 19 17 14" />
+        </symbol>
+    </svg>
+
+    <div class="app">
+        <!-- ============ SIDEBAR ============ -->
+        <aside class="sidebar" id="sidebar">
+            <div class="sidebar-brand" title="PawStay">
+                <svg class="icon">
+                    <use href="#i-paw" />
+                </svg>
             </div>
+            <nav class="sidebar-nav">
+                <button class="nav-btn is-active" data-page="dashboard" title="Dashboard">
+                    <svg class="icon">
+                        <use href="#i-chart" />
+                    </svg>
+                    <span class="nav-tooltip">Dashboard</span>
+                </button>
+                <button class="nav-btn" data-page="owners" title="Chủ nuôi">
+                    <svg class="icon">
+                        <use href="#i-user" />
+                    </svg>
+                    <span class="nav-tooltip">Chủ nuôi</span>
+                </button>
+                <button class="nav-btn" data-page="pets" title="Thú cưng">
+                    <svg class="icon">
+                        <use href="#i-paw" />
+                    </svg>
+                    <span class="nav-tooltip">Thú cưng</span>
+                </button>
+                <button class="nav-btn" data-page="boarding" title="Phiếu gửi">
+                    <svg class="icon">
+                        <use href="#i-clipboard" />
+                    </svg>
+                    <span class="nav-tooltip">Phiếu gửi</span>
+                </button>
+                <button class="nav-btn" data-page="reports" title="Báo cáo">
+                    <svg class="icon">
+                        <use href="#i-trending" />
+                    </svg>
+                    <span class="nav-tooltip">Báo cáo</span>
+                </button>
+            </nav>
+            <button class="sidebar-avatar" id="adminAvatarBtn" title="Tài khoản Admin">AD</button>
+        </aside>
+
+        <!-- ============ MOBILE TOPBAR ============ -->
+        <header class="mobile-topbar">
+            <button class="mobile-menu-btn" id="mobileMenuBtn" aria-label="Mở menu">
+                <svg class="icon">
+                    <use href="#i-menu" />
+                </svg>
+            </button>
+            <span class="mobile-brand"><svg class="icon">
+                    <use href="#i-paw" />
+                </svg>PawStay</span>
+            <button class="sidebar-avatar sidebar-avatar--sm">AD</button>
         </header>
+        <div class="sidebar-scrim" id="sidebarScrim"></div>
 
-        <div class="tabs" id="statusTabs">
-            <button class="tab-btn active" data-status="all">Tất cả <span class="badge-count" id="countAll">0</span></button>
-            <button class="tab-btn" data-status="boarding">Đang gửi <span class="badge-count" id="countBoarding">0</span></button>
-            <button class="tab-btn" data-status="returned">Đã trả <span class="badge-count" id="countReturned">0</span></button>
-        </div>
+        <!-- ============ MAIN CONTENT ============ -->
+        <main class="main" id="mainContent">
 
-        <div class="table-container">
-            <table>
-                <thead>
-                <tr>
-                    <th>#</th>
-                    <th>THÚ CƯNG</th>
-                    <th>CHỦ NUÔI</th>
-                    <th>CHECK-IN</th>
-                    <th>THỰC TẾ TRẢ</th>
-                    <th>TỔNG PHÍ</th>
-                    <th>TRẠNG THÁI</th>
-                    <th>THAO TÁC</th>
-                </tr>
-                </thead>
-                <tbody id="tableBody">
-                </tbody>
-            </table>
-            <div id="emptyState" class="empty-state" style="display: none;">Không tìm thấy dữ liệu</div>
-        </div>
+            <!-- ===================================================== -->
+            <!-- DASHBOARD PAGE                                         -->
+            <!-- ===================================================== -->
+            <section class="page is-active" id="page-dashboard" data-page="dashboard">
+                <div class="page-header">
+                    <div>
+                        <h1 class="page-title">Dashboard</h1>
+                        <p class="page-subtitle">Tổng quan hoạt động lưu trú hôm nay</p>
+                    </div>
+                    <button class="btn btn-primary" data-action="add-boarding">
+                        <svg class="icon">
+                            <use href="#i-plus" />
+                        </svg>Tạo phiếu gửi
+                    </button>
+                </div>
 
-        <div class="pagination" id="pagination">
-        </div>
-    </main>
-</div>
+                <div class="tabs">
+                    <button class="tab is-active" type="button">Tổng quan</button>
+                </div>
 
-<div class="modal-overlay" id="createModal">
-    <div class="modal">
-        <button class="modal-close" id="btnCloseCreate">✕</button>
-        <h2 class="modal-title">Tạo phiếu gửi mới</h2>
-        <form id="createForm">
-            <div class="form-group">
-                <label>THÚ CƯNG *</label>
-                <select id="petSelect" required>
-                    <option value="">-- Chọn thú cưng --</option>
-                </select>
-            </div>
-            <div class="form-group">
-                <label>NGÀY CHECK-IN *</label>
-                <input type="date" id="checkinDate" required>
-            </div>
-            <div class="form-group">
-                <label>NGÀY HẸN TRẢ</label>
-                <input type="date" id="expectedCheckOutDate" required>
-            </div>
-            <div class="form-group">
-                <label>Đơn giá/ngày</label>
-                <input  id="pricePerDay" placeholder="Ví dụ: 100.000" type="number" required>
-            </div>
-            <div class="form-group">
-                <label>GHI CHÚ</label>
-                <textarea id="noteInput" rows="3" placeholder="Dặn dò đặc biệt..."></textarea>
-            </div>
-            <div class="modal-actions">
-                <button type="button" class="btn btn-outline" id="btnCancelCreate">Hủy</button>
-                <button type="submit" class="btn btn-primary">📄 Tạo phiếu</button>
-            </div>
-        </form>
+                <div class="stat-grid">
+                    <div class="stat-card">
+                        <div class="stat-top">
+                            <span class="stat-icon stat-icon--a"><svg class="icon">
+                                    <use href="#i-user" />
+                                </svg></span>
+                            <span class="stat-delta stat-delta--up">↑ +3</span>
+                        </div>
+                        <div class="stat-value mono" id="dashboardTotalOwners">6</div>
+                        <div class="stat-label">Chủ nuôi</div>
+                    </div>
+                    <div class="stat-card">
+                        <div class="stat-top">
+                            <span class="stat-icon stat-icon--b"><svg class="icon">
+                                    <use href="#i-paw" />
+                                </svg></span>
+                            <span class="stat-delta stat-delta--up">↑ +5</span>
+                        </div>
+                        <div class="stat-value mono" id="dashboardTotalPets">8</div>
+                        <div class="stat-label">Thú cưng</div>
+                    </div>
+                    <div class="stat-card">
+                        <div class="stat-top">
+                            <span class="stat-icon stat-icon--c"><svg class="icon">
+                                    <use href="#i-clipboard" />
+                                </svg></span>
+                            <span class="stat-delta stat-delta--neutral">Active</span>
+                        </div>
+                        <div class="stat-value mono" id="dashboardCurrentBoardings">3</div>
+                        <div class="stat-label">Đang gửi</div>
+                    </div>
+                    <div class="stat-card">
+                        <div class="stat-top">
+                            <span class="stat-icon stat-icon--d"><svg class="icon">
+                                    <use href="#i-money" />
+                                </svg></span>
+                            <span class="stat-delta stat-delta--up">↑ +12%</span>
+                        </div>
+                        <div class="stat-value mono">3.520.000đ</div>
+                        <div class="stat-label">Doanh thu</div>
+                    </div>
+                    <div class="stat-card">
+                        <div class="stat-top">
+                            <span class="stat-icon stat-icon--e"><svg class="icon">
+                                    <use href="#i-note" />
+                                </svg></span>
+                            <span class="stat-delta stat-delta--up">↑ +8</span>
+                        </div>
+                        <div class="stat-value mono" id="dashboardTotalCareNotes">7</div>
+                        <div class="stat-label">Ghi chú</div>
+                    </div>
+                </div>
+
+                <div class="dash-grid">
+                    <div class="panel">
+                        <div class="panel-header">
+                            <h2 class="panel-title">Phiếu gửi gần đây <span class="count-pill">5</span></h2>
+                            <div class="segmented" data-role="dash-filter">
+                                <button class="segmented-btn is-active" data-filter="all">Tất cả</button>
+                                <button class="segmented-btn" data-filter="active">Đang gửi</button>
+                                <button class="segmented-btn" data-filter="returned">Đã trả</button>
+                            </div>
+                        </div>
+                        <div class="table-wrap">
+                            <table class="table">
+                                <thead>
+                                    <tr>
+                                        <th>Thú cưng</th>
+                                        <th>Chủ nuôi</th>
+                                        <th>Check-in</th>
+                                        <th>Trạng thái</th>
+                                        <th>Phí</th>
+                                        <th class="col-actions"></th>
+                                    </tr>
+                                </thead>
+                                <tbody id="dashboardRecentBody">
+                                    <tr>
+                                        <td>
+                                            <div class="pet-cell"><span class="pet-avatar">🐕</span>
+                                                <div><strong>Milo</strong><span class="cell-sub">Golden Retriever</span>
+                                                </div>
+                                            </div>
+                                        </td>
+                                        <td>Nguyễn Văn An</td>
+                                        <td class="mono">20/05/2025</td>
+                                        <td><span class="tag tag--coral">Đang gửi</span></td>
+                                        <td class="mono">—</td>
+                                        <td class="col-actions"><button class="icon-btn" title="Xem"><svg class="icon">
+                                                    <use href="#i-eye" />
+                                                </svg></button></td>
+                                    </tr>
+                                    <tr>
+                                        <td>
+                                            <div class="pet-cell"><span class="pet-avatar">🐕</span>
+                                                <div><strong>Buddy</strong><span class="cell-sub">Poodle</span></div>
+                                            </div>
+                                        </td>
+                                        <td>Trần Thị Bình</td>
+                                        <td class="mono">18/05/2025</td>
+                                        <td><span class="tag tag--coral">Đang gửi</span></td>
+                                        <td class="mono">—</td>
+                                        <td class="col-actions"><button class="icon-btn" title="Xem"><svg class="icon">
+                                                    <use href="#i-eye" />
+                                                </svg></button></td>
+                                    </tr>
+                                    <tr>
+                                        <td>
+                                            <div class="pet-cell"><span class="pet-avatar">🐕</span>
+                                                <div><strong>Max</strong><span class="cell-sub">Husky</span></div>
+                                            </div>
+                                        </td>
+                                        <td>Hoàng Văn Em</td>
+                                        <td class="mono">15/05/2025</td>
+                                        <td><span class="tag tag--sage">Đã trả</span></td>
+                                        <td class="mono">1.260.000đ</td>
+                                        <td class="col-actions"><button class="icon-btn" title="Xem"><svg class="icon">
+                                                    <use href="#i-eye" />
+                                                </svg></button></td>
+                                    </tr>
+                                    <tr>
+                                        <td>
+                                            <div class="pet-cell"><span class="pet-avatar">🐈</span>
+                                                <div><strong>Kiki</strong><span class="cell-sub">Anh lông ngắn</span>
+                                                </div>
+                                            </div>
+                                        </td>
+                                        <td>Nguyễn Văn An</td>
+                                        <td class="mono">10/05/2025</td>
+                                        <td><span class="tag tag--sage">Đã trả</span></td>
+                                        <td class="mono">1.060.000đ</td>
+                                        <td class="col-actions"><button class="icon-btn" title="Xem"><svg class="icon">
+                                                    <use href="#i-eye" />
+                                                </svg></button></td>
+                                    </tr>
+                                    <tr>
+                                        <td>
+                                            <div class="pet-cell"><span class="pet-avatar">🐰</span>
+                                                <div><strong>Snow</strong><span class="cell-sub">Holland Lop</span>
+                                                </div>
+                                            </div>
+                                        </td>
+                                        <td>Phạm Thị Dung</td>
+                                        <td class="mono">21/05/2025</td>
+                                        <td><span class="tag tag--coral">Đang gửi</span></td>
+                                        <td class="mono">—</td>
+                                        <td class="col-actions"><button class="icon-btn" title="Xem"><svg class="icon">
+                                                    <use href="#i-eye" />
+                                                </svg></button></td>
+                                    </tr>
+                                </tbody>
+                            </table>
+                        </div>
+                    </div>
+
+                    <div class="side-col">
+                        <div class="panel">
+                            <div class="panel-header">
+                                <h2 class="panel-title">Doanh thu 2025</h2>
+                                <span class="mono panel-total">24.650.000đ</span>
+                            </div>
+                            <div class="bar-chart">
+                                <div class="bar-chart-bars">
+                                    <div class="bar" style="--h:31.2%"></div>
+                                    <div class="bar" style="--h:35.1%"></div>
+                                    <div class="bar" style="--h:41.6%"></div>
+                                    <div class="bar" style="--h:37.7%"></div>
+                                    <div class="bar" style="--h:46.8%"></div>
+                                    <div class="bar" style="--h:49.4%"></div>
+                                    <div class="bar" style="--h:51.9%"></div>
+                                    <div class="bar" style="--h:55.8%"></div>
+                                    <div class="bar" style="--h:59.7%"></div>
+                                    <div class="bar" style="--h:63.6%"></div>
+                                    <div class="bar" style="--h:67.5%"></div>
+                                    <div class="bar is-peak" style="--h:100%"></div>
+                                </div>
+                                <div class="bar-chart-labels">
+                                    <span>T1</span><span>T3</span><span>T5</span><span>T7</span><span>T9</span><span>T12</span>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="panel">
+                            <h2 class="panel-title">Phân bố loài</h2>
+                            <ul class="dist-list">
+                                <li><span class="dist-label">🐕 Dog</span><span class="dist-track"><span
+                                            class="dist-fill" style="--w:38%"></span></span><span
+                                        class="dist-value mono">3 <em>38%</em></span></li>
+                                <li><span class="dist-label">🐈 Cat</span><span class="dist-track"><span
+                                            class="dist-fill" style="--w:25%"></span></span><span
+                                        class="dist-value mono">2 <em>25%</em></span></li>
+                                <li><span class="dist-label">🦜 Bird</span><span class="dist-track"><span
+                                            class="dist-fill" style="--w:13%"></span></span><span
+                                        class="dist-value mono">1 <em>13%</em></span></li>
+                                <li><span class="dist-label">🐰 Rabbit</span><span class="dist-track"><span
+                                            class="dist-fill" style="--w:13%"></span></span><span
+                                        class="dist-value mono">1 <em>13%</em></span></li>
+                                <li><span class="dist-label">✨ Other</span><span class="dist-track"><span
+                                            class="dist-fill" style="--w:13%"></span></span><span
+                                        class="dist-value mono">1 <em>13%</em></span></li>
+                            </ul>
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+            <!-- ===================================================== -->
+            <!-- OWNERS PAGE                                            -->
+            <!-- ===================================================== -->
+            <section class="page" id="page-owners" data-page="owners" hidden>
+                <div class="page-header">
+                    <div>
+                        <h1 class="page-title">Chủ nuôi</h1>
+                        <p class="page-subtitle">Quản lý thông tin khách hàng và tài khoản</p>
+                    </div>
+                    <button class="btn btn-primary" data-action="add-owner">
+                        <svg class="icon">
+                            <use href="#i-plus" />
+                        </svg>Thêm chủ nuôi
+                    </button>
+                </div>
+
+                <div class="toolbar">
+                    <div class="search-box">
+                        <svg class="icon">
+                            <use href="#i-search" />
+                        </svg>
+                        <input type="text" id="ownerSearchInput" placeholder="Tìm tên, SĐT...">
+                    </div>
+                </div>
+
+                <div class="tabs">
+                    <button class="tab is-active" type="button">Tất cả <span class="count-pill"
+                            id="ownersCount">6</span></button>
+                </div>
+
+                <div class="panel panel--flush">
+                    <div class="table-wrap">
+                        <table class="table">
+                            <thead>
+                                <tr>
+                                    <th class="col-index">#</th>
+                                    <th class="is-sortable" data-sort="name">Họ tên <svg class="icon icon-sm">
+                                            <use href="#i-sort" />
+                                        </svg></th>
+                                    <th>Điện thoại</th>
+                                    <th>Email</th>
+                                    <th>Thú cưng</th>
+                                    <th>Tài khoản</th>
+                                    <th class="col-actions">Thao tác</th>
+                                </tr>
+                            </thead>
+                            <tbody id="ownersTableBody">
+                                <tr>
+                                    <td class="col-index mono">1</td>
+                                    <td><strong>Nguyễn Văn An</strong></td>
+                                    <td class="mono">0901234567</td>
+                                    <td>an@email.com</td>
+                                    <td><span class="pet-count"><svg class="icon icon-sm">
+                                                <use href="#i-paw" />
+                                            </svg>2</span></td>
+                                    <td><span class="tag tag--sage">✓ Có TK</span></td>
+                                    <td class="col-actions">
+                                        <button class="icon-btn" data-action="view-owner" title="Xem"><svg class="icon">
+                                                <use href="#i-eye" />
+                                            </svg></button>
+                                        <button class="icon-btn" data-action="edit-owner" title="Sửa"><svg class="icon">
+                                                <use href="#i-edit" />
+                                            </svg></button>
+                                        <button class="icon-btn icon-btn--danger" data-action="delete-owner"
+                                            title="Xóa"><svg class="icon">
+                                                <use href="#i-trash" />
+                                            </svg></button>
+                                    </td>
+                                </tr>
+                                <tr>
+                                    <td class="col-index mono">2</td>
+                                    <td><strong>Trần Thị Bình</strong></td>
+                                    <td class="mono">0912345678</td>
+                                    <td>binh@email.com</td>
+                                    <td><span class="pet-count"><svg class="icon icon-sm">
+                                                <use href="#i-paw" />
+                                            </svg>2</span></td>
+                                    <td><span class="tag tag--sage">✓ Có TK</span></td>
+                                    <td class="col-actions">
+                                        <button class="icon-btn" data-action="view-owner" title="Xem"><svg class="icon">
+                                                <use href="#i-eye" />
+                                            </svg></button>
+                                        <button class="icon-btn" data-action="edit-owner" title="Sửa"><svg class="icon">
+                                                <use href="#i-edit" />
+                                            </svg></button>
+                                        <button class="icon-btn icon-btn--danger" data-action="delete-owner"
+                                            title="Xóa"><svg class="icon">
+                                                <use href="#i-trash" />
+                                            </svg></button>
+                                    </td>
+                                </tr>
+                                <tr>
+                                    <td class="col-index mono">3</td>
+                                    <td><strong>Lê Minh Cường</strong></td>
+                                    <td class="mono">0923456789</td>
+                                    <td>cuong@email.com</td>
+                                    <td><span class="pet-count"><svg class="icon icon-sm">
+                                                <use href="#i-paw" />
+                                            </svg>1</span></td>
+                                    <td><span class="tag tag--neutral">Chưa có</span></td>
+                                    <td class="col-actions">
+                                        <button class="icon-btn" data-action="view-owner" title="Xem"><svg class="icon">
+                                                <use href="#i-eye" />
+                                            </svg></button>
+                                        <button class="icon-btn" data-action="edit-owner" title="Sửa"><svg class="icon">
+                                                <use href="#i-edit" />
+                                            </svg></button>
+                                        <button class="icon-btn icon-btn--danger" data-action="delete-owner"
+                                            title="Xóa"><svg class="icon">
+                                                <use href="#i-trash" />
+                                            </svg></button>
+                                    </td>
+                                </tr>
+                                <tr>
+                                    <td class="col-index mono">4</td>
+                                    <td><strong>Phạm Thị Dung</strong></td>
+                                    <td class="mono">0934567890</td>
+                                    <td>dung@email.com</td>
+                                    <td><span class="pet-count"><svg class="icon icon-sm">
+                                                <use href="#i-paw" />
+                                            </svg>1</span></td>
+                                    <td><span class="tag tag--sage">✓ Có TK</span></td>
+                                    <td class="col-actions">
+                                        <button class="icon-btn" data-action="view-owner" title="Xem"><svg class="icon">
+                                                <use href="#i-eye" />
+                                            </svg></button>
+                                        <button class="icon-btn" data-action="edit-owner" title="Sửa"><svg class="icon">
+                                                <use href="#i-edit" />
+                                            </svg></button>
+                                        <button class="icon-btn icon-btn--danger" data-action="delete-owner"
+                                            title="Xóa"><svg class="icon">
+                                                <use href="#i-trash" />
+                                            </svg></button>
+                                    </td>
+                                </tr>
+                                <tr>
+                                    <td class="col-index mono">5</td>
+                                    <td><strong>Hoàng Văn Em</strong></td>
+                                    <td class="mono">0945678901</td>
+                                    <td>em@email.com</td>
+                                    <td><span class="pet-count"><svg class="icon icon-sm">
+                                                <use href="#i-paw" />
+                                            </svg>1</span></td>
+                                    <td><span class="tag tag--neutral">Chưa có</span></td>
+                                    <td class="col-actions">
+                                        <button class="icon-btn" data-action="view-owner" title="Xem"><svg class="icon">
+                                                <use href="#i-eye" />
+                                            </svg></button>
+                                        <button class="icon-btn" data-action="edit-owner" title="Sửa"><svg class="icon">
+                                                <use href="#i-edit" />
+                                            </svg></button>
+                                        <button class="icon-btn icon-btn--danger" data-action="delete-owner"
+                                            title="Xóa"><svg class="icon">
+                                                <use href="#i-trash" />
+                                            </svg></button>
+                                    </td>
+                                </tr>
+                            </tbody>
+                        </table>
+                    </div>
+                    <div class="pagination" id="ownersPagination">
+                        <button class="page-btn" disabled><svg class="icon">
+                                <use href="#i-chevron-left" />
+                            </svg></button>
+                        <button class="page-num is-active">1</button>
+                        <button class="page-num">2</button>
+                        <span class="page-info mono">1/2</span>
+                        <button class="page-btn"><svg class="icon">
+                                <use href="#i-chevron-right" />
+                            </svg></button>
+                    </div>
+                </div>
+            </section>
+
+            <!-- ===================================================== -->
+            <!-- PETS PAGE                                              -->
+            <!-- ===================================================== -->
+            <section class="page" id="page-pets" data-page="pets" hidden>
+                <div class="page-header">
+                    <div>
+                        <h1 class="page-title">Thú cưng</h1>
+                        <p class="page-subtitle">Hồ sơ thú cưng đang theo dõi</p>
+                    </div>
+                    <button class="btn btn-primary" data-action="add-pet">
+                        <svg class="icon">
+                            <use href="#i-plus" />
+                        </svg>Thêm thú cưng
+                    </button>
+                </div>
+
+                <div class="toolbar">
+                    <div class="search-box">
+                        <svg class="icon">
+                            <use href="#i-search" />
+                        </svg>
+                        <input type="text" id="petSearchInput" placeholder="Tìm tên thú cưng...">
+                    </div>
+                </div>
+
+                <div class="tabs tabs--filter" id="petTypeTabs">
+                    <button class="tab is-active" type="button" data-type="all">Tất cả</button>
+                    <button class="tab" type="button" data-type="Dog">🐕 Dog</button>
+                    <button class="tab" type="button" data-type="Cat">🐈 Cat</button>
+                    <button class="tab" type="button" data-type="Bird">🦜 Bird</button>
+                    <button class="tab" type="button" data-type="Rabbit">🐰 Rabbit</button>
+                    <button class="tab" type="button" data-type="Other">✨ Other</button>
+                </div>
+
+                <div class="panel panel--flush">
+                    <div class="table-wrap">
+                        <table class="table">
+                            <thead>
+                                <tr>
+                                    <th class="col-index">#</th>
+                                    <th class="is-sortable" data-sort="name">Thú cưng <svg class="icon icon-sm">
+                                            <use href="#i-sort" />
+                                        </svg></th>
+                                    <th>Loại</th>
+                                    <th>Giống</th>
+                                    <th>Tuổi</th>
+                                    <th>Cân nặng</th>
+                                    <th>Chủ nuôi</th>
+                                    <th>Trạng thái</th>
+                                    <th class="col-actions">Thao tác</th>
+                                </tr>
+                            </thead>
+                            <tbody id="petsTableBody">
+                                <tr>
+                                    <td class="col-index mono">1</td>
+                                    <td>
+                                        <div class="pet-cell"><span class="pet-avatar">🐕</span><strong>Milo</strong>
+                                        </div>
+                                    </td>
+                                    <td><span class="tag tag--type">Dog</span></td>
+                                    <td>Golden Retriever</td>
+                                    <td class="mono">3 tuổi</td>
+                                    <td class="mono">28.5 kg</td>
+                                    <td>Nguyễn Văn An</td>
+                                    <td><span class="tag tag--coral">Đang gửi</span></td>
+                                    <td class="col-actions">
+                                        <button class="icon-btn" data-action="edit-pet" title="Sửa"><svg class="icon">
+                                                <use href="#i-edit" />
+                                            </svg></button>
+                                        <button class="icon-btn icon-btn--danger" data-action="delete-pet"
+                                            title="Xóa"><svg class="icon">
+                                                <use href="#i-trash" />
+                                            </svg></button>
+                                    </td>
+                                </tr>
+                                <tr>
+                                    <td class="col-index mono">2</td>
+                                    <td>
+                                        <div class="pet-cell"><span class="pet-avatar">🐈</span><strong>Kiki</strong>
+                                        </div>
+                                    </td>
+                                    <td><span class="tag tag--type">Cat</span></td>
+                                    <td>Anh lông ngắn</td>
+                                    <td class="mono">2 tuổi</td>
+                                    <td class="mono">4.2 kg</td>
+                                    <td>Nguyễn Văn An</td>
+                                    <td><span class="tag tag--neutral">Ở nhà</span></td>
+                                    <td class="col-actions">
+                                        <button class="icon-btn" data-action="edit-pet" title="Sửa"><svg class="icon">
+                                                <use href="#i-edit" />
+                                            </svg></button>
+                                        <button class="icon-btn icon-btn--danger" data-action="delete-pet"
+                                            title="Xóa"><svg class="icon">
+                                                <use href="#i-trash" />
+                                            </svg></button>
+                                    </td>
+                                </tr>
+                                <tr>
+                                    <td class="col-index mono">3</td>
+                                    <td>
+                                        <div class="pet-cell"><span class="pet-avatar">🐕</span><strong>Buddy</strong>
+                                        </div>
+                                    </td>
+                                    <td><span class="tag tag--type">Dog</span></td>
+                                    <td>Poodle</td>
+                                    <td class="mono">5 tuổi</td>
+                                    <td class="mono">6.8 kg</td>
+                                    <td>Trần Thị Bình</td>
+                                    <td><span class="tag tag--coral">Đang gửi</span></td>
+                                    <td class="col-actions">
+                                        <button class="icon-btn" data-action="edit-pet" title="Sửa"><svg class="icon">
+                                                <use href="#i-edit" />
+                                            </svg></button>
+                                        <button class="icon-btn icon-btn--danger" data-action="delete-pet"
+                                            title="Xóa"><svg class="icon">
+                                                <use href="#i-trash" />
+                                            </svg></button>
+                                    </td>
+                                </tr>
+                                <tr>
+                                    <td class="col-index mono">4</td>
+                                    <td>
+                                        <div class="pet-cell"><span class="pet-avatar">🦜</span><strong>Tweety</strong>
+                                        </div>
+                                    </td>
+                                    <td><span class="tag tag--type">Bird</span></td>
+                                    <td>Vẹt Cockatiel</td>
+                                    <td class="mono">1 tuổi</td>
+                                    <td class="mono">0.1 kg</td>
+                                    <td>Lê Minh Cường</td>
+                                    <td><span class="tag tag--neutral">Ở nhà</span></td>
+                                    <td class="col-actions">
+                                        <button class="icon-btn" data-action="edit-pet" title="Sửa"><svg class="icon">
+                                                <use href="#i-edit" />
+                                            </svg></button>
+                                        <button class="icon-btn icon-btn--danger" data-action="delete-pet"
+                                            title="Xóa"><svg class="icon">
+                                                <use href="#i-trash" />
+                                            </svg></button>
+                                    </td>
+                                </tr>
+                                <tr>
+                                    <td class="col-index mono">5</td>
+                                    <td>
+                                        <div class="pet-cell"><span class="pet-avatar">🐰</span><strong>Snow</strong>
+                                        </div>
+                                    </td>
+                                    <td><span class="tag tag--type">Rabbit</span></td>
+                                    <td>Holland Lop</td>
+                                    <td class="mono">2 tuổi</td>
+                                    <td class="mono">1.8 kg</td>
+                                    <td>Phạm Thị Dung</td>
+                                    <td><span class="tag tag--coral">Đang gửi</span></td>
+                                    <td class="col-actions">
+                                        <button class="icon-btn" data-action="edit-pet" title="Sửa"><svg class="icon">
+                                                <use href="#i-edit" />
+                                            </svg></button>
+                                        <button class="icon-btn icon-btn--danger" data-action="delete-pet"
+                                            title="Xóa"><svg class="icon">
+                                                <use href="#i-trash" />
+                                            </svg></button>
+                                    </td>
+                                </tr>
+                            </tbody>
+                        </table>
+                    </div>
+                    <div class="pagination" id="petsPagination">
+                        <button class="page-btn" disabled><svg class="icon">
+                                <use href="#i-chevron-left" />
+                            </svg></button>
+                        <button class="page-num is-active">1</button>
+                        <button class="page-num">2</button>
+                        <span class="page-info mono">1/2</span>
+                        <button class="page-btn"><svg class="icon">
+                                <use href="#i-chevron-right" />
+                            </svg></button>
+                    </div>
+                </div>
+            </section>
+
+            <!-- ===================================================== -->
+            <!-- BOARDING PAGE                                          -->
+            <!-- ===================================================== -->
+            <section class="page" id="page-boarding" data-page="boarding" hidden>
+                <div class="page-header">
+                    <div>
+                        <h1 class="page-title">Phiếu gửi</h1>
+                        <p class="page-subtitle">Theo dõi các lượt gửi và trả thú cưng</p>
+                    </div>
+                    <button class="btn btn-primary" data-action="add-boarding">
+                        <svg class="icon">
+                            <use href="#i-plus" />
+                        </svg>Tạo phiếu
+                    </button>
+                </div>
+
+                <div class="toolbar toolbar--wrap">
+                    <div class="search-box">
+                        <svg class="icon">
+                            <use href="#i-search" />
+                        </svg>
+                        <input type="text" id="boardingSearchInput" placeholder="Tìm thú cưng, chủ nuôi...">
+                    </div>
+                    <div class="date-field">
+                        <input type="date" id="boardingDateFrom">
+                    </div>
+                    <div class="date-field">
+                        <input type="date" id="boardingDateTo">
+                    </div>
+                </div>
+
+                <div class="tabs" id="boardingTabs">
+                    <button class="tab is-active" type="button" data-status="all">Tất cả <span
+                            class="count-pill">7</span></button>
+                    <button class="tab" type="button" data-status="active">Đang gửi <span
+                            class="count-pill">3</span></button>
+                    <button class="tab" type="button" data-status="returned">Đã trả <span
+                            class="count-pill">4</span></button>
+                </div>
+
+                <div class="panel panel--flush">
+                    <div class="table-wrap">
+                        <table class="table">
+                            <thead>
+                                <tr>
+                                    <th class="col-index">#</th>
+                                    <th>Thú cưng</th>
+                                    <th>Chủ nuôi</th>
+                                    <th>Check-in</th>
+                                    <th>Thực tế trả</th>
+                                    <th>Tổng phí</th>
+                                    <th>Trạng thái</th>
+                                    <th class="col-actions">Thao tác</th>
+                                </tr>
+                            </thead>
+                            <tbody id="boardingTableBody">
+                                <tr>
+                                    <td class="col-index mono">1</td>
+                                    <td>
+                                        <div class="pet-cell"><span class="pet-avatar">🐕</span>
+                                            <div><strong>Milo</strong><span class="cell-sub">Dog</span></div>
+                                        </div>
+                                    </td>
+                                    <td>Nguyễn Văn An</td>
+                                    <td class="mono">20/05/2025</td>
+                                    <td class="mono">—</td>
+                                    <td class="mono">—</td>
+                                    <td><span class="tag tag--coral">Đang gửi</span></td>
+                                    <td class="col-actions">
+                                        <button class="icon-btn" data-action="view-boarding" title="Xem"><svg
+                                                class="icon">
+                                                <use href="#i-eye" />
+                                            </svg></button>
+                                        <button class="icon-btn icon-btn--success" data-action="return-boarding"
+                                            title="Xác nhận trả"><svg class="icon">
+                                                <use href="#i-check-circle" />
+                                            </svg></button>
+                                    </td>
+                                </tr>
+                                <tr>
+                                    <td class="col-index mono">2</td>
+                                    <td>
+                                        <div class="pet-cell"><span class="pet-avatar">🐕</span>
+                                            <div><strong>Buddy</strong><span class="cell-sub">Dog</span></div>
+                                        </div>
+                                    </td>
+                                    <td>Trần Thị Bình</td>
+                                    <td class="mono">18/05/2025</td>
+                                    <td class="mono">—</td>
+                                    <td class="mono">—</td>
+                                    <td><span class="tag tag--coral">Đang gửi</span></td>
+                                    <td class="col-actions">
+                                        <button class="icon-btn" data-action="view-boarding" title="Xem"><svg
+                                                class="icon">
+                                                <use href="#i-eye" />
+                                            </svg></button>
+                                        <button class="icon-btn icon-btn--success" data-action="return-boarding"
+                                            title="Xác nhận trả"><svg class="icon">
+                                                <use href="#i-check-circle" />
+                                            </svg></button>
+                                    </td>
+                                </tr>
+                                <tr>
+                                    <td class="col-index mono">3</td>
+                                    <td>
+                                        <div class="pet-cell"><span class="pet-avatar">🐕</span>
+                                            <div><strong>Max</strong><span class="cell-sub">Dog</span></div>
+                                        </div>
+                                    </td>
+                                    <td>Hoàng Văn Em</td>
+                                    <td class="mono">15/05/2025</td>
+                                    <td class="mono">22/05/2025</td>
+                                    <td class="mono">1.260.000đ</td>
+                                    <td><span class="tag tag--sage">Đã trả</span></td>
+                                    <td class="col-actions">
+                                        <button class="icon-btn" data-action="view-boarding" title="Xem"><svg
+                                                class="icon">
+                                                <use href="#i-eye" />
+                                            </svg></button>
+                                    </td>
+                                </tr>
+                                <tr>
+                                    <td class="col-index mono">4</td>
+                                    <td>
+                                        <div class="pet-cell"><span class="pet-avatar">🐈</span>
+                                            <div><strong>Kiki</strong><span class="cell-sub">Cat</span></div>
+                                        </div>
+                                    </td>
+                                    <td>Nguyễn Văn An</td>
+                                    <td class="mono">10/05/2025</td>
+                                    <td class="mono">19/05/2025</td>
+                                    <td class="mono">1.060.000đ</td>
+                                    <td><span class="tag tag--sage">Đã trả</span></td>
+                                    <td class="col-actions">
+                                        <button class="icon-btn" data-action="view-boarding" title="Xem"><svg
+                                                class="icon">
+                                                <use href="#i-eye" />
+                                            </svg></button>
+                                    </td>
+                                </tr>
+                                <tr>
+                                    <td class="col-index mono">5</td>
+                                    <td>
+                                        <div class="pet-cell"><span class="pet-avatar">🐰</span>
+                                            <div><strong>Snow</strong><span class="cell-sub">Rabbit</span></div>
+                                        </div>
+                                    </td>
+                                    <td>Phạm Thị Dung</td>
+                                    <td class="mono">21/05/2025</td>
+                                    <td class="mono">—</td>
+                                    <td class="mono">—</td>
+                                    <td><span class="tag tag--coral">Đang gửi</span></td>
+                                    <td class="col-actions">
+                                        <button class="icon-btn" data-action="view-boarding" title="Xem"><svg
+                                                class="icon">
+                                                <use href="#i-eye" />
+                                            </svg></button>
+                                        <button class="icon-btn icon-btn--success" data-action="return-boarding"
+                                            title="Xác nhận trả"><svg class="icon">
+                                                <use href="#i-check-circle" />
+                                            </svg></button>
+                                    </td>
+                                </tr>
+                            </tbody>
+                        </table>
+                    </div>
+                    <div class="pagination" id="boardingPagination">
+                        <button class="page-btn" disabled><svg class="icon">
+                                <use href="#i-chevron-left" />
+                            </svg></button>
+                        <button class="page-num is-active">1</button>
+                        <button class="page-num">2</button>
+                        <span class="page-info mono">1/2</span>
+                        <button class="page-btn"><svg class="icon">
+                                <use href="#i-chevron-right" />
+                            </svg></button>
+                    </div>
+                </div>
+            </section>
+
+            <!-- ===================================================== -->
+            <!-- REPORTS PAGE                                           -->
+            <!-- ===================================================== -->
+            <section class="page" id="page-reports" data-page="reports" hidden>
+                <div class="page-header">
+                    <div>
+                        <h1 class="page-title">Báo cáo</h1>
+                        <p class="page-subtitle">Tổng quan doanh thu và hoạt động năm 2025</p>
+                    </div>
+                </div>
+
+                <div class="tabs">
+                    <button class="tab is-active" type="button">Tổng quan năm 2025</button>
+                </div>
+
+                <div class="stat-grid stat-grid--4">
+                    <div class="stat-card">
+                        <div class="stat-top"><span class="stat-icon stat-icon--d"><svg class="icon">
+                                    <use href="#i-money" />
+                                </svg></span></div>
+                        <div class="stat-value mono">24.650.000đ</div>
+                        <div class="stat-label">Tổng doanh thu</div>
+                    </div>
+                    <div class="stat-card">
+                        <div class="stat-top"><span class="stat-icon stat-icon--c"><svg class="icon">
+                                    <use href="#i-clipboard" />
+                                </svg></span></div>
+                        <div class="stat-value mono">7</div>
+                        <div class="stat-label">Tổng phiếu</div>
+                    </div>
+                    <div class="stat-card">
+                        <div class="stat-top"><span class="stat-icon stat-icon--star"><svg class="icon">
+                                    <use href="#i-star" />
+                                </svg></span></div>
+                        <div class="stat-value">Milo</div>
+                        <div class="stat-label">Gửi nhiều nhất</div>
+                    </div>
+                    <div class="stat-card">
+                        <div class="stat-top"><span class="stat-icon stat-icon--warn"><svg class="icon">
+                                    <use href="#i-alert" />
+                                </svg></span></div>
+                        <div class="stat-value mono">1</div>
+                        <div class="stat-label">Phiếu trả trễ</div>
+                    </div>
+                </div>
+
+                <div class="dash-grid">
+                    <div class="panel">
+                        <h2 class="panel-title">Doanh thu theo tháng</h2>
+                        <div class="bar-chart bar-chart--lg">
+                            <div class="bar-chart-bars">
+                                <div class="bar" style="--h:31.2%"></div>
+                                <div class="bar" style="--h:35.1%"></div>
+                                <div class="bar" style="--h:41.6%"></div>
+                                <div class="bar" style="--h:37.7%"></div>
+                                <div class="bar" style="--h:46.8%"></div>
+                                <div class="bar" style="--h:49.4%"></div>
+                                <div class="bar" style="--h:51.9%"></div>
+                                <div class="bar" style="--h:55.8%"></div>
+                                <div class="bar" style="--h:59.7%"></div>
+                                <div class="bar" style="--h:63.6%"></div>
+                                <div class="bar" style="--h:67.5%"></div>
+                                <div class="bar is-peak" style="--h:100%"></div>
+                            </div>
+                            <div class="bar-chart-labels">
+                                <span>T1</span><span>T3</span><span>T5</span><span>T7</span><span>T9</span><span>T12</span>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="panel">
+                        <h2 class="panel-title">Phân bố thú cưng</h2>
+                        <ul class="dist-list">
+                            <li><span class="dist-label">🐕 Dog</span><span class="dist-track"><span class="dist-fill"
+                                        style="--w:38%"></span></span><span class="dist-value mono">3
+                                    <em>38%</em></span></li>
+                            <li><span class="dist-label">🐈 Cat</span><span class="dist-track"><span class="dist-fill"
+                                        style="--w:25%"></span></span><span class="dist-value mono">2
+                                    <em>25%</em></span></li>
+                            <li><span class="dist-label">🦜 Bird</span><span class="dist-track"><span class="dist-fill"
+                                        style="--w:13%"></span></span><span class="dist-value mono">1
+                                    <em>13%</em></span></li>
+                            <li><span class="dist-label">🐰 Rabbit</span><span class="dist-track"><span
+                                        class="dist-fill" style="--w:13%"></span></span><span class="dist-value mono">1
+                                    <em>13%</em></span></li>
+                            <li><span class="dist-label">✨ Other</span><span class="dist-track"><span class="dist-fill"
+                                        style="--w:13%"></span></span><span class="dist-value mono">1
+                                    <em>13%</em></span></li>
+                        </ul>
+                    </div>
+                </div>
+            </section>
+
+        </main>
     </div>
-</div>
 
-<div id="toastContainer" class="toast-container"></div>
+    <!-- ============ MODALS ============ -->
+    <div class="modal-overlay" id="modalOverlay" hidden>
 
-<script src="./js/api.js"></script>
-<script src="./js/utils.js"></script>
-<script src="./js/store.js"></script>
-<script src="./js/ui.js"></script>
-<script src="./js/app.js"></script>
+        <!-- Modal: Owner detail (view) -->
+        <div class="modal modal--sm" id="modal-owner-detail" role="dialog" aria-modal="true"
+            aria-labelledby="ownerDetailName" hidden>
+            <div class="modal-header">
+                <h3 class="modal-title" id="ownerDetailName">Nguyễn Văn An</h3>
+                <button class="modal-close" data-action="close-modal" aria-label="Đóng"><svg class="icon">
+                        <use href="#i-close" />
+                    </svg></button>
+            </div>
+            <div class="modal-body">
+                <dl class="detail-list">
+                    <div class="detail-row">
+                        <dt>Điện thoại</dt>
+                        <dd class="mono" id="ownerDetailPhone">0901234567</dd>
+                    </div>
+                    <div class="detail-row">
+                        <dt>Email</dt>
+                        <dd id="ownerDetailEmail">an@email.com</dd>
+                    </div>
+                    <div class="detail-row">
+                        <dt>Địa chỉ</dt>
+                        <dd id="ownerDetailAddress">123 Lê Lợi, Q1, TP.HCM</dd>
+                    </div>
+                    <div class="detail-row">
+                        <dt>Tài khoản</dt>
+                        <dd id="ownerDetailAccount"><span class="tag tag--sage">✓ Đã có</span></dd>
+                    </div>
+                    <div class="detail-row">
+                        <dt>Thú cưng</dt>
+                        <dd class="pet-chip-row" id="ownerDetailPets"><span class="pet-chip">🐕 Milo</span><span
+                                class="pet-chip">🐈 Kiki</span></dd>
+                    </div>
+                </dl>
+                <button class="link-btn" id="ownerDetailViewAllBtn" data-action="view-owner-pets">Xem tất cả <svg
+                        class="icon icon-sm">
+                        <use href="#i-arrow-right" />
+                    </svg></button>
+            </div>
+            <div class="modal-footer">
+                <button class="btn btn-ghost" data-action="close-modal">Đóng</button>
+                <button class="btn btn-primary" data-action="edit-from-detail"><svg class="icon">
+                        <use href="#i-edit" />
+                    </svg>Chỉnh sửa</button>
+            </div>
+        </div>
+
+        <!-- Modal: Owner form (add/edit) -->
+        <div class="modal" id="modal-owner-form" role="dialog" aria-modal="true" aria-labelledby="ownerFormTitle"
+            hidden>
+            <div class="modal-header">
+                <h3 class="modal-title" id="ownerFormTitle">Thêm chủ nuôi</h3>
+                <button class="modal-close" data-action="close-modal" aria-label="Đóng"><svg class="icon">
+                        <use href="#i-close" />
+                    </svg></button>
+            </div>
+            <form class="modal-body form-grid" id="ownerForm" novalidate>
+                <input type="hidden" id="ownerFormId">
+                <div class="field">
+                    <label for="ownerFormName">Họ tên <span class="req">*</span></label>
+                    <input type="text" id="ownerFormName" placeholder="Nguyễn Văn A" required>
+                    <span class="field-error" id="ownerFormNameError"></span>
+                </div>
+                <div class="field">
+                    <label for="ownerFormPhone">Điện thoại <span class="req">*</span></label>
+                    <input type="tel" id="ownerFormPhone" placeholder="09xxxxxxxx" required>
+                    <span class="field-error" id="ownerFormPhoneError"></span>
+                </div>
+                <div class="field">
+                    <label for="ownerFormEmail">Email</label>
+                    <input type="email" id="ownerFormEmail" placeholder="email@example.com">
+                    <span class="field-error" id="ownerFormEmailError"></span>
+                </div>
+                <div class="field">
+                    <label for="ownerFormAddress">Địa chỉ</label>
+                    <input type="text" id="ownerFormAddress" placeholder="Số nhà, đường, quận...">
+                </div>
+                <div class="field field--full field--checkbox">
+                    <label class="checkbox-label">
+                        <input type="checkbox" id="ownerFormHasAccount">
+                        <span>Đã có tài khoản trên hệ thống</span>
+                    </label>
+                </div>
+                <div class="field" id="ownerAccountUsernameField" hidden>
+                    <label for="ownerAccountUsername">Username customer <span class="req">*</span></label>
+                    <input type="text" id="ownerAccountUsername" placeholder="username hoặc số điện thoại">
+                    <span class="field-error" id="ownerAccountUsernameError"></span>
+                </div>
+                <div class="field" id="ownerAccountPasswordField" hidden>
+                    <label for="ownerAccountPassword">Mật khẩu customer <span class="req">*</span></label>
+                    <input type="password" id="ownerAccountPassword" placeholder="Nhập mật khẩu đăng nhập">
+                    <span class="field-error" id="ownerAccountPasswordError"></span>
+                </div>
+            </form>
+            <div class="modal-footer">
+                <button class="btn btn-ghost" data-action="close-modal">Hủy</button>
+                <button class="btn btn-primary" form="ownerForm" type="submit">Lưu chủ nuôi</button>
+            </div>
+        </div>
+
+        <!-- Modal: Pet form (add/edit) -->
+        <div class="modal" id="modal-pet-form" role="dialog" aria-modal="true" aria-labelledby="petFormTitle" hidden>
+            <div class="modal-header">
+                <h3 class="modal-title" id="petFormTitle">Thêm thú cưng</h3>
+                <button class="modal-close" data-action="close-modal" aria-label="Đóng"><svg class="icon">
+                        <use href="#i-close" />
+                    </svg></button>
+            </div>
+            <form class="modal-body form-grid" id="petForm" novalidate>
+                <input type="hidden" id="petFormId">
+                <div class="field">
+                    <label for="petFormName">Tên thú cưng <span class="req">*</span></label>
+                    <input type="text" id="petFormName" placeholder="Milo" required>
+                    <span class="field-error" id="petFormNameError"></span>
+                </div>
+                <div class="field">
+                    <label for="petFormType">Loại <span class="req">*</span></label>
+                    <select id="petFormType" required>
+                        <option value="Dog">🐶 Dog</option>
+                        <option value="Cat">😼 Cat</option>
+                        <option value="Bird">🦜 Bird</option>
+                        <option value="Rabbit">🐇 Rabbit</option>
+                        <option value="Other">🦦 Other</option>
+                    </select>
+                </div>
+                <div class="field">
+                    <label for="petFormBreed">Giống</label>
+                    <input type="text" id="petFormBreed" placeholder="Golden Retriever">
+                </div>
+                <div class="field">
+                    <label for="petFormOwner">Chủ nuôi <span class="req">*</span></label>
+                    <select id="petFormOwner" required></select>
+                </div>
+                <div class="field">
+                    <label for="petFormAge">Tuổi</label>
+                    <input type="number" id="petFormAge" min="0" step="1" placeholder="3">
+                </div>
+                <div class="field">
+                    <label for="petFormWeight">Cân nặng (kg)</label>
+                    <input type="number" id="petFormWeight" min="0" step="0.1" placeholder="28.5">
+                </div>
+                <div class="field field--full">
+                    <label for="petFormStatus">Trạng thái</label>
+                    <select id="petFormStatus">
+                        <option value="home">Ở nhà</option>
+                        <option value="boarding">Đang gửi</option>
+                    </select>
+                </div>
+            </form>
+            <div class="modal-footer">
+                <button class="btn btn-ghost" data-action="close-modal">Hủy</button>
+                <button class="btn btn-primary" form="petForm" type="submit">Lưu thú cưng</button>
+            </div>
+        </div>
+
+        <!-- Modal: Boarding form (create) -->
+        <div class="modal" id="modal-boarding-form" role="dialog" aria-modal="true" aria-labelledby="boardingFormTitle"
+            hidden>
+            <div class="modal-header">
+                <h3 class="modal-title" id="boardingFormTitle">Tạo phiếu gửi</h3>
+                <button class="modal-close" data-action="close-modal" aria-label="Đóng"><svg class="icon">
+                        <use href="#i-close" />
+                    </svg></button>
+            </div>
+            <form class="modal-body form-grid" id="boardingForm" novalidate>
+                <div class="field field--full">
+                    <label for="boardingFormPet">Thú cưng <span class="req">*</span></label>
+                    <select id="boardingFormPet" required></select>
+                </div>
+                <div class="field">
+                    <label for="boardingFormCheckin">Ngày check-in <span class="req">*</span></label>
+                    <input type="date" id="boardingFormCheckin" required>
+                </div>
+                <div class="field">
+                    <label for="boardingFormExpected">Dự kiến trả</label>
+                    <input type="date" id="boardingFormExpected" required>
+                </div>
+                <div class="field">
+                    <label for="boardingFormPrice">Đơn giá/ngày <span class="req">*</span></label>
+                    <input type="number" id="boardingFormPrice" min="50000" step="1000" placeholder="150000" required>
+                </div>
+                <div class="field field--full">
+                    <label for="boardingFormNote">Ghi chú</label>
+                    <textarea id="boardingFormNote" rows="3" placeholder="Lưu ý về ăn uống, thuốc men..."></textarea>
+                </div>
+            </form>
+            <div class="modal-footer">
+                <button class="btn btn-ghost" data-action="close-modal">Hủy</button>
+                <button class="btn btn-primary" form="boardingForm" type="submit">Tạo phiếu</button>
+            </div>
+        </div>
+
+        <!-- Modal: Return pet (checkout) -->
+        <div class="modal modal--sm" id="modal-return-pet" role="dialog" aria-modal="true"
+            aria-labelledby="returnPetTitle" hidden>
+            <div class="modal-header">
+                <h3 class="modal-title" id="returnPetTitle">Xác nhận trả thú cưng</h3>
+                <button class="modal-close" data-action="close-modal" aria-label="Đóng"><svg class="icon">
+                        <use href="#i-close" />
+                    </svg></button>
+            </div>
+            <form class="modal-body form-grid" id="returnPetForm" novalidate>
+                <input type="hidden" id="returnPetRecordId">
+                <p class="return-pet-summary" id="returnPetSummary">Milo — Nguyễn Văn An</p>
+                <div class="field field--full">
+                    <label for="returnPetDate">Ngày trả thực tế <span class="req">*</span></label>
+                    <input type="date" id="returnPetDate" required>
+                </div>
+
+                <div class="field field--full">
+                    <label for="lateFee">Phí trễ tạm tính (đ) <span class="req">*</span></label>
+                    <input type="number" id="lateFee" min="0" step="10000" placeholder="20000" required>
+                </div>
+                <div class="field field--full">
+                    <label for="returnPetFee">Tổng phí (đ) <span class="req">*</span></label>
+                    <input type="number" id="returnPetFee" min="0" step="10000" placeholder="1260000" required>
+                </div>
+            </form>
+            <div class="modal-footer">
+                <button class="btn btn-ghost" data-action="close-modal">Hủy</button>
+                <button class="btn btn-primary" form="returnPetForm" type="submit">Xác nhận trả</button>
+            </div>
+        </div>
+
+        <!-- Modal: Confirm delete -->
+        <div class="modal modal--sm" id="modal-confirm-delete" role="dialog" aria-modal="true"
+            aria-labelledby="confirmDeleteTitle" hidden>
+            <div class="modal-header">
+                <h3 class="modal-title" id="confirmDeleteTitle">Xác nhận xóa</h3>
+                <button class="modal-close" data-action="close-modal" aria-label="Đóng"><svg class="icon">
+                        <use href="#i-close" />
+                    </svg></button>
+            </div>
+            <div class="modal-body">
+                <div class="confirm-icon"><svg class="icon">
+                        <use href="#i-alert" />
+                    </svg></div>
+                <p class="confirm-text" id="confirmDeleteText">Bạn có chắc chắn muốn xóa mục này? Hành động này không
+                    thể hoàn tác.</p>
+            </div>
+            <div class="modal-footer">
+                <button class="btn btn-ghost" data-action="close-modal">Hủy</button>
+                <button class="btn btn-danger" id="confirmDeleteBtn">Xóa</button>
+            </div>
+        </div>
+
+    </div>
+
+    <!-- ============ TOAST STACK ============ -->
+    <div class="toast-stack" id="toastStack" aria-live="polite" aria-atomic="true"></div>
+
+    <script src="./js/api.js"></script>
+    <script src="./js/utils.js"></script>
+    <script src="./js/store.js"></script>
+    <script src="./js/ui.js"></script>
+    <script src="./js/app.js"></script>
 </body>
+
 </html>

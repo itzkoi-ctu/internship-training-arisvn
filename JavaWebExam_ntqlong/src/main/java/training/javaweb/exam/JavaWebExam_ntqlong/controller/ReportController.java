@@ -9,8 +9,9 @@ import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.bind.annotation.RestController;
 import training.javaweb.exam.JavaWebExam_ntqlong.dto.response.ApiResponse;
-import training.javaweb.exam.JavaWebExam_ntqlong.dto.response.DashboardOverviewResponse;
 import training.javaweb.exam.JavaWebExam_ntqlong.service.IReportService;
+
+import java.time.LocalDate;
 
 @RestController
 @RequestMapping("${api.prefix}/report")
@@ -25,12 +26,13 @@ public class ReportController {
 
     @GetMapping("/revenue")
     public ResponseEntity<ApiResponse> getRevenueChart(
-            @RequestParam(defaultValue = "#{T(java.time.LocalDate).now().getYear()}") int year,
-            @RequestParam(defaultValue = "month") String period
+            @RequestParam(required = false) Integer year,
+            @RequestParam(defaultValue = "month") String groupBy
 
 
     ) {
-        return ResponseEntity.ok(new ApiResponse(HttpStatus.OK.value(), "Lấy thông tin doanh thu thành công", reportService.getRevenueChart(year, period)));
+
+        return ResponseEntity.ok(new ApiResponse(HttpStatus.OK.value(), "Lấy thông tin doanh thu thành công", reportService.getRevenueChart(year, groupBy)));
     }
 
 }

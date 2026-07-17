@@ -17,6 +17,7 @@ public interface BoardingRecordMapper {
     void update(BoardingRecord record);
 
     boolean existsByPetIdAndStatus(@Param("petId") Long petId, @Param("status") String status);
+    List<BoardingRecord> findByOwnerIdAndStatus(@Param("ownerId") Long ownerId, @Param("status") String status);
     int countBoardingRecords(@Param("status") String status,
                              @Param("keyword") String keyword,
 

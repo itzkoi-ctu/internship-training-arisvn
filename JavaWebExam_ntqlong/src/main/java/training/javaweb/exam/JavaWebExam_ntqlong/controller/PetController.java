@@ -38,7 +38,7 @@ public class PetController {
     }
 
     @PutMapping("/admin/{id}/update")
-    public ResponseEntity<ApiResponse> updatePet(@PathVariable Long id, @RequestBody PetRequest request){
+    public ResponseEntity<ApiResponse> updatePet(@PathVariable Long id, @RequestBody @Valid PetRequest request){
         return ResponseEntity.ok(new ApiResponse<>(HttpStatus.OK.value(), "Cập nhật thông tin pet thành công" ,petService.update(id, request)));
     }
 

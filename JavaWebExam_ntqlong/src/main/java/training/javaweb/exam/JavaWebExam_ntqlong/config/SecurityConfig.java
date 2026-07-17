@@ -60,11 +60,13 @@ public class SecurityConfig {
                                         "/swagger-ui/**","/v3/api-docs",
                                         "/login",
                                         "/css/**",
-                                        "/js/**"
+                                        "/js/**",
+                                        "/manage",
+                                        "/admin.html"
                                             ).permitAll()
                                 .requestMatchers(SECURED_ADMIN_URLS.toArray(String[]::new )).hasRole("ADMIN")
                                 .requestMatchers(SECURED_CUSTOMER_URLS.toArray(String[]::new )).hasRole("CUSTOMER")
-                        .anyRequest().authenticated()
+                        .anyRequest().permitAll()
                         )
                 .formLogin(form -> form
                         .loginPage("/login")

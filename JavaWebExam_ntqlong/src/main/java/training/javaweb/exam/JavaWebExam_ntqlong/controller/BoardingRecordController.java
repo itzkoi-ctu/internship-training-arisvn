@@ -30,7 +30,7 @@ public class BoardingRecordController {
         return ResponseEntity.ok(new ApiResponse<>(HttpStatus.OK.value(), "Lấy thông tin phiếu gửi chi tiết thành công", boardingRecordsService.getBoardingDetail(id)));
     }
 
-    @PostMapping("/admin/{id}/checkout")
+    @PutMapping("/admin/{id}/checkout")
     public ResponseEntity<ApiResponse> checkoutRecord(@PathVariable Long id, @RequestParam @DateTimeFormat(iso = DateTimeFormat.ISO.DATE) LocalDate actualCheckoutDate) {
         return ResponseEntity.ok(new ApiResponse<>(HttpStatus.OK.value(), "Trả thú cưng thành công", boardingRecordsService.checkout(id, actualCheckoutDate)));
     }

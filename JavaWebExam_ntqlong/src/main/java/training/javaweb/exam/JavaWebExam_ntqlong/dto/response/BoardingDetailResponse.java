@@ -8,6 +8,7 @@ public class BoardingDetailResponse {
     private LocalDate checkInDate;
     private LocalDate expectedCheckOutDate;
     private LocalDate actualCheckOut;
+    private Long pricePerDay;
     private Long baseFee;
     private Long totalFee;
     private Long lateFee;
@@ -16,11 +17,12 @@ public class BoardingDetailResponse {
     PetDetailResponse pet;
     List<CareNoteResponse> careNotes;
 
-    public BoardingDetailResponse(Long id, LocalDate checkInDate, LocalDate expectedCheckOutDate, LocalDate actualCheckOutDate, Long baseFee, Long totalFee, Long lateFee, String status, String notes, PetDetailResponse pet, List<CareNoteResponse> careNotes) {
+    public BoardingDetailResponse(Long id, LocalDate checkInDate, LocalDate expectedCheckOutDate, LocalDate actualCheckOut, Long pricePerDay, Long baseFee, Long totalFee, Long lateFee, String status, String notes, PetDetailResponse pet, List<CareNoteResponse> careNotes) {
         this.id = id;
         this.checkInDate = checkInDate;
         this.expectedCheckOutDate = expectedCheckOutDate;
-        this.actualCheckOut = actualCheckOutDate;
+        this.actualCheckOut = actualCheckOut;
+        this.pricePerDay = pricePerDay;
         this.baseFee = baseFee;
         this.totalFee = totalFee;
         this.lateFee = lateFee;
@@ -52,6 +54,22 @@ public class BoardingDetailResponse {
 
     public void setExpectedCheckOutDate(LocalDate expectedCheckOutDate) {
         this.expectedCheckOutDate = expectedCheckOutDate;
+    }
+
+    public LocalDate getActualCheckOut() {
+        return actualCheckOut;
+    }
+
+    public void setActualCheckOut(LocalDate actualCheckOut) {
+        this.actualCheckOut = actualCheckOut;
+    }
+
+    public Long getPricePerDay() {
+        return pricePerDay;
+    }
+
+    public void setPricePerDay(Long pricePerDay) {
+        this.pricePerDay = pricePerDay;
     }
 
     public LocalDate getActualCheckOutDate() {

@@ -12,6 +12,7 @@ public class BoardingRecordRequest {
     private LocalDate checkInDate;
     @NotNull(message = "Ngày dự kiến trả không được trống")
     private LocalDate expectedCheckOutDate;
+    @NotNull(message = "Đơn giá không được để trống")
     @Min(value = 0, message = "Đơn giá phải lớn hơn hoặc bằng 0")
     private Long pricePerDay;
     private String notes;

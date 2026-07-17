@@ -8,6 +8,7 @@ public class OwnerDetailResponse {
     private String phone;
     private String email;
     private String address;
+    private Boolean hasAccount;
     private List<PetResponse> pets;
 
     public OwnerDetailResponse() {
@@ -68,5 +69,13 @@ public class OwnerDetailResponse {
 
     public void setPets(List<PetResponse> pets) {
         this.pets = pets;
+    }
+
+    public Boolean getHasAccount() {
+        return hasAccount;
+    }
+
+    public void setHasAccount(Boolean hasAccount) {
+        this.hasAccount = hasAccount;
     }
 }

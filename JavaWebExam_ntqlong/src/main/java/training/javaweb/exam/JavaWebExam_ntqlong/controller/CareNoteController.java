@@ -5,6 +5,7 @@ import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.security.core.Authentication;
+import jakarta.validation.Valid;
 import org.springframework.web.bind.annotation.*;
 import training.javaweb.exam.JavaWebExam_ntqlong.dto.request.CareNoteRequest;
 import training.javaweb.exam.JavaWebExam_ntqlong.dto.response.ApiResponse;
@@ -17,7 +18,7 @@ public class CareNoteController {
     private ICareNoteService careNoteService;
 
     @PostMapping("/admin")
-    public ResponseEntity<ApiResponse> createCareNote(@RequestBody CareNoteRequest request){
+    public ResponseEntity<ApiResponse> createCareNote(@RequestBody @Valid CareNoteRequest request){
         return ResponseEntity.status(HttpStatus.CREATED).body(new ApiResponse<>(HttpStatus.CREATED.value(), "Thêm ghi chú thành công", careNoteService.createNote(request)));
     }
 

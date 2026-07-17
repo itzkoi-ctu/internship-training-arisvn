@@ -12,6 +12,7 @@ public interface ReportRepository {
     long countTotalPets();
     long countCurrentBoardings();
     long countTotalCareNotes();
+    Long sumTotalRevenue();
 
     Long sumRevenueByYear( int year);
 

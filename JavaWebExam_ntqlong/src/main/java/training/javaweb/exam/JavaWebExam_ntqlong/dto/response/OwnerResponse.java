@@ -8,6 +8,7 @@ public class OwnerResponse {
     private String phone;
     private String email;
     private String address;
+    private Boolean hasAccount;
 
     public OwnerResponse() {
     }
@@ -58,6 +59,14 @@ public class OwnerResponse {
 
     public void setAddress(String address) {
         this.address = address;
+    }
+
+    public Boolean getHasAccount() {
+        return hasAccount;
+    }
+
+    public void setHasAccount(Boolean hasAccount) {
+        this.hasAccount = hasAccount;
     }
 
 

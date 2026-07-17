@@ -12,7 +12,7 @@ public interface UserMapper {
     boolean existsByUsername(@Param("username") String username);
     void insert(@Param("user") User user);
     void deleteByOwnerId(@Param("ownerId") Long ownerId);
-
+    boolean existsByOwnerId(@Param("ownerId") Long ownerId);
     Optional<User> findById(Long id);
 
     Optional<User> findByUsername(String username);

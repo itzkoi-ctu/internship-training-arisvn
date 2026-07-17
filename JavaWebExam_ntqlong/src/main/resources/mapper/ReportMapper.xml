@@ -17,8 +17,13 @@
     <select id="countTotalCareNotes" resultType="java.lang.Long">
         SELECT count(id) FROM care_notes
     </select>
+    <select id="sumTotalRevenue" resultType="java.lang.Long">
+        SELECT COALESCE(SUM(total_fee), 0)
+        FROM boarding_records
+        WHERE status = 'RETURNED'
+    </select>
     <select id="sumRevenueByYear" resultType="java.lang.Long">
-        SELECT SUM(total_fee) FROM boarding_records
+        SELECT COALESCE(SUM(total_fee), 0) FROM boarding_records
         WHERE status = 'RETURNED'
             AND YEAR(actual_check_out) = #{year}
     </select>
