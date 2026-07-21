@@ -15,7 +15,8 @@ public class Pet {
     private String ownerName;
     private LocalDate createdDate;
 
-    public Pet() {}
+    public Pet() {
+    }
 
     public Pet(Long id, String name, String type, String breed, Integer age, Double weight, String imageUrl, Long ownerId, LocalDate createdDate) {
         this.id = id;

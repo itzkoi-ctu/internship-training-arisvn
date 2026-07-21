@@ -12,20 +12,26 @@
             activePage: 'dashboard',
             owners: {
                 items: [],
+                all: [],
                 detail: null,
                 search: '',
                 page: 1,
                 pageSize: 5,
+                totalPages: 1,
+                totalElements: 0,
                 sortBy: 'name',
                 sortDir: 'asc',
                 selectedOwnerId: null
             },
             pets: {
                 items: [],
+                all: [],
                 search: '',
                 type: 'all',
                 page: 1,
                 pageSize: 5,
+                totalPages: 1,
+                totalElements: 0,
                 sortBy: 'name',
                 sortDir: 'asc',
                 ownerFilterId: null,
@@ -65,6 +71,20 @@
             ui: {
                 activeModal: null,
                 deleteTarget: null
+            },
+            customer: {
+                pets: [],
+                petsLoaded: false,
+                petType: 'all',
+                petSearch: '',
+                boarding: {
+                    all: [],
+                    loaded: false,
+                    historyKeyword: ''
+                },
+                careNotesCache: {},
+                selectedRecordId: null,
+                selectedPetId: null
             }
         };
     }
@@ -203,15 +223,17 @@
     function updateReportMetrics() {
         var selectedYear = state.reports.year;
         var recordsInYear = state.boarding.snapshot.filter(function filterByYear(record) {
-            
             var sourceDate = AdminUtils.toDate(record.actualCheckOut || record.checkInDate);
-            console.log(sourceDate)
             return sourceDate && sourceDate.getFullYear() === selectedYear;
         });
 
         state.reports.metrics = {
             totalRecords: recordsInYear.length,
-            lateReturns: recordsInYear.filter(AdminUtils.isReturnedLate).length,
+            // Trễ hạn = BE đã tính lateFee > 0, không tự so sánh ngày ở FE
+            // (tránh lệch với quy tắc tính phí thực tế của BE).
+            lateReturns: recordsInYear.filter(function isLate(record) {
+                return AdminUtils.asNumber(record.lateFee, 0) > 0;
+            }).length,
             totalRevenue: state.reports.revenue.reduce(function sumRevenue(total, item) {
                 return total + AdminUtils.asNumber(item.revenue, 0);
             }, 0)
@@ -321,7 +343,7 @@
     }
 
     function getOwnerPetCountMap() {
-        return state.pets.items.reduce(function countPets(map, pet) {
+        return state.pets.all.reduce(function countPets(map, pet) {
             var ownerId = pet.ownerId;
 
             if (!ownerId) {
@@ -333,23 +355,12 @@
         }, {});
     }
 
-    function getFilteredOwners() {
-        return sortItems(state.owners.items, state.owners.sortBy, state.owners.sortDir);
-    }
-
     function getOwnersPageData() {
-        var items = getFilteredOwners();
-        var totalPages = Math.max(1, Math.ceil(items.length / state.owners.pageSize));
-        var currentPage = clampPage(state.owners.page, totalPages);
-        var start = (currentPage - 1) * state.owners.pageSize;
-
-        state.owners.page = currentPage;
-
         return {
-            items: items.slice(start, start + state.owners.pageSize),
-            currentPage: currentPage,
-            totalPages: totalPages,
-            totalElements: items.length
+            items: state.owners.items,
+            currentPage: state.owners.page,
+            totalPages: state.owners.totalPages,
+            totalElements: state.owners.totalElements
         };
     }
 
@@ -367,58 +378,19 @@
         return getActiveBoardingPetIds().indexOf(petId) !== -1 ? 'BOARDING' : 'AT_HOME';
     }
 
-    function getFilteredPets() {
-        var items = state.pets.items.slice();
-        var keyword = state.pets.search.trim().toLowerCase();
-
-        if (state.pets.ownerFilterId) {
-            items = items.filter(function matchOwner(pet) {
-                return pet.ownerId === state.pets.ownerFilterId;
-            });
-        }
-
-        if (state.pets.type !== 'all') {
-            items = items.filter(function matchType(pet) {
-                return pet.type === state.pets.type;
-            });
-        }
-
-        if (keyword) {
-            items = items.filter(function matchKeyword(pet) {
-                var searchable = [
-                    pet.name,
-                    pet.breed,
-                    pet.ownerName,
-                    pet.type
-                ].filter(Boolean).join(' ').toLowerCase();
-
-                return searchable.indexOf(keyword) !== -1;
-            });
-        }
-
-        return sortItems(items, state.pets.sortBy, state.pets.sortDir);
-    }
-
     function getPetsPageData() {
-        var items = getFilteredPets();
-        var totalPages = Math.max(1, Math.ceil(items.length / state.pets.pageSize));
-        var currentPage = clampPage(state.pets.page, totalPages);
-        var start = (currentPage - 1) * state.pets.pageSize;
-
-        state.pets.page = currentPage;
-
         return {
-            items: items.slice(start, start + state.pets.pageSize),
-            currentPage: currentPage,
-            totalPages: totalPages,
-            totalElements: items.length
+            items: state.pets.items,
+            currentPage: state.pets.page,
+            totalPages: state.pets.totalPages,
+            totalElements: state.pets.totalElements
         };
     }
 
     function getAvailablePetsForBoarding() {
         var activeSet = new Set(getActiveBoardingPetIds());
 
-        return sortItems(state.pets.items.filter(function isAvailable(pet) {
+        return sortItems(state.pets.all.filter(function isAvailable(pet) {
             return !activeSet.has(pet.id);
         }), 'name', 'asc');
     }
@@ -472,13 +444,17 @@
     }
 
     function findOwnerById(ownerId) {
-        return state.owners.items.find(function matchOwner(owner) {
+        return state.owners.all.find(function matchOwner(owner) {
+            return owner.id === ownerId;
+        }) || state.owners.items.find(function matchOwnerPage(owner) {
             return owner.id === ownerId;
         }) || null;
     }
 
     function findPetById(petId) {
-        return state.pets.items.find(function matchPet(pet) {
+        return state.pets.all.find(function matchPet(pet) {
+            return pet.id === petId;
+        }) || state.pets.items.find(function matchPetPage(pet) {
             return pet.id === petId;
         }) || null;
     }
@@ -491,22 +467,44 @@
         }) || null;
     }
 
-    async function loadOwners() {
-        var endpoint = state.owners.search.trim()
-            ? AdminApi.withQuery('/owners/search/owner', { keyword: state.owners.search.trim() })
-            : '/owners/owner';
-        var owners = await AdminApi.get(endpoint);
+    async function loadOwnersPage() {
+        var requestedPage = state.owners.page;
+        var pageData = await AdminApi.get(AdminApi.withQuery('/owners/search/owner', {
+            keyword: state.owners.search.trim(),
+            sortBy: state.owners.sortBy,
+            sortDir: state.owners.sortDir,
+            page: requestedPage,
+            size: state.owners.pageSize
+        })) || {};
 
-        state.owners.items = Array.isArray(owners) ? owners : [];
-        state.owners.page = clampPage(state.owners.page, Math.ceil(Math.max(1, state.owners.items.length) / state.owners.pageSize));
+        if ((pageData.totalPages || 0) > 0 && requestedPage > pageData.totalPages) {
+            state.owners.page = pageData.totalPages;
+            return loadOwnersPage();
+        }
+
+        state.owners.items = Array.isArray(pageData.items) ? pageData.items : [];
+        state.owners.totalPages = Math.max(1, pageData.totalPages || 1);
+        state.owners.totalElements = pageData.totalElements || 0;
+        state.owners.page = clampPage(pageData.currentPage || state.owners.page, state.owners.totalPages);
         persistState();
 
         return state.owners.items;
     }
 
+    async function loadAllOwners() {
+        var allOwners = await AdminApi.get('/owners/owner');
+        state.owners.all = Array.isArray(allOwners) ? allOwners : [];
+        return state.owners.all;
+    }
+
+    async function loadOwners() {
+        var results = await Promise.all([loadOwnersPage(), loadAllOwners()]);
+        return results[0];
+    }
+
     async function loadOwnerDetail(ownerId) {
         state.owners.selectedOwnerId = ownerId;
-        state.owners.detail = await AdminApi.get('/owners/owner' + ownerId);
+        state.owners.detail = await AdminApi.get(`/owners/${ownerId}/owner`);
         return state.owners.detail;
     }
 
@@ -519,7 +517,7 @@
             address: payload.address || null
         };
         var savedOwner = isEdit
-            ? await AdminApi.put('/owners/owner' + payload.id, ownerBody)
+            ? await AdminApi.put(`/owners/${payload.id}/owner`, ownerBody)
             : await AdminApi.post('/owners/owner', ownerBody);
         var ownerId = savedOwner && savedOwner.id ? savedOwner.id : payload.id;
 
@@ -532,13 +530,12 @@
             } catch (error) {
                 error.partialSuccess = true;
                 error.partialMessage = isEdit
-                    ? 'Chu nuoi da duoc cap nhat, nhung tao tai khoan customer that bai.'
-                    : 'Chu nuoi da duoc tao, nhung tao tai khoan customer that bai.';
+                    ? 'Chủ nuôi đã được cập nhật, nhưng tạo tài khoản customer thất bại.'
+                    : 'Chủ nuôi đã được tạo, nhưng tạo tài khoản customer thất bại.';
                 error.ownerId = ownerId;
                 throw error;
             }
         }
-
         return savedOwner;
     }
 
@@ -546,20 +543,49 @@
         await AdminApi.del('/owners/owner/owner' + ownerId);
     }
 
-    async function loadPets() {
-        var pets = await AdminApi.get('/pets/admin');
+    async function loadPetsPage() {
+        var requestedPage = state.pets.page;
+        var pageData = await AdminApi.get(AdminApi.withQuery('/pets/admin', {
+            petName: state.pets.search.trim(),
+            type: state.pets.type !== 'all' ? state.pets.type : '',
+            ownerId: state.pets.ownerFilterId || '',
+            sortBy: state.pets.sortBy,
+            sortDir: state.pets.sortDir,
+            page: requestedPage,
+            size: state.pets.pageSize
+        })) || {};
 
-        state.pets.items = Array.isArray(pets) ? pets : [];
+
+        if ((pageData.totalPages || 0) > 0 && requestedPage > pageData.totalPages) {
+            state.pets.page = pageData.totalPages;
+            return loadPetsPage();
+        }
+
+        state.pets.items = Array.isArray(pageData.items) ? pageData.items : [];
+        state.pets.totalPages = Math.max(1, pageData.totalPages || 1);
+        state.pets.totalElements = pageData.totalElements || 0;
+        state.pets.page = clampPage(pageData.currentPage || state.pets.page, state.pets.totalPages);
 
         if (state.pets.ownerFilterId && !findOwnerById(state.pets.ownerFilterId)) {
             clearPetOwnerFilter();
         }
 
-        state.pets.page = clampPage(state.pets.page, Math.ceil(Math.max(1, state.pets.items.length) / state.pets.pageSize));
         persistState();
 
         return state.pets.items;
     }
+
+    async function loadAllPets() {
+        var allData = await AdminApi.get(AdminApi.withQuery('/pets/admin', {page: 1, size: 1000})) || {};
+        state.pets.all = Array.isArray(allData.items) ? allData.items : [];
+        return state.pets.all;
+    }
+
+    async function loadPets() {
+        var results = await Promise.all([loadPetsPage(), loadAllPets()]);
+        return results[0];
+    }
+
 
     async function savePet(payload) {
         var requestBody = {
@@ -719,6 +745,145 @@
         return state;
     }
 
+    /*
+       CUSTOMER — 
+    GET /customer/my-pets         
+    GET /customer/boarding         
+    GET /customer/{recordId}/note 
+      */
+
+    async function loadCustomerPets() {
+        var pets = await AdminApi.get('/pets/customer/my-pets');
+        state.customer.pets = Array.isArray(pets) ? pets : [];
+        state.customer.petsLoaded = true;
+        return state.customer.pets;
+    }
+
+    async function loadCustomerBoarding() {
+        var records = await AdminApi.get('/boardings/customer/boarding');
+        state.customer.boarding.all = Array.isArray(records) ? records : [];
+        state.customer.boarding.loaded = true;
+        return state.customer.boarding.all;
+    }
+
+    async function loadCustomerCareNotes(recordId, forceReload) {
+        if (!forceReload && state.customer.careNotesCache[recordId]) {
+            return state.customer.careNotesCache[recordId];
+        }
+
+        var notes = await AdminApi.get('/notes/customer/' + recordId + '/note');
+        state.customer.careNotesCache[recordId] = Array.isArray(notes) ? notes : [];
+        return state.customer.careNotesCache[recordId];
+    }
+
+    function setCustomerPetType(type) {
+        state.customer.petType = type || 'all';
+    }
+
+    function setCustomerPetSearch(keyword) {
+        state.customer.petSearch = keyword || '';
+    }
+
+    function setCustomerHistoryKeyword(keyword) {
+        state.customer.boarding.historyKeyword = keyword || '';
+    }
+
+    function getFilteredCustomerPets() {
+        var items = state.customer.pets.slice();
+        var keyword = state.customer.petSearch.trim().toLowerCase();
+
+        if (state.customer.petType !== 'all') {
+            items = items.filter(function matchType(pet) {
+                return pet.type === state.customer.petType;
+            });
+        }
+
+        if (keyword) {
+            items = items.filter(function matchKeyword(pet) {
+                return String(pet.name || '').toLowerCase().indexOf(keyword) !== -1;
+            });
+        }
+
+        return items;
+    }
+
+    function getCustomerActiveBoardings() {
+        return state.customer.boarding.all.filter(function isActive(record) {
+            return record.status === 'BOARDING';
+        });
+    }
+
+    function getCustomerHistoryBoardings() {
+        var items = state.customer.boarding.all.filter(function isReturned(record) {
+            return record.status === 'RETURNED';
+        });
+        var keyword = state.customer.boarding.historyKeyword.trim().toLowerCase();
+
+        if (keyword) {
+            items = items.filter(function matchKeyword(record) {
+                return String(record.petName || '').toLowerCase().indexOf(keyword) !== -1;
+            });
+        }
+
+        items.sort(function sortByCheckIn(left, right) {
+            return new Date(right.checkInDate) - new Date(left.checkInDate);
+        });
+
+        return items;
+    }
+
+    function getCustomerBoardingsByPet(petId) {
+        return state.customer.boarding.all.filter(function matchPet(record) {
+            return record.petId === petId;
+        });
+    }
+
+    function getCustomerOverviewStats() {
+        return {
+            totalPets: state.customer.pets.length,
+            activeBoardingCount: state.customer.pets.filter(function isBoarding(pet) {
+                return pet.currentStatus === 'BOARDING';
+            }).length,
+            totalStays: state.customer.boarding.all.length
+        };
+    }
+
+    function findCustomerPetById(petId) {
+        return state.customer.pets.find(function matchPet(pet) {
+            return pet.id === petId;
+        }) || null;
+    }
+
+    function findCustomerBoardingById(recordId) {
+        return state.customer.boarding.all.find(function matchRecord(record) {
+            return record.id === recordId;
+        }) || null;
+    }
+
+    async function bootstrapCustomer() {
+        var tasks = await Promise.allSettled([
+            loadCustomerPets(),
+            loadCustomerBoarding()
+        ]);
+
+        var failedTask = tasks.find(function findRejected(result) {
+            return result.status === 'rejected';
+        });
+
+        if (failedTask) {
+            throw failedTask.reason;
+        }
+
+        // Tải trước ghi chú chăm sóc cho các phiếu đang gửi (thường chỉ 1-2 phiếu)
+        // để hiển thị đúng số lượng ngay lần render đầu, không phải đợi click mới biết.
+        var activePrefetch = getCustomerActiveBoardings().map(function prefetch(record) {
+            return loadCustomerCareNotes(record.id);
+        });
+        await Promise.allSettled(activePrefetch);
+
+        return state;
+    }
+
     window.AdminStore = {
         state: state,
         createEmptyOverview: createEmptyOverview,
@@ -726,10 +891,12 @@
         loadPersistedState: loadPersistedState,
         bootstrap: bootstrap,
         loadOwners: loadOwners,
+        loadOwnersPage: loadOwnersPage,
         loadOwnerDetail: loadOwnerDetail,
         saveOwner: saveOwner,
         deleteOwner: deleteOwner,
         loadPets: loadPets,
+        loadPetsPage: loadPetsPage,
         savePet: savePet,
         deletePet: deletePet,
         loadBoardingPage: loadBoardingPage,
@@ -759,7 +926,6 @@
         setReportsFilters: setReportsFilters,
         getOwnerPetCountMap: getOwnerPetCountMap,
         getOwnersPageData: getOwnersPageData,
-        getFilteredPets: getFilteredPets,
         getPetsPageData: getPetsPageData,
         getAvailablePetsForBoarding: getAvailablePetsForBoarding,
         getPetCurrentStatus: getPetCurrentStatus,
@@ -770,6 +936,24 @@
         findOwnerById: findOwnerById,
         findPetById: findPetById,
         findBoardingRecordById: findBoardingRecordById,
-        updateReportMetrics: updateReportMetrics
+        updateReportMetrics: updateReportMetrics,
+
+        // Customer
+        bootstrapCustomer: bootstrapCustomer,
+        loadCustomerPets: loadCustomerPets,
+        loadCustomerBoarding: loadCustomerBoarding,
+        loadCustomerCareNotes: loadCustomerCareNotes,
+        setCustomerPetType: setCustomerPetType,
+        setCustomerPetSearch: setCustomerPetSearch,
+        setCustomerHistoryKeyword: setCustomerHistoryKeyword,
+        getFilteredCustomerPets: getFilteredCustomerPets,
+        getCustomerActiveBoardings: getCustomerActiveBoardings,
+        getCustomerHistoryBoardings: getCustomerHistoryBoardings,
+        getCustomerBoardingsByPet: getCustomerBoardingsByPet,
+        getCustomerOverviewStats: getCustomerOverviewStats,
+        findCustomerPetById: findCustomerPetById,
+        findCustomerBoardingById: findCustomerBoardingById
     };
 }(window));
+
+

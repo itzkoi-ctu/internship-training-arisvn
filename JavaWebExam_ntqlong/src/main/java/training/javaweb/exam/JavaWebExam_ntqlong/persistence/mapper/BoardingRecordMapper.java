@@ -11,18 +11,23 @@ import java.util.Optional;
 @Mapper
 public interface BoardingRecordMapper {
     int countByPetId(@Param("petId") Long petId);
+
     void insert(BoardingRecord record);
+
     Optional<BoardingRecord> findById(Long id);
 
     void update(BoardingRecord record);
 
     boolean existsByPetIdAndStatus(@Param("petId") Long petId, @Param("status") String status);
+
     List<BoardingRecord> findByOwnerIdAndStatus(@Param("ownerId") Long ownerId, @Param("status") String status);
+
     int countBoardingRecords(@Param("status") String status,
                              @Param("keyword") String keyword,
 
                              @Param("fromDate") LocalDate fromDate,
                              @Param("toDate") LocalDate toDate);
+
     List<BoardingRecord> searchBoardingRecords(
             @Param("status") String status,
             @Param("keyword") String keyword,

@@ -11,14 +11,20 @@ import java.util.Optional;
 @Mapper
 public interface ReportMapper {
     long countTotalOwners();
+
     long countTotalPets();
+
     long countCurrentBoardings();
+
     long countTotalCareNotes();
+
     Long sumTotalRevenue();
 
     Long sumRevenueByYear(@Param("year") int year);
 
     List<Map<String, Object>> getPetDistribution();
+
     Optional<TopPetResponse> getTopBoardingPet();
+
     List<Map<String, Object>> getRevenueReport(@Param("year") int year, @Param("groupBy") String groupBy);
 }

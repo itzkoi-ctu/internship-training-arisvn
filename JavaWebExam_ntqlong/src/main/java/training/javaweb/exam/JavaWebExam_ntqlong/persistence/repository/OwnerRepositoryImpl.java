@@ -13,6 +13,7 @@ import java.util.Optional;
 public class OwnerRepositoryImpl implements OwnerRepository {
     @Autowired
     private OwnerMapper ownerMapper;
+
     @Override
     public void insert(Owner owner) {
         ownerMapper.insert(owner);
@@ -24,8 +25,8 @@ public class OwnerRepositoryImpl implements OwnerRepository {
     }
 
     @Override
-    public List<Owner> searchByNameOrPhone(String keyword) {
-        return ownerMapper.searchByNameOrPhone(keyword);
+    public List<Owner> searchByNameOrPhone(String keyword, int limit, int offset, String sortBy, String sortDir) {
+        return ownerMapper.searchByNameOrPhone(keyword, limit, offset, sortBy, sortDir);
 
     }
 
@@ -53,5 +54,10 @@ public class OwnerRepositoryImpl implements OwnerRepository {
     @Override
     public boolean existsByPhoneAndNotId(String phone, Long id) {
         return ownerMapper.existsByPhoneAndNotId(phone, id);
+    }
+
+    @Override
+    public int countOwners(String keyword) {
+        return ownerMapper.countOwners(keyword);
     }
 }

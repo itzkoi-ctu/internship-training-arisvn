@@ -8,6 +8,7 @@ import training.javaweb.exam.JavaWebExam_ntqlong.dto.request.OwnerRequest;
 import training.javaweb.exam.JavaWebExam_ntqlong.dto.request.UserCreateRequest;
 import training.javaweb.exam.JavaWebExam_ntqlong.dto.response.OwnerDetailResponse;
 import training.javaweb.exam.JavaWebExam_ntqlong.dto.response.OwnerResponse;
+import training.javaweb.exam.JavaWebExam_ntqlong.dto.response.PageResponse;
 import training.javaweb.exam.JavaWebExam_ntqlong.dto.response.PetResponse;
 import training.javaweb.exam.JavaWebExam_ntqlong.enums.Role;
 import training.javaweb.exam.JavaWebExam_ntqlong.model.Owner;
@@ -16,6 +17,7 @@ import training.javaweb.exam.JavaWebExam_ntqlong.repository.OwnerRepository;
 import training.javaweb.exam.JavaWebExam_ntqlong.repository.PetRepository;
 import training.javaweb.exam.JavaWebExam_ntqlong.repository.UserRepository;
 
+import java.util.ArrayList;
 import java.util.List;
 import java.util.NoSuchElementException;
 import java.util.stream.Collectors;
@@ -61,10 +63,10 @@ public class OwnerService implements IOwnerService {
     @Override
     public OwnerDetailResponse getOwnerById(Long id) {
         Owner owner = ownerRepository.findById(id)
-                .orElseThrow(() -> new NoSuchElementException("Không tìm thấy chủ nuôi có id "+ id));
+                .orElseThrow(() -> new NoSuchElementException("Không tìm thấy chủ nuôi có id " + id));
         boolean hasAccount = userRepository.existsByOwnerId(id);
 
-        List<PetResponse> pets= petRepository.findByOwnerId(id).stream()
+        List<PetResponse> pets = petRepository.findByOwnerId(id).stream()
                 .map(this::mapPetToResponse)
                 .collect(Collectors.toList());
         OwnerDetailResponse response = new OwnerDetailResponse(
@@ -78,8 +80,8 @@ public class OwnerService implements IOwnerService {
     @Transactional
     public OwnerResponse updateOwner(Long id, OwnerRequest request) {
         Owner owner = ownerRepository.findById(id)
-                .orElseThrow(() -> new NoSuchElementException("Không tìm thấy owner với id "+ id));
-        if(ownerRepository.existsByPhoneAndNotId(request.getPhone(), id)){
+                .orElseThrow(() -> new NoSuchElementException("Không tìm thấy owner với id " + id));
+        if (ownerRepository.existsByPhoneAndNotId(request.getPhone(), id)) {
             throw new IllegalArgumentException("Số điện thoại này đã được đăng ký bởi người dùng khác");
 
         }
@@ -92,20 +94,30 @@ public class OwnerService implements IOwnerService {
     }
 
     @Override
-    public List<OwnerResponse> searchOwners(String keyword) {
-        if(keyword == null || keyword.isEmpty()){
-            throw  new IllegalArgumentException("Từ khóa tìm kiếm không được để trống");
+    public PageResponse<OwnerResponse> searchOwners(String keyword, int page, int size, String sortBy, String sortDir) {
+        int offset = (page - 1) * size;
+
+        int totalElements = ownerRepository.countOwners(keyword);
+        List<OwnerResponse> responses = new ArrayList<>();
+
+        if (totalElements > 0) {
+            responses = ownerRepository.searchByNameOrPhone(keyword, size, offset, sortBy, sortDir)
+                    .stream()
+                    .map(this::mapToResponse)
+                    .collect(Collectors.toList());
         }
-        return ownerRepository.searchByNameOrPhone(keyword).stream()
-                .map(this::mapToResponse)
-                .collect(Collectors.toList());
+
+        int totalPage = (int) Math.ceil((double) totalElements / size);
+        return new PageResponse<>(responses, page, totalPage, size, totalElements);
+
+
     }
 
     @Override
     @Transactional
     public void createCustomerAccount(Long ownerId, UserCreateRequest request) {
         Owner owner = ownerRepository.findById(ownerId)
-                .orElseThrow(() ->  new NoSuchElementException("Không tìm thấy chủ nuôi"));
+                .orElseThrow(() -> new NoSuchElementException("Không tìm thấy chủ nuôi"));
         if (userRepository.existsByOwnerId(ownerId)) {
             throw new IllegalStateException("Chủ nuôi này đã có tài khoản customer");
         }
@@ -116,11 +128,11 @@ public class OwnerService implements IOwnerService {
 
         User user = new User();
         user.setOwnerId(ownerId);
-        if(request.getUsername() == null || request.getUsername().isBlank()){
+        if (request.getUsername() == null || request.getUsername().isBlank()) {
             user.setUsername(owner.getPhone());
-        }else if(request.getUsername().equals(owner.getPhone())){
+        } else if (request.getUsername().equals(owner.getPhone())) {
             user.setUsername(owner.getPhone());
-        }else {
+        } else {
             user.setUsername(request.getUsername());
         }
 
@@ -135,11 +147,11 @@ public class OwnerService implements IOwnerService {
     @Transactional
     public void deleteOwner(Long id) {
         Owner owner = ownerRepository.findById(id)
-                .orElseThrow(() -> new NoSuchElementException("Không tìm thấy owner có id "+ id));
+                .orElseThrow(() -> new NoSuchElementException("Không tìm thấy owner có id " + id));
 
         int petCount = petRepository.countByOwnerId(owner.getId());
-        if(petCount > 0){
-            throw new IllegalArgumentException("Không thể xóa Owner đang có "+ petCount + " thú cưng trong hệ thống");
+        if (petCount > 0) {
+            throw new IllegalArgumentException("Không thể xóa Owner đang có " + petCount + " thú cưng trong hệ thống");
 
         }
         userRepository.deleteByOwnerId(owner.getId());

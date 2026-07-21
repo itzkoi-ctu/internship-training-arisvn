@@ -10,7 +10,8 @@ public class OwnerRequest {
     @NotBlank(message = "Số điện thoại không được để trống")
     @PhoneNumber
     private String phone;
-    @Email(message = "Email không hợp lệ") String email;
+    @Email(message = "Email không hợp lệ")
+    String email;
     private String address;
 
     public String getName() {

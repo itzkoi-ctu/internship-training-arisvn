@@ -36,6 +36,7 @@ public class CareNoteService implements ICareNoteService {
 
     @Autowired
     private PetRepository petRepository;
+
     @Override
     @Transactional
     public CareNoteResponse createNote(CareNoteRequest request) {
@@ -64,12 +65,11 @@ public class CareNoteService implements ICareNoteService {
 
     @Override
     public List<CareNoteResponse> findByBoardingRecordIdForCustomer(Authentication authentication, Long recordId) {
-        CustomUserDetail  customUserDetail = (CustomUserDetail) authentication.getPrincipal();
+        CustomUserDetail customUserDetail = (CustomUserDetail) authentication.getPrincipal();
         Long userId = null;
-        if(customUserDetail != null) {
+        if (customUserDetail != null) {
             userId = customUserDetail.getId();
         }
-
 
 
         User user = userRepository.findById(userId)
@@ -82,7 +82,7 @@ public class CareNoteService implements ICareNoteService {
         Pet pet = petRepository.findById(record.getPetId())
                 .orElseThrow((() -> new NoSuchElementException("Không tìm thấy thú cưng tương ứng với phiếu gửi")));
 
-        if(!pet.getOwnerId().equals(user.getOwnerId())){
+        if (!pet.getOwnerId().equals(user.getOwnerId())) {
             throw new IllegalStateException("Bạn không có quyền xem ghi chú của phiếu gửi này");
         }
 

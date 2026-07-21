@@ -6,8 +6,8 @@ import org.springframework.boot.autoconfigure.SpringBootApplication;
 @SpringBootApplication
 public class JavaWebExamNtqlongApplication {
 
-	public static void main(String[] args) {
-		SpringApplication.run(JavaWebExamNtqlongApplication.class, args);
-	}
+    public static void main(String[] args) {
+        SpringApplication.run(JavaWebExamNtqlongApplication.class, args);
+    }
 
 }

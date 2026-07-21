@@ -9,10 +9,11 @@ public class DashboardOverviewResponse {
     private Long totalRevenue;
     private Long totalCareNotes;
     private TopPetResponse topPet;
-    private List<PetDistributionResponse>  petDistribution;
+    private List<PetDistributionResponse> petDistribution;
 
 
-    public DashboardOverviewResponse() {}
+    public DashboardOverviewResponse() {
+    }
 
     public DashboardOverviewResponse(Long totalOwners, Long totalPets, Long currentBoardingCount, Long totalRevenue, Long totalCareNotes, TopPetResponse topPet, List<PetDistributionResponse> petDistribution) {
         this.totalOwners = totalOwners;

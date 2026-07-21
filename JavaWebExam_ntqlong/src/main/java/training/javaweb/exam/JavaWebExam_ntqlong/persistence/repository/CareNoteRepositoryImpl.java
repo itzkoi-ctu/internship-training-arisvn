@@ -12,6 +12,7 @@ import java.util.List;
 public class CareNoteRepositoryImpl implements CareNoteRepository {
     @Autowired
     private CareNoteMapper careNoteMapper;
+
     @Override
     public void insert(CareNote careNote) {
         careNoteMapper.insert(careNote);

@@ -38,7 +38,7 @@ public class ReportService implements IReportService {
 
         for (Map<String, Object> row : distroData) {
             String type = (String) row.get("type");
-            Long count =  ((Number) row.get("count")).longValue();
+            Long count = ((Number) row.get("count")).longValue();
 
             double percentage = totalPets == 0 ? 0.0 : Math.round((count * 100.0 / totalPets) * 100.0) / 100.0;
             petDistributionResponses.add(new PetDistributionResponse(type, count, percentage));
@@ -56,28 +56,28 @@ public class ReportService implements IReportService {
 
     @Override
     public List<RevenueReportResponse> getRevenueChart(Integer year, String groupBy) {
-        if(year == null){
+        if (year == null) {
             year = LocalDate.now().getYear();
         }
-        if(!"month".equals(groupBy) && !"quarter".equals(groupBy)){
+        if (!"month".equals(groupBy) && !"quarter".equals(groupBy)) {
             throw new IllegalStateException("Param groupBy chỉ nhận 'month' hoặc 'quarter'");
         }
 
         int maxPeriod = "month".equals(groupBy) ? 12 : 4;
         Map<Integer, Long> initializedData = new HashMap<>();
-        for ( int i = 1; i <= maxPeriod; i++) {
+        for (int i = 1; i <= maxPeriod; i++) {
             initializedData.put(i, 0L);
         }
 
         List<Map<String, Object>> dbData = reportRepository.getRevenueReport(year, groupBy);
 
-        for(Map<String, Object> row : dbData){
+        for (Map<String, Object> row : dbData) {
             Integer period = ((Number) row.get("period")).intValue();
             Long revenue = ((Number) row.get("totalRevenue")).longValue();
             initializedData.put(period, revenue);
         }
         List<RevenueReportResponse> result = new ArrayList<>();
-        for(int i = 1; i <= maxPeriod; i++) {
+        for (int i = 1; i <= maxPeriod; i++) {
             result.add(new RevenueReportResponse(i, initializedData.get(i)));
         }
         return result;

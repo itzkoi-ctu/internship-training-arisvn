@@ -39,6 +39,7 @@ public class GlobalExceptionHandler {
                         ex.getMostSpecificCause().getMessage()
                 ));
     }
+
     @ExceptionHandler(IllegalStateException.class)
     public ResponseEntity<ErrorResponse> handleConflict(IllegalStateException ex) {
         return ResponseEntity.status(HttpStatus.CONFLICT)

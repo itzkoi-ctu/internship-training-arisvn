@@ -7,7 +7,9 @@ public class TopPetResponse {
     private String breed;
     private Long totalBoardings;
 
-    public TopPetResponse() {}
+    public TopPetResponse() {
+    }
+
     public TopPetResponse(Long petId, String petName, String type, String breed, Long totalBoardings) {
         this.petId = petId;
         this.petName = petName;
@@ -15,6 +17,7 @@ public class TopPetResponse {
         this.breed = breed;
         this.totalBoardings = totalBoardings;
     }
+
     public Long getPetId() {
         return petId;
     }

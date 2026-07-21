@@ -6,6 +6,7 @@ import training.javaweb.exam.JavaWebExam_ntqlong.model.CareNote;
 import java.util.List;
 
 public interface CareNoteRepository {
-    void  insert(CareNote careNote);
+    void insert(CareNote careNote);
+
     List<CareNote> findByBoardingRecordId(@Param("recordId") Long recordId);
 }

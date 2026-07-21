@@ -4,7 +4,10 @@ public class PetDistributionResponse {
     private String type;
     private Long count;
     private Double percentage;
-    public PetDistributionResponse(){}
+
+    public PetDistributionResponse() {
+    }
+
     public PetDistributionResponse(String type, Long count, Double percentage) {
         this.type = type;
         this.count = count;

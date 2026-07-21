@@ -3,8 +3,13 @@
 /*
    HELPERS & UTILS
    */
-function qs(selector, ctx = document) { return ctx.querySelector(selector); }
-function qsAll(selector, ctx = document) { return ctx.querySelectorAll(selector); }
+function qs(selector, ctx = document) {
+    return ctx.querySelector(selector);
+}
+
+function qsAll(selector, ctx = document) {
+    return ctx.querySelectorAll(selector);
+}
 
 function show(selector) {
     const el = qs(selector);
@@ -100,16 +105,16 @@ function getTypeLabel(type) {
 
 function getStatusMeta(status) {
     return {
-        BOARDING: { label: 'Đang gửi', className: 'tag tag--coral' },
-        RETURNED: { label: 'Đã trả', className: 'tag tag--sage' },
-        AT_HOME: { label: 'Ở nhà', className: 'tag tag--neutral' }
-    }[status] || { label: 'Ở nhà', className: 'tag tag--neutral' };
+        BOARDING: {label: 'Đang gửi', className: 'tag tag--coral'},
+        RETURNED: {label: 'Đã trả', className: 'tag tag--sage'},
+        AT_HOME: {label: 'Ở nhà', className: 'tag tag--neutral'}
+    }[status] || {label: 'Ở nhà', className: 'tag tag--neutral'};
 }
 
 function getAccountMeta(hasAccount) {
     return hasAccount
-        ? { label: 'Có tài khoản', className: 'tag tag--sage' }
-        : { label: 'Chưa có', className: 'tag tag--neutral' };
+        ? {label: 'Có tài khoản', className: 'tag tag--sage'}
+        : {label: 'Chưa có', className: 'tag tag--neutral'};
 }
 
 function normalizeBoardingFilter(filterValue) {
@@ -139,45 +144,13 @@ function asNumber(value, fallback = 0) {
     return Number.isFinite(parsed) ? parsed : fallback;
 }
 
-function isReturnedLate(record) {
-    if (!record || record.status !== 'RETURNED' || !record.actualCheckOut || !record.expectedCheckOutDate) {
-        return false;
-    }
 
-    return new Date(record.actualCheckOut) > new Date(record.expectedCheckOutDate);
-}
-
-function estimateCheckoutFee(record, actualCheckoutDate) {
-    console.log("==estimate" , record, actualCheckoutDate)
-    if (!record) {
-        return { baseFee: 0, lateFee: 0, totalFee: 0 };
-    }
-
-    const checkIn = new Date(record.checkInDate);
-    const expected = new Date(record.expectedCheckOutDate);
-    const actual = new Date(actualCheckoutDate);
-    const dailyRate = asNumber(record.pricePerDay, 0);
-
-    if (Number.isNaN(checkIn.getTime()) || Number.isNaN(expected.getTime()) || Number.isNaN(actual.getTime())) {
-        return { baseFee: 0, lateFee: 0, totalFee: 0 };
-    }
-
+function daysBetween(startDate, endDate) {
+    const start = toDate(startDate);
+    const end = toDate(endDate) || new Date();
+    if (!start) return null;
     const msPerDay = 24 * 60 * 60 * 1000;
-    let expectedDays = Math.floor((expected - checkIn) / msPerDay);
-    let lateDays = Math.floor((actual - expected) / msPerDay);
-
-    if (expectedDays <= 0) expectedDays = 1;
-    if (lateDays < 0) lateDays = 0;
-
-    const baseFee = expectedDays * dailyRate;
-    const lateFee = Math.floor(lateDays * dailyRate * 0.2);
-    console.log(baseFee+lateFee)
-
-    return {
-        baseFee,
-        lateFee,
-        totalFee: baseFee + lateFee
-    };
+    return Math.max(1, Math.round((end - start) / msPerDay));
 }
 
 window.AdminUtils = {
@@ -200,6 +173,5 @@ window.AdminUtils = {
     normalizeBoardingFilter,
     getVisiblePages,
     asNumber,
-    isReturnedLate,
-    estimateCheckoutFee
+    daysBetween
 };

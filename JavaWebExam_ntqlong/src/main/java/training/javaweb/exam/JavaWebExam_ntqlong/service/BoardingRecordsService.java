@@ -138,7 +138,7 @@ public class BoardingRecordsService implements IBoardingRecordsService {
     public List<BoardingRecordResponse> getCustomerRecords(Authentication authentication, String status) {
         CustomUserDetail userDetail = (CustomUserDetail) authentication.getPrincipal();
         Long userId = null;
-        if(userDetail != null) {
+        if (userDetail != null) {
             userId = userDetail.getId();
         }
         User user = userRepository.findById(userId)

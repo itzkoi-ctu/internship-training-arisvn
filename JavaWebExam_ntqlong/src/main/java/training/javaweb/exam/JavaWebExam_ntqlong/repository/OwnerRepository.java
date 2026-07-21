@@ -12,7 +12,7 @@ public interface OwnerRepository {
 
     List<Owner> findAll();
 
-    List<Owner> searchByNameOrPhone(String keyword);
+    List<Owner> searchByNameOrPhone(String keyword, int limit, int offset, String sortBy, String sortDir);
 
     Optional<Owner> findById(Long id);
 
@@ -23,4 +23,6 @@ public interface OwnerRepository {
     boolean existsByPhone(String phone);
 
     boolean existsByPhoneAndNotId(String phone, Long id);
+
+    int countOwners(String keyword);
 }

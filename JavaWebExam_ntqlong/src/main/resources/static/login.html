@@ -219,52 +219,52 @@
 
 <body>
 
-    <div class="container">
-        <div class="logo">🐾</div>
-        <h1>Pet Boarding</h1>
-        <p class="subtitle">Hệ thống quản lý dịch vụ gửi thú cưng</p>
+<div class="container">
+    <div class="logo">🐾</div>
+    <h1>Pet Boarding</h1>
+    <p class="subtitle">Hệ thống quản lý dịch vụ gửi thú cưng</p>
 
-        <div class="error" id="loginError"></div>
+    <div class="error" id="loginError"></div>
 
-        <form id="loginForm" method="post" action="/login">
-            <input type="text" name="username" placeholder="Số điện thoại đăng nhập" required autocomplete="username">
-            <input type="password" name="password" placeholder="Mật khẩu" required autocomplete="current-password">
+    <form id="loginForm" method="post" action="/login">
+        <input type="text" name="username" placeholder="Số điện thoại đăng nhập" required autocomplete="username">
+        <input type="password" name="password" placeholder="Mật khẩu" required autocomplete="current-password">
 
-            <button type="submit">Đăng nhập hệ thống</button>
-        </form>
+        <button type="submit">Đăng nhập hệ thống</button>
+    </form>
 
 
-        <script>
-            document.addEventListener("DOMContentLoaded", () => {
-                const urlParams = new URLSearchParams(window.location.search);
-                const loginError = document.getElementById('loginError');
+    <script>
+        document.addEventListener("DOMContentLoaded", () => {
+            const urlParams = new URLSearchParams(window.location.search);
+            const loginError = document.getElementById('loginError');
 
-                // Xử lý hiển thị lỗi từ Spring Security (nếu có tham số ?error trên URL)
-                if (urlParams.has('error')) {
-                    loginError.style.display = 'block';
-                    loginError.textContent = 'Số điện thoại hoặc mật khẩu không chính xác!';
-                }
+            // Xử lý hiển thị lỗi từ Spring Security (nếu có tham số ?error trên URL)
+            if (urlParams.has('error')) {
+                loginError.style.display = 'block';
+                loginError.textContent = 'Số điện thoại hoặc mật khẩu không chính xác!';
+            }
 
-                const registerModal = document.getElementById('registerModal');
-                const btnOpen = document.getElementById('openRegisterModal');
-                const btnClose = document.getElementById('closeRegisterModal');
-                const registerForm = document.getElementById('registerForm');
+            const registerModal = document.getElementById('registerModal');
+            const btnOpen = document.getElementById('openRegisterModal');
+            const btnClose = document.getElementById('closeRegisterModal');
+            const registerForm = document.getElementById('registerForm');
 
-                // Logic đóng/mở Modal
-                const toggleModal = (show) => {
-                    registerModal.style.display = show ? 'flex' : 'none';
-                    if (!show) registerForm.reset();
-                };
+            // Logic đóng/mở Modal
+            const toggleModal = (show) => {
+                registerModal.style.display = show ? 'flex' : 'none';
+                if (!show) registerForm.reset();
+            };
 
-                btnOpen.addEventListener('click', () => toggleModal(true));
-                btnClose.addEventListener('click', () => toggleModal(false));
+            btnOpen.addEventListener('click', () => toggleModal(true));
+            btnClose.addEventListener('click', () => toggleModal(false));
 
-                registerModal.addEventListener('click', (e) => {
-                    if (e.target === registerModal) toggleModal(false);
-                });
-
+            registerModal.addEventListener('click', (e) => {
+                if (e.target === registerModal) toggleModal(false);
             });
-        </script>
+
+        });
+    </script>
 </body>
 
 </html>

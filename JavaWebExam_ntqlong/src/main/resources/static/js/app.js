@@ -9,6 +9,10 @@
         return !String(value == null ? '' : value).trim();
     }
 
+    function isCustomerContext() {
+        return Boolean(Utils.qs('#page-my-pets'));
+    }
+
     function toInteger(value) {
         return Number.parseInt(value, 10);
     }
@@ -67,8 +71,6 @@
         if (isBlank(payload.name)) {
             UI.setFieldError('ownerFormName', 'Ten chu nuoi khong duoc de trong.');
             isValid = false;
-            console.log(isValid)
-
         }
 
         if (isBlank(payload.phone)) {
@@ -77,29 +79,21 @@
         } else if (!validatePhone(payload.phone)) {
             UI.setFieldError('ownerFormPhone', 'So dien thoai chua dung dinh dang.');
             isValid = false;
-            console.log(isValid)
-
         }
 
         if (!validateEmail(payload.email)) {
             UI.setFieldError('ownerFormEmail', 'Email chua dung dinh dang.');
             isValid = false;
-            console.log(isValid)
-
         }
 
         if (payload.createAccount && isBlank(payload.username)) {
             UI.setFieldError('ownerAccountUsername', 'Username customer khong duoc de trong.');
             isValid = false;
-            console.log(isValid)
-
         }
 
         if (payload.createAccount && isBlank(payload.password)) {
             UI.setFieldError('ownerAccountPassword', 'Mat khau customer khong duoc de trong.');
             isValid = false;
-            console.log(isValid)
-
         }
 
         if (!isValid) {
@@ -322,6 +316,36 @@
         UI.openModal('modal-boarding-detail');
     }
 
+    function openCustomerPetDetail(petId) {
+        var pet = Store.findCustomerPetById(petId);
+
+        if (!pet) {
+            UI.showToast('Khong tim thay thu cung.', 'error');
+            return;
+        }
+
+        UI.renderCustomerPetDetail(pet);
+        UI.openModal('modal-pet-detail');
+    }
+
+    async function openCustomerBoardingDetail(recordId) {
+        var record = Store.findCustomerBoardingById(recordId);
+
+        if (!record) {
+            UI.showToast('Khong tim thay phieu gui.', 'error');
+            return;
+        }
+
+        var careNotes = await Store.loadCustomerCareNotes(recordId);
+        UI.renderCustomerBoardingDetail(record, careNotes);
+        UI.openModal('modal-boarding-detail');
+
+        // Cap nhat lai so ghi chu tren the "Dang gui" (khong can goi lai API).
+        if (record.status === 'BOARDING') {
+            UI.renderCustomerCurrentBoarding();
+        }
+    }
+
     function promptDelete(target) {
         Store.state.ui.deleteTarget = target;
         UI.renderDeleteConfirm({
@@ -519,10 +543,19 @@
 
     async function refreshOwnersSearch() {
         try {
-            await Store.loadOwners();
+            await Store.loadOwnersPage();
             UI.renderOwners();
         } catch (error) {
             UI.showToast(error.message || 'Khong the tim chu nuoi.', 'error');
+        }
+    }
+
+    async function refreshPetsTable() {
+        try {
+            await Store.loadPetsPage();
+            UI.renderPets();
+        } catch (error) {
+            UI.showToast(error.message || 'Khong the tai danh sach thu cung.', 'error');
         }
     }
 
@@ -545,6 +578,13 @@
     }
 
     function handleNavigation(pageName) {
+        if (isCustomerContext()) {
+            Store.setActivePage(pageName);
+            UI.renderNavigation();
+            UI.closeSidebar();
+            return;
+        }
+
         if (pageName === 'pets') {
             Store.clearPetOwnerFilter();
         }
@@ -583,15 +623,22 @@
         }
 
         if (petTypeButton) {
-            Store.setPetType(petTypeButton.dataset.type);
-            UI.renderPets();
-            UI.renderNavigation();
-            UI.renderReports();
+            if (isCustomerContext()) {
+                Store.setCustomerPetType(petTypeButton.dataset.type);
+                UI.renderCustomerMyPets();
+            } else {
+                Store.setPetType(petTypeButton.dataset.type);
+                UI.renderSegmentedFilters();
+                refreshPetsTable();
+                UI.renderNavigation();
+                UI.renderReports();
+            }
             return;
         }
 
         if (boardingStatusButton) {
             Store.setBoardingStatus(boardingStatusButton.dataset.status);
+            UI.renderSegmentedFilters();
             refreshBoardingTable();
             return;
         }
@@ -605,12 +652,12 @@
         if (sortableHeader) {
             if (sortableHeader.closest('#page-owners')) {
                 Store.toggleOwnerSort(sortableHeader.dataset.sort);
-                UI.renderOwners();
+                refreshOwnersSearch();
             }
 
             if (sortableHeader.closest('#page-pets')) {
                 Store.togglePetSort(sortableHeader.dataset.sort);
-                UI.renderPets();
+                refreshPetsTable();
             }
 
             return;
@@ -698,12 +745,12 @@
             case 'change-page':
                 if (actionButton.dataset.target === 'owners') {
                     Store.setOwnerPage(toInteger(actionButton.dataset.page));
-                    UI.renderOwners();
+                    refreshOwnersSearch();
                 }
 
                 if (actionButton.dataset.target === 'pets') {
                     Store.setPetPage(toInteger(actionButton.dataset.page));
-                    UI.renderPets();
+                    refreshPetsTable();
                 }
 
                 if (actionButton.dataset.target === 'boarding') {
@@ -711,23 +758,62 @@
                     refreshBoardingTable();
                 }
                 break;
+            case 'view-pet':
+                openCustomerPetDetail(toInteger(actionButton.dataset.id));
+                break;
+            case 'view-boarding-detail':
+                openCustomerBoardingDetail(toInteger(actionButton.dataset.id)).catch(function onError(error) {
+                    UI.showToast(error.message || 'Khong the tai ghi chu cham soc.', 'error');
+                });
+                break;
             default:
                 break;
         }
     }
 
+    function handleLogOut() {
+        const logoutBtn = Utils.qs('#logoutBtn');
+        if (!logoutBtn) return;
+
+        logoutBtn.addEventListener('click', async () => {
+            try {
+                const response = await fetch('/logout', {
+                    method: 'POST',
+                    credentials: 'include'
+                });
+
+                if (response.ok) {
+                    window.location.href = '/login';
+                }
+            } catch (err) {
+                console.error(err);
+            }
+        });
+
+    }
+
     function bindEvents() {
+
+        handleNavigation('my-pets')
         var debouncedOwnerSearch = Utils.debounce(function onOwnerSearch(event) {
             Store.setOwnerSearch(event.target.value);
             refreshOwnersSearch();
         }, 350);
         var debouncedPetSearch = Utils.debounce(function onPetSearch(event) {
             Store.setPetSearch(event.target.value);
-            UI.renderPets();
-        }, 200);
+            refreshPetsTable();
+        }, 350);
         var debouncedBoardingSearch = Utils.debounce(function onBoardingSearch(event) {
             Store.setBoardingKeyword(event.target.value);
             refreshBoardingTable();
+        }, 350);
+        var debouncedCustomerPetSearch = Utils.debounce(function onCustomerPetSearch(event) {
+            Store.setCustomerPetSearch(event.target.value);
+            UI.renderCustomerMyPets();
+        }, 350);
+        var debouncedCustomerHistorySearch = Utils.debounce(function onCustomerHistorySearch(event) {
+            Store.setCustomerHistoryKeyword(event.target.value);
+            UI.renderCustomerHistory();
         }, 350);
 
         document.addEventListener('click', handleDocumentClick);
@@ -755,6 +841,14 @@
 
         if (Utils.qs('#boardingSearchInput')) {
             Utils.qs('#boardingSearchInput').addEventListener('input', debouncedBoardingSearch);
+        }
+
+        if (Utils.qs('#myPetsSearchInput')) {
+            Utils.qs('#myPetsSearchInput').addEventListener('input', debouncedCustomerPetSearch);
+        }
+
+        if (Utils.qs('#historySearchInput')) {
+            Utils.qs('#historySearchInput').addEventListener('input', debouncedCustomerHistorySearch);
         }
 
         if (Utils.qs('#boardingDateFrom')) {
@@ -845,14 +939,24 @@
     async function init() {
         UI.init();
         bindEvents();
+        handleLogOut();
+        var customerContext = isCustomerContext();
 
         try {
-            await Store.bootstrap();
+            if (customerContext) {
+                await Store.bootstrapCustomer();
+            } else {
+                await Store.bootstrap();
+            }
         } catch (error) {
             UI.showToast(error.message || 'Co loi khi tai du lieu ban dau.', 'error');
         }
 
-        UI.renderAll();
+        if (customerContext) {
+            UI.renderCustomerAll();
+        } else {
+            UI.renderAll();
+        }
     }
 
     window.AdminApp = {

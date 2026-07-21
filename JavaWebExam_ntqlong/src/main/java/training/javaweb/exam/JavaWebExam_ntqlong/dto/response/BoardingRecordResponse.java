@@ -19,7 +19,8 @@ public class BoardingRecordResponse {
     private String notes;
     private LocalDate createdAt;
 
-    public BoardingRecordResponse() {}
+    public BoardingRecordResponse() {
+    }
 
     public BoardingRecordResponse(Long id, Long petId, String petName, LocalDate checkInDate, LocalDate expectedCheckOutDate, LocalDate actualCheckOut, String ownerName, Long baseFee, Long totalFee, Long lateFee, Long pricePerDay, String status, String notes, LocalDate createdAt) {
         this.id = id;

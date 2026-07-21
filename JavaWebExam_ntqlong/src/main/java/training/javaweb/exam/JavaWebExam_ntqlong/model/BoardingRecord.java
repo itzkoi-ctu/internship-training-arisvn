@@ -8,7 +8,6 @@ public class BoardingRecord {
     private String petName;
 
 
-
     private LocalDate checkInDate;
     private LocalDate expectedCheckOutDate;
     private LocalDate actualCheckOut;
@@ -28,6 +27,7 @@ public class BoardingRecord {
     public void setPetName(String petName) {
         this.petName = petName;
     }
+
     public LocalDate getActualCheckOut() {
         return actualCheckOut;
     }
@@ -128,6 +128,7 @@ public class BoardingRecord {
     public String getOwnerName() {
         return ownerName;
     }
+
     public void setOwnerName(String ownerName) {
         this.ownerName = ownerName;
     }

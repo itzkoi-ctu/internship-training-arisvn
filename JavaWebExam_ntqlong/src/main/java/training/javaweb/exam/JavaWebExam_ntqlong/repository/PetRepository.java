@@ -12,9 +12,12 @@ import java.util.Optional;
 @Repository
 public interface PetRepository {
     List<Pet> findByOwnerId(Long ownerId);
+
     int countByOwnerId(Long ownerId);
+
     void insert(Pet pet);
-    List<Pet> findAll();
+
+    List<Pet> findAll(String name, String type, int page, int size);
 
     Optional<Pet> findById(Long id);
 
@@ -25,4 +28,6 @@ public interface PetRepository {
     List<CustomerPetResponse> findCustomerPetWithStatus(Long ownerId);
 
     void update(Pet pet);
+
+    int countPets(String name, String type);
 }

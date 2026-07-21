@@ -26,7 +26,7 @@
         FROM boarding_records br
         LEFT JOIN pets p ON br.pet_id = p.id
         LEFT JOIN owners o ON o.id = p.owner_id
-        <include refid="boardingsSearchCondition" />
+        <include refid="boardingsSearchCondition"/>
     </select>
     <select id="findById" resultType="training.javaweb.exam.JavaWebExam_ntqlong.model.BoardingRecord">
         SELECT
@@ -76,7 +76,7 @@
         FROM boarding_records br
         LEFT JOIN pets p ON br.pet_id = p.id
         LEFT JOIN owners o ON o.id = p.owner_id
-        <include refid="boardingsSearchCondition" />
+        <include refid="boardingsSearchCondition"/>
         ORDER BY br.created_at DESC
         LIMIT #{limit} OFFSET #{offset}
     </select>

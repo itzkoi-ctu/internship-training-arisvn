@@ -1,5 +1,6 @@
 package training.javaweb.exam.JavaWebExam_ntqlong.config;
 
+import jakarta.servlet.http.HttpServletResponse;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
@@ -55,35 +56,38 @@ public class SecurityConfig {
         http
                 .csrf(csrf -> csrf.disable())
                 .authorizeHttpRequests(auth -> auth
-                                .requestMatchers(
-                                        "/login.html",
-                                        "/swagger-ui/**","/v3/api-docs",
-                                        "/login",
-                                        "/css/**",
-                                        "/js/**",
-                                        "/manage",
-                                        "/admin.html"
-                                            ).permitAll()
-                                .requestMatchers(SECURED_ADMIN_URLS.toArray(String[]::new )).hasRole("ADMIN")
-                                .requestMatchers(SECURED_CUSTOMER_URLS.toArray(String[]::new )).hasRole("CUSTOMER")
-                        .anyRequest().permitAll()
-                        )
+                        .requestMatchers(
+                                "/login.html",
+                                "/swagger-ui/**", "/v3/api-docs",
+                                "/login",
+                                "/css/**",
+                                "/js/**"
+                        ).permitAll()
+                        .requestMatchers(SECURED_ADMIN_URLS.toArray(String[]::new)).hasRole("ADMIN")
+                        .requestMatchers(SECURED_CUSTOMER_URLS.toArray(String[]::new)).hasRole("CUSTOMER")
+                        .anyRequest().authenticated()
+                )
                 .formLogin(form -> form
                         .loginPage("/login")
                         .successHandler((request, response, authentication) -> {
-                            if(authentication.getAuthorities().stream()
+                            if (authentication.getAuthorities().stream()
                                     .anyMatch(auth -> auth.getAuthority().equals("ROLE_ADMIN"))) {
                                 response.sendRedirect("/manage");
                                 return;
                             }
                             if (authentication.getAuthorities().stream().anyMatch(auth -> auth.getAuthority().equals("ROLE_CUSTOMER"))) {
-                                response.sendRedirect("/home");
+                                response.sendRedirect("/customer");
                                 return;
                             }
                             response.sendRedirect("/");
                         })
+                )
+                .logout(logout -> logout
+                        .logoutUrl("/logout")
+                        .logoutSuccessHandler((request, response, authentication) -> {
+                            response.setStatus(HttpServletResponse.SC_OK);
+                        })
                 );
-
 
 
         return http.build();

@@ -32,12 +32,12 @@ public class BoardingRecordRepositoryImpl implements BoardingRecordsRepository {
 
     @Override
     public void update(BoardingRecord record) {
-    boardingRecordMapper.update(record);
+        boardingRecordMapper.update(record);
     }
 
     @Override
     public boolean existsByPetIdAndStatus(Long petId, String status) {
-        return boardingRecordMapper.existsByPetIdAndStatus(petId,status);
+        return boardingRecordMapper.existsByPetIdAndStatus(petId, status);
     }
 
     @Override
@@ -47,11 +47,11 @@ public class BoardingRecordRepositoryImpl implements BoardingRecordsRepository {
 
     @Override
     public int countBoardingRecords(String status, String keyword, LocalDate fromDate, LocalDate toDate) {
-        return boardingRecordMapper.countBoardingRecords( status,  keyword,  fromDate,  toDate);
+        return boardingRecordMapper.countBoardingRecords(status, keyword, fromDate, toDate);
     }
 
     @Override
-    public List<BoardingRecord> searchBoardingRecords(String status, String keyword, LocalDate fromDate, LocalDate toDate, int  limit, int offset) {
+    public List<BoardingRecord> searchBoardingRecords(String status, String keyword, LocalDate fromDate, LocalDate toDate, int limit, int offset) {
         return boardingRecordMapper.searchBoardingRecords(status, keyword, fromDate, toDate, limit, offset);
     }
 }

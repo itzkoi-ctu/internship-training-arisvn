@@ -9,6 +9,7 @@ import java.util.List;
 @Mapper
 public interface CareNoteMapper {
     void insert(CareNote careNote);
+
     List<CareNote> findByBoardingRecordId(@Param("recordId") Long boardingRecordId);
 
 }

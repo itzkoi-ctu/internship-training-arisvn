@@ -7,10 +7,7 @@ import org.springframework.security.core.Authentication;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 import training.javaweb.exam.JavaWebExam_ntqlong.dto.request.PetRequest;
-import training.javaweb.exam.JavaWebExam_ntqlong.dto.response.CustomerPetResponse;
-import training.javaweb.exam.JavaWebExam_ntqlong.dto.response.OwnerResponse;
-import training.javaweb.exam.JavaWebExam_ntqlong.dto.response.PetDetailResponse;
-import training.javaweb.exam.JavaWebExam_ntqlong.dto.response.PetResponse;
+import training.javaweb.exam.JavaWebExam_ntqlong.dto.response.*;
 import training.javaweb.exam.JavaWebExam_ntqlong.model.Owner;
 import training.javaweb.exam.JavaWebExam_ntqlong.model.Pet;
 import training.javaweb.exam.JavaWebExam_ntqlong.model.User;
@@ -21,6 +18,7 @@ import training.javaweb.exam.JavaWebExam_ntqlong.repository.PetRepository;
 import training.javaweb.exam.JavaWebExam_ntqlong.repository.UserRepository;
 import training.javaweb.exam.JavaWebExam_ntqlong.security.CustomUserDetail;
 
+import java.util.ArrayList;
 import java.util.List;
 import java.util.NoSuchElementException;
 import java.util.stream.Collectors;
@@ -36,7 +34,7 @@ public class PetService implements IPetService {
     private OwnerRepository ownerRepository;
 
     @Autowired
-    private BoardingRecordsRepository  boardingRecordsRepository;
+    private BoardingRecordsRepository boardingRecordsRepository;
 
     @Autowired
     private UserRepository userRepository;
@@ -75,10 +73,19 @@ public class PetService implements IPetService {
     }
 
     @Override
-    public List<PetResponse> findAllPets() {
-        return petRepository.findAll().stream()
-                .map(this::mapToResponse)
-                .collect(Collectors.toList());
+    public PageResponse<PetResponse> findAllPets(String name, String type, int page, int size) {
+        int offset = (page - 1) * size;
+        int totalElements = petRepository.countPets(name, type);
+        List<PetResponse> responses = new ArrayList<>();
+        if (totalElements > 0) {
+            responses = petRepository.findAll(name, type, size, offset)
+                    .stream()
+                    .map(this::mapToResponse)
+                    .collect(Collectors.toList());
+
+        }
+        int totalPages = (int) Math.ceil((double) totalElements / size);
+        return new PageResponse<>(responses, page, totalPages, totalElements, size);
     }
 
     @Override
@@ -101,8 +108,8 @@ public class PetService implements IPetService {
     public PetResponse update(Long id, PetRequest request) {
         Pet pet = petRepository.findById(id)
                 .orElseThrow(() -> new NoSuchElementException("Không tìm thây thú cưng"));
-        if(request.getOwnerId() != null) {
-            Owner owner= ownerRepository.findById(request.getOwnerId())
+        if (request.getOwnerId() != null) {
+            Owner owner = ownerRepository.findById(request.getOwnerId())
                     .orElseThrow(() -> new NoSuchElementException("Không tìm thấy chủ nuôi"));
             pet.setOwnerId(owner.getId());
         }
@@ -156,16 +163,16 @@ public class PetService implements IPetService {
     public List<CustomerPetResponse> findCustomerPetsWithStatus(Authentication authentication) {
         CustomUserDetail customUserDetail = (CustomUserDetail) authentication.getPrincipal();
         Long userId = null;
-        if(customUserDetail != null) {
+        if (customUserDetail != null) {
             userId = customUserDetail.getId();
         }
 
         User user = userRepository.findById(userId)
                 .orElseThrow(() -> new NoSuchElementException("Không tồn tại người dùng"));
-        if(user.getOwnerId() != null){
+        if (user.getOwnerId() != null) {
             return petRepository.findCustomerPetWithStatus(user.getOwnerId());
-        }else {
-            throw new  IllegalStateException("Tài khoản hiện tại không gán với chủ nuôi nào");
+        } else {
+            throw new IllegalStateException("Tài khoản hiện tại không gán với chủ nuôi nào");
         }
     }
 }

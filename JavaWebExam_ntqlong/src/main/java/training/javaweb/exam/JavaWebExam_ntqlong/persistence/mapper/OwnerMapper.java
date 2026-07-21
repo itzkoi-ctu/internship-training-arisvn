@@ -13,16 +13,18 @@ public interface OwnerMapper {
 
     List<Owner> findAll();
 
-    List<Owner> searchByNameOrPhone(@Param("keyword") String keyword);
+    List<Owner> searchByNameOrPhone(@Param("keyword") String keyword, @Param("limit") int limit, @Param("offset") int offset, @Param("sortBy") String sortBy, @Param("sortDir") String sortDir);
 
     Optional<Owner> findById(Long id);
 
-    void update(@Param("ownerId") Long ownerId,@Param("owner") Owner owner);
+    void update(@Param("ownerId") Long ownerId, @Param("owner") Owner owner);
 
     void delete(Long id);
 
     boolean existsByPhone(@Param("phone") String phone);
 
     boolean existsByPhoneAndNotId(@Param("phone") String phone, @Param("id") Long id);
+
+    int countOwners(String keyword);
 }
 

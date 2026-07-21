@@ -47,6 +47,15 @@ Branch: java-web/exam
 - **Cách giải quyết:** 
 - **Commit:** `[Day 05] refs #27889 - [Training][Nguyen Tran Quang Long] Spring Boot Fix logic in backend. Add UI for admin page`
 - **Ref mục Quyết định thiết kế (nếu có):** 2.2, 2.3
+
+
+### Day 6 - 21/07
+
+- **Đã làm:** Reformat code, thêm giao diện cho Customer, thêm phân trang cho API GET Pets và Owners của admin.
+- **Khó khăn:** Khi làm search pets theo name và type thì theo name không hoạt động.
+- **Cách giải quyết:** Chưa giải quyết trong hôm nay.
+- **Commit:** `[Day 06] refs #27889 - [Training][Nguyen Tran Quang Long] Spring Boot Reformat code. Add UI for customer. Get Pets and Owners with pagination.`
+
 ---
 
 ## 2. Quyết định thiết kế

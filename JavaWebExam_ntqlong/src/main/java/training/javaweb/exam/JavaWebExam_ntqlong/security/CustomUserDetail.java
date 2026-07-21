@@ -12,8 +12,7 @@ import java.util.ArrayList;
 import java.util.Collection;
 import java.util.List;
 
-public class CustomUserDetail implements UserDetails
-{
+public class CustomUserDetail implements UserDetails {
     private static final Logger log = LoggerFactory.getLogger(CustomUserDetail.class);
     private Long id;
     private String username;
@@ -21,7 +20,9 @@ public class CustomUserDetail implements UserDetails
     private Collection<GrantedAuthority> authorities;
 
 
-    public CustomUserDetail() {}
+    public CustomUserDetail() {
+    }
+
     public CustomUserDetail(Long id, String username, String password, Collection<GrantedAuthority> authorities) {
         this.id = id;
         this.username = username;
@@ -29,12 +30,12 @@ public class CustomUserDetail implements UserDetails
         this.authorities = authorities;
     }
 
-    public static CustomUserDetail buildUserDetails(User user){
+    public static CustomUserDetail buildUserDetails(User user) {
         List<GrantedAuthority> authorities = new ArrayList<GrantedAuthority>();
 
         authorities.add(new SimpleGrantedAuthority(user.getRole()));
-        if(!authorities.isEmpty()){
-            for(GrantedAuthority grantedAuthority : authorities){
+        if (!authorities.isEmpty()) {
+            for (GrantedAuthority grantedAuthority : authorities) {
             }
         }
 

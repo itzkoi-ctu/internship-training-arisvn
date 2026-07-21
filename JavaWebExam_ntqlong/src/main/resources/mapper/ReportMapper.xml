@@ -25,7 +25,7 @@
     <select id="sumRevenueByYear" resultType="java.lang.Long">
         SELECT COALESCE(SUM(total_fee), 0) FROM boarding_records
         WHERE status = 'RETURNED'
-            AND YEAR(actual_check_out) = #{year}
+        AND YEAR(actual_check_out) = #{year}
     </select>
     <select id="getPetDistribution" resultType="java.util.Map">
         SELECT type, count(id) AS count
@@ -43,16 +43,16 @@
     </select>
     <select id="getRevenueReport" resultType="java.util.Map">
         SELECT
-            <choose>
-                <when test="groupBy == 'month'" >
-                    MONTH(actual_check_out) AS period,
-                </when>
-                <otherwise>
-                    QUARTER(actual_check_out) AS period,
-                </otherwise>
+        <choose>
+            <when test="groupBy == 'month'">
+                MONTH(actual_check_out) AS period,
+            </when>
+            <otherwise>
+                QUARTER(actual_check_out) AS period,
+            </otherwise>
 
 
-            </choose>
+        </choose>
         SUM(total_fee) AS totalRevenue
         FROM boarding_records
         WHERE status = 'RETURNED'

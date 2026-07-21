@@ -28,7 +28,7 @@
             </if>
             <if test="type != null">
                 type = #{type},
-             </if>
+            </if>
             <if test="weight != null">
                 weight = #{weight}
             </if>
@@ -63,9 +63,19 @@
         WHERE owner_id = #{ownerId}
     </select>
     <select id="findAll" resultType="training.javaweb.exam.JavaWebExam_ntqlong.model.Pet">
-        SELECT p.id AS id, p.name, p.type, p.breed, p.age, p.weight, p.image_url AS imageUrl, p.owner_id AS ownerId, p.created_at AS createdAt, o.name AS ownerName
+        SELECT p.id AS id, p.name, p.type, p.breed, p.age, p.weight, p.image_url AS imageUrl, p.owner_id AS ownerId,
+        p.created_at AS createdAt, o.name AS ownerName
         FROM pets p
         LEFT JOIN owners o ON p.owner_id = o.id
+        <where>
+            <if test="name != null ">
+                name LIKE CONCAT('%', #{name}, '%')
+            </if>
+            <if test="type != null">
+                type = #{type}
+            </if>
+        </where>
+        LIMIT #{limit} OFFSET #{offset}
     </select>
     <select id="findById" resultType="training.javaweb.exam.JavaWebExam_ntqlong.model.Pet">
         SELECT
@@ -109,8 +119,8 @@
         p.image_url AS imageUrl,
         COALESCE(
         (SELECT CASE
-            WHEN br.status = 'BOARDING' THEN 'BOARDING'
-            ELSE 'AT_HOME'
+        WHEN br.status = 'BOARDING' THEN 'BOARDING'
+        ELSE 'AT_HOME'
         END
         FROM boarding_records br
         WHERE br.pet_id = p.id
@@ -120,6 +130,17 @@
         WHERE p.owner_id = #{ownerId}
         ORDER BY p.created_at DESC
 
+    </select>
+    <select id="countPets" resultType="java.lang.Integer">
+        SELECT COUNT(1) FROM pets
+        <where>
+            <if test="name != null ">
+                name LIKE CONCAT('%', #{name}, '%')
+            </if>
+            <if test="type != null">
+                type = #{type}
+            </if>
+        </where>
     </select>
 
 </mapper>

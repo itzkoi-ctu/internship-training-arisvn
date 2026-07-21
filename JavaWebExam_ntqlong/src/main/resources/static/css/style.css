@@ -1,5 +1,5 @@
 :root {
-    /* --- Ink / Teal  --- */
+    /* --- Ink / Teal (thương hiệu, sidebar, tiêu đề) --- */
     --ink-900: #12211d;
     --ink-800: #16302b;
     --ink-700: #1b3a34;
@@ -7,7 +7,7 @@
     --teal-600: #2f5850;
     --teal-500: #3d6d63;
 
-    /* --- Brass / Honey  --- */
+    /* --- Brass / Honey (điểm nhấn, CTA) --- */
     --brass-600: #ad7529;
     --brass-500: #c68a34;
     --brass-400: #d9a24f;
@@ -58,9 +58,9 @@
     --ease: cubic-bezier(0.4, 0, 0.2, 1);
 }
 
-/* 
+/* =========================================================
    Reset & Base
-   */
+   ========================================================= */
 * {
     box-sizing: border-box;
 }
@@ -153,9 +153,9 @@ a {
     }
 }
 
-/* 
+/* =========================================================
    App Layout
-  */
+   ========================================================= */
 .app {
     display: flex;
     min-height: 100vh;
@@ -364,9 +364,9 @@ a {
     }
 }
 
-/* 
+/* =========================================================
    Page Header / Tabs / Toolbar
-  */
+   ========================================================= */
 .page-header {
     display: flex;
     align-items: flex-start;
@@ -463,11 +463,10 @@ a {
 
 .toolbar {
     display: flex;
-    justify-content: flex-end;
     gap: 12px;
     margin-bottom: 18px;
     flex-wrap: wrap;
-    ;
+    justify-content: flex-end;
 }
 
 .search-box {
@@ -517,9 +516,9 @@ a {
     outline: none;
 }
 
-/*
+/* =========================================================
    Buttons
-    */
+   ========================================================= */
 .btn {
     display: inline-flex;
     align-items: center;
@@ -568,9 +567,9 @@ a {
     box-shadow: var(--shadow-md);
 }
 
-/* 
+/* =========================================================
    Stat cards
-    */
+   ========================================================= */
 .stat-grid {
     display: grid;
     grid-template-columns: repeat(5, 1fr);
@@ -686,9 +685,9 @@ a {
     font-weight: 600;
 }
 
-/* 
+/* =========================================================
    Panels / Dashboard grid
-   */
+   ========================================================= */
 .dash-grid {
     display: grid;
     grid-template-columns: 1.7fr 1fr;
@@ -771,9 +770,9 @@ a {
     box-shadow: var(--shadow-sm);
 }
 
-/* 
+/* =========================================================
    Tables
-   */
+   ========================================================= */
 .table-wrap {
     overflow-x: auto;
 }
@@ -879,6 +878,11 @@ a {
     flex-shrink: 0;
 }
 
+.pet-avatar--img {
+    object-fit: cover;
+    font-size: 0;
+}
+
 .pet-count {
     display: inline-flex;
     align-items: center;
@@ -892,9 +896,9 @@ a {
     color: var(--text-400);
 }
 
-/*
-   Tags — (tag-hole) signature
-  */
+/* =========================================================
+   Tags — "thẻ đeo" (tag-hole) signature
+   ========================================================= */
 .tag {
     position: relative;
     display: inline-flex;
@@ -945,9 +949,9 @@ a {
     color: var(--slate-600);
 }
 
-/* 
+/* =========================================================
    Icon buttons
-  */
+   ========================================================= */
 .icon-btn {
     width: 32px;
     height: 32px;
@@ -982,9 +986,9 @@ a {
     color: var(--sage-600);
 }
 
-/* 
+/* =========================================================
    Pagination
-   */
+   ========================================================= */
 .pagination {
     display: flex;
     align-items: center;
@@ -1033,9 +1037,7 @@ a {
     color: var(--text-400);
 }
 
-/*
-   Bar chart (thuần CSS, không thư viện)
-   */
+
 .bar-chart-bars {
     display: flex;
     align-items: flex-end;
@@ -1078,9 +1080,9 @@ a {
     color: var(--text-400);
 }
 
-/* 
+/* =========================================================
    Distribution list (progress bars)
-    */
+   ========================================================= */
 .dist-list {
     display: flex;
     flex-direction: column;
@@ -1132,9 +1134,9 @@ a {
     margin-left: 3px;
 }
 
-/* 
+/* =========================================================
    Modal
-   */
+   ========================================================= */
 .modal-overlay {
     position: fixed;
     inset: 0;
@@ -1344,9 +1346,9 @@ a {
     margin-bottom: 4px;
 }
 
-/*
+/* =========================================================
    Forms
-   */
+   ========================================================= */
 .form-grid {
     display: grid;
     grid-template-columns: 1fr 1fr;
@@ -1435,9 +1437,9 @@ a {
     cursor: pointer;
 }
 
-/*
+/* =========================================================
    Toast
- */
+   ========================================================= */
 .toast-stack {
     position: fixed;
     bottom: 24px;
@@ -1519,9 +1521,174 @@ a {
     color: #fff;
 }
 
-/*
+.empty-row {
+    text-align: center;
+    padding: 36px 16px !important;
+    color: var(--text-400);
+    font-size: 13.5px;
+    border-bottom: none !important;
+}
+
+.is-sortable.is-sorted {
+    color: var(--teal-700);
+}
+
+.is-sortable.is-sorted .icon {
+    color: var(--brass-600);
+}
+
+.is-sortable.is-desc .icon {
+    transform: rotate(180deg);
+}
+
+
+.boarding-card {
+    background: var(--surface);
+    border: 1px solid var(--line-200);
+    border-radius: var(--radius-lg);
+    padding: 22px;
+    max-width: 560px;
+    transition: box-shadow var(--dur) var(--ease), border-color var(--dur) var(--ease);
+}
+
+.boarding-card:hover {
+    box-shadow: var(--shadow-md);
+    border-color: var(--line-300);
+}
+
+.boarding-card-head {
+    display: flex;
+    align-items: center;
+    gap: 14px;
+}
+
+.boarding-card-avatar {
+    width: 56px;
+    height: 56px;
+    border-radius: 50%;
+    background: var(--paper);
+    border: 1px solid var(--line-200);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 28px;
+    flex-shrink: 0;
+}
+
+.boarding-card-name {
+    display: flex;
+    align-items: center;
+    gap: 9px;
+    flex-wrap: wrap;
+}
+
+.boarding-card-name strong {
+    font-size: 17px;
+    font-weight: 800;
+    color: var(--ink-900);
+}
+
+.boarding-card-meta {
+    display: flex;
+    align-items: center;
+    gap: 7px;
+    margin-top: 12px;
+    color: var(--text-600);
+    font-size: 13px;
+}
+
+.boarding-card-meta .icon {
+    color: var(--text-400);
+    width: 15px;
+    height: 15px;
+}
+
+.pinned-note {
+    display: flex;
+    align-items: flex-start;
+    gap: 8px;
+    background: var(--brass-100);
+    border: 1px solid var(--brass-400);
+    border-radius: var(--radius-md);
+    padding: 11px 14px;
+    font-size: 13px;
+    font-weight: 600;
+    color: var(--brass-600);
+    margin-top: 14px;
+}
+
+.care-note-toggle {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    background: var(--surface);
+    border: 1px solid var(--line-200);
+    border-radius: var(--radius-md);
+    padding: 9px 14px;
+    font-size: 13px;
+    font-weight: 700;
+    color: var(--text-900);
+    margin-top: 12px;
+    transition: background var(--dur) var(--ease), border-color var(--dur) var(--ease), transform var(--dur) var(--ease);
+}
+
+.care-note-toggle:hover {
+    background: var(--paper);
+    border-color: var(--line-300);
+    transform: translateY(-1px);
+}
+
+.modal-section-title {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    font-size: 11px;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 0.05em;
+    color: var(--text-400);
+    margin-top: 18px;
+    padding-top: 16px;
+    border-top: 1px solid var(--line-200);
+}
+
+.care-note-list {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+    margin-top: 12px;
+}
+
+.care-note-item {
+    background: var(--paper);
+    border-radius: var(--radius-md);
+    padding: 12px 14px;
+}
+
+.care-note-text {
+    font-size: 13.5px;
+    font-weight: 600;
+    color: var(--text-900);
+    line-height: 1.5;
+}
+
+.care-note-time {
+    display: flex;
+    align-items: center;
+    gap: 5px;
+    margin-top: 7px;
+    font-size: 11px;
+    color: var(--text-400);
+}
+
+.care-note-time .icon {
+    width: 12px;
+    height: 12px;
+}
+
+/* =========================================================
    Responsive
-   */
+   ========================================================= */
 @media (max-width: 1080px) {
     .stat-grid {
         grid-template-columns: repeat(3, 1fr);

@@ -31,8 +31,8 @@ public class PetRepositoryImpl implements PetRepository {
     }
 
     @Override
-    public List<Pet> findAll() {
-        return petMapper.findAll();
+    public List<Pet> findAll(String name, String type, int limit, int offset) {
+        return petMapper.findAll(name, type, limit, offset);
     }
 
     @Override
@@ -59,4 +59,11 @@ public class PetRepositoryImpl implements PetRepository {
     public void update(Pet pet) {
         petMapper.update(pet);
     }
+
+    @Override
+    public int countPets(String name, String type) {
+        return petMapper.countPets(name, type);
+    }
+
+
 }

@@ -131,23 +131,23 @@ async function request(endpoint, options = {}) {
 }
 
 function get(endpoint, options) {
-    return request(endpoint, Object.assign({}, options, { method: 'GET' }));
+    return request(endpoint, Object.assign({}, options, {method: 'GET'}));
 }
 
 function post(endpoint, body, options) {
-    return request(endpoint, Object.assign({}, options, { method: 'POST', body }));
+    return request(endpoint, Object.assign({}, options, {method: 'POST', body}));
 }
 
 function put(endpoint, body, options) {
-    return request(endpoint, Object.assign({}, options, { method: 'PUT', body }));
+    return request(endpoint, Object.assign({}, options, {method: 'PUT', body}));
 }
 
 function patch(endpoint, body, options) {
-    return request(endpoint, Object.assign({}, options, { method: 'PATCH', body }));
+    return request(endpoint, Object.assign({}, options, {method: 'PATCH', body}));
 }
 
 function del(endpoint, options) {
-    return request(endpoint, Object.assign({}, options, { method: 'DELETE' }));
+    return request(endpoint, Object.assign({}, options, {method: 'DELETE'}));
 }
 
 window.AdminApi = {

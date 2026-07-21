@@ -21,10 +21,16 @@
 
     <select id="searchByNameOrPhone" resultType="training.javaweb.exam.JavaWebExam_ntqlong.model.Owner">
         SELECT * FROM owners
-        WHERE name LIKE CONCAT('%', #{keyword}, '%')
-        OR phone LIKE CONCAT('%', #{keyword}, '%')
-        ORDER BY created_at DESC
+        <where>
+            <if test="keyword != null">
+                name LIKE CONCAT('%', #{keyword}, '%')
+                OR phone LIKE CONCAT('%', #{keyword}, '%')
+            </if>
+        </where>
+        ORDER BY #{sortBy} #{sortDir}
+        LIMIT #{limit} OFFSET #{offset}
     </select>
+
 
     <select id="findById" resultType="training.javaweb.exam.JavaWebExam_ntqlong.model.Owner">
         SELECT * FROM owners WHERE id = #{id}
@@ -47,5 +53,16 @@
 
     <select id="existsByPhoneAndNotId" resultType="boolean">
         SELECT COUNT(1) FROM owners WHERE phone = #{phone} AND id != #{id}
+    </select>
+    <select id="countOwners" resultType="java.lang.Integer">
+
+        SELECT COUNT(1) FROM owners
+        <where>
+            <if test="keyword != null">
+                name LIKE CONCAT('%', #{keyword}, '%')
+                OR phone LIKE CONCAT('%', #{keyword}, '%')
+            </if>
+        </where>
+
     </select>
 </mapper>

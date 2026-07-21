@@ -11,11 +11,13 @@ import java.util.Optional;
 @Mapper
 public interface PetMapper {
     List<Pet> findByOwnerId(@Param("ownerId") Long ownerId);
+
     int countByOwnerId(@Param("ownerId") Long ownerId);
 
     void insert(@Param("pet") Pet pet);
 
-    List<Pet> findAll();
+    List<Pet> findAll(@Param("name") String name, @Param("type") String type, @Param("limit") int limit, @Param("offset") int offset);
+
     Optional<Pet> findById(@Param("id") Long id);
 
     void update(Pet pet);
@@ -25,4 +27,6 @@ public interface PetMapper {
     List<Pet> findByType(String type);
 
     List<CustomerPetResponse> findCustomerPetsWithStatus(Long ownerId);
+
+    int countPets(@Param("name") String name, @Param("type") String type);
 }

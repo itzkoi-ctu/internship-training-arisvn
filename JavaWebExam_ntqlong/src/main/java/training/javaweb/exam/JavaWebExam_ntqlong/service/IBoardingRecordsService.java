@@ -10,12 +10,13 @@ import java.time.LocalDate;
 import java.util.List;
 
 public interface IBoardingRecordsService {
-     BoardingRecordResponse createRecord(BoardingRecordRequest request);
+    BoardingRecordResponse createRecord(BoardingRecordRequest request);
 
-     BoardingDetailResponse getBoardingDetail(Long id);
-     BoardingRecordResponse checkout(Long id, LocalDate actualCheckOutDate);
+    BoardingDetailResponse getBoardingDetail(Long id);
 
-     PageResponse<BoardingRecordResponse> searchRecords(String status, String keyword, LocalDate fromDate, LocalDate toDate, int page, int size);
+    BoardingRecordResponse checkout(Long id, LocalDate actualCheckOutDate);
 
-     List<BoardingRecordResponse> getCustomerRecords(Authentication authentication, String status);
+    PageResponse<BoardingRecordResponse> searchRecords(String status, String keyword, LocalDate fromDate, LocalDate toDate, int page, int size);
+
+    List<BoardingRecordResponse> getCustomerRecords(Authentication authentication, String status);
 }

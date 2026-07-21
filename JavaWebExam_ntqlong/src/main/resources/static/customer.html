@@ -1,0 +1,459 @@
+<!DOCTYPE html>
+<html lang="vi">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>PawStay — Cổng thông tin chủ nuôi</title>
+    <link rel="icon"
+          href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Ctext y='.9em' font-size='90'%3E%F0%9F%90%BE%3C/text%3E%3C/svg%3E">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link
+            href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;600;700;800&family=IBM+Plex+Mono:wght@500;600&display=swap"
+            rel="stylesheet">
+    <link rel="stylesheet" href="./css/style.css">
+</head>
+
+<body>
+
+<!--  SVG ICON SPRITE -->
+<svg style="display:none" aria-hidden="true">
+    <symbol id="i-paw" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"
+            stroke-linecap="round" stroke-linejoin="round">
+        <ellipse cx="12" cy="16.4" rx="5.6" ry="4.6"/>
+        <ellipse cx="5" cy="9.6" rx="2.1" ry="2.6"/>
+        <ellipse cx="10.2" cy="5.7" rx="2" ry="2.5"/>
+        <ellipse cx="15.2" cy="5.7" rx="2" ry="2.5"/>
+        <ellipse cx="19.4" cy="9.9" rx="2" ry="2.5"/>
+    </symbol>
+    <symbol id="i-clipboard" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"
+            stroke-linecap="round" stroke-linejoin="round">
+        <rect x="5" y="4" width="14" height="17" rx="2"/>
+        <path d="M9 4V3a1 1 0 0 1 1-1h4a1 1 0 0 1 1 1v1"/>
+        <line x1="8.5" y1="10.5" x2="15.5" y2="10.5"/>
+        <line x1="8.5" y1="14.5" x2="15.5" y2="14.5"/>
+        <line x1="8.5" y1="18.5" x2="12.5" y2="18.5"/>
+    </symbol>
+    <symbol id="i-history" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"
+            stroke-linecap="round" stroke-linejoin="round">
+        <path d="M3 12a9 9 0 1 0 3-6.7"/>
+        <polyline points="3 4 3 9 8 9"/>
+        <polyline points="12 7 12 12 16 14"/>
+    </symbol>
+    <symbol id="i-search" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"
+            stroke-linecap="round" stroke-linejoin="round">
+        <circle cx="11" cy="11" r="7"/>
+        <line x1="21" y1="21" x2="16.2" y2="16.2"/>
+    </symbol>
+    <symbol id="i-eye" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"
+            stroke-linecap="round" stroke-linejoin="round">
+        <path d="M1.5 12S5 5 12 5s10.5 7 10.5 7-3.5 7-10.5 7S1.5 12 1.5 12Z"/>
+        <circle cx="12" cy="12" r="3"/>
+    </symbol>
+    <symbol id="i-close" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"
+            stroke-linecap="round">
+        <line x1="6" y1="6" x2="18" y2="18"/>
+        <line x1="18" y1="6" x2="6" y2="18"/>
+    </symbol>
+    <symbol id="i-calendar" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"
+            stroke-linecap="round" stroke-linejoin="round">
+        <rect x="3.5" y="5" width="17" height="16" rx="2"/>
+        <line x1="16" y1="3" x2="16" y2="7"/>
+        <line x1="8" y1="3" x2="8" y2="7"/>
+        <line x1="3.5" y1="10" x2="20.5" y2="10"/>
+    </symbol>
+    <symbol id="i-pin" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"
+            stroke-linecap="round" stroke-linejoin="round">
+        <path d="M12 2a5 5 0 0 0-5 5c0 3.5 5 11 5 11s5-7.5 5-11a5 5 0 0 0-5-5Z"/>
+        <circle cx="12" cy="7" r="2"/>
+    </symbol>
+    <symbol id="i-note" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"
+            stroke-linecap="round" stroke-linejoin="round">
+        <path d="M14.5 3H7a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V8.5Z"/>
+        <polyline points="14.5 3 14.5 8.5 20 8.5"/>
+        <line x1="8.5" y1="13" x2="15.5" y2="13"/>
+        <line x1="8.5" y1="17" x2="13" y2="17"/>
+    </symbol>
+    <symbol id="i-clock" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"
+            stroke-linecap="round" stroke-linejoin="round">
+        <circle cx="12" cy="12" r="9"/>
+        <polyline points="12 7 12 12 15.5 14"/>
+    </symbol>
+    <symbol id="i-logout" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"
+            stroke-linecap="round" stroke-linejoin="round">
+        <path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"/>
+        <polyline points="16 17 21 12 16 7"/>
+        <line x1="21" y1="12" x2="9" y2="12"/>
+    </symbol>
+    <symbol id="i-menu" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"
+            stroke-linecap="round">
+        <line x1="4" y1="7" x2="20" y2="7"/>
+        <line x1="4" y1="12" x2="20" y2="12"/>
+        <line x1="4" y1="17" x2="20" y2="17"/>
+    </symbol>
+</svg>
+
+<div class="app">
+    <!-- ============ SIDEBAR ============ -->
+    <aside class="sidebar" id="sidebar">
+        <div class="sidebar-brand" title="PawStay">
+            <svg class="icon">
+                <use href="#i-paw"/>
+            </svg>
+        </div>
+        <nav class="sidebar-nav">
+            <button class="nav-btn is-active" data-page="my-pets" title="Thú cưng của tôi">
+                <svg class="icon">
+                    <use href="#i-paw"/>
+                </svg>
+                <span class="nav-tooltip">Thú cưng của tôi</span>
+            </button>
+            <button class="nav-btn" data-page="current-boarding" title="Đang gửi">
+                <svg class="icon">
+                    <use href="#i-clipboard"/>
+                </svg>
+                <span class="nav-tooltip">Đang gửi</span>
+            </button>
+            <button class="nav-btn" data-page="history" title="Lịch sử gửi">
+                <svg class="icon">
+                    <use href="#i-history"/>
+                </svg>
+                <span class="nav-tooltip">Lịch sử gửi</span>
+            </button>
+        </nav>
+        <button class="sidebar-avatar" id="customerAvatarBtn" title="Nguyễn Văn An">NA</button>
+        <button class="nav-btn" id="logoutBtn" title="Đăng xuất" style="margin-top:6px">
+            <svg class="icon">
+                <use href="#i-logout"/>
+            </svg>
+            <span class="nav-tooltip">Đăng xuất</span>
+        </button>
+    </aside>
+
+    <!-- ============ MOBILE TOPBAR ============ -->
+    <header class="mobile-topbar">
+        <button class="mobile-menu-btn" id="mobileMenuBtn" aria-label="Mở menu">
+            <svg class="icon">
+                <use href="#i-menu"/>
+            </svg>
+        </button>
+        <span class="mobile-brand"><svg class="icon">
+                    <use href="#i-paw"/>
+                </svg>PawStay</span>
+        <button class="sidebar-avatar sidebar-avatar--sm">NA</button>
+    </header>
+    <div class="sidebar-scrim" id="sidebarScrim"></div>
+
+    <!-- ============ MAIN CONTENT ============ -->
+    <main class="main" id="mainContent">
+
+        <!-- PAGE: THÚ CƯNG CỦA TÔI                                 -->
+        <section class="page is-active" id="page-my-pets" data-page="my-pets">
+            <div class="page-header">
+                <div>
+                    <h1 class="page-title">Thú cưng của tôi</h1>
+                    <p class="page-subtitle">Danh sách thú cưng đã đăng ký cùng PawStay</p>
+                </div>
+            </div>
+
+            <div class="toolbar">
+                <div class="search-box">
+                    <svg class="icon">
+                        <use href="#i-search"/>
+                    </svg>
+                    <input type="text" id="myPetsSearchInput" placeholder="Tìm theo tên...">
+                </div>
+            </div>
+
+            <div class="tabs">
+                <button class="tab is-active" type="button">Tất cả <span class="count-pill"
+                                                                         id="customerPetTabCount">2</span></button>
+            </div>
+
+            <div class="stat-grid" style="grid-template-columns: repeat(3, 1fr); max-width: 720px;">
+                <div class="stat-card">
+                    <div class="stat-top">
+                            <span class="stat-icon stat-icon--b"><svg class="icon">
+                                    <use href="#i-paw"/>
+                                </svg></span>
+                        <span class="stat-delta stat-delta--neutral">Của tôi</span>
+                    </div>
+                    <div class="stat-value mono" id="customerPetCount">2</div>
+                    <div class="stat-label">Thú cưng</div>
+                </div>
+                <div class="stat-card">
+                    <div class="stat-top">
+                            <span class="stat-icon stat-icon--c"><svg class="icon">
+                                    <use href="#i-clipboard"/>
+                                </svg></span>
+                        <span class="stat-delta stat-delta--neutral">Active</span>
+                    </div>
+                    <div class="stat-value mono" id="customerActiveCount">1</div>
+                    <div class="stat-label">Đang gửi</div>
+                </div>
+                <div class="stat-card">
+                    <div class="stat-top">
+                            <span class="stat-icon stat-icon--e"><svg class="icon">
+                                    <use href="#i-history"/>
+                                </svg></span>
+                    </div>
+                    <div class="stat-value mono" id="customerTotalStays">3</div>
+                    <div class="stat-label">Lượt gửi</div>
+                </div>
+            </div>
+
+            <div class="tabs tabs--filter" id="petTypeTabs" style="margin-top:24px">
+                <button class="tab is-active" type="button" data-type="all">Tất cả</button>
+                <button class="tab" type="button" data-type="Dog">🐕 Dog</button>
+                <button class="tab" type="button" data-type="Cat">🐈 Cat</button>
+                <button class="tab" type="button" data-type="Bird">🦜 Bird</button>
+                <button class="tab" type="button" data-type="Rabbit">🐰 Rabbit</button>
+                <button class="tab" type="button" data-type="Other">✨ Other</button>
+            </div>
+
+            <div class="panel panel--flush">
+                <div class="table-wrap">
+                    <table class="table">
+                        <thead>
+                        <tr>
+                            <th class="col-index">#</th>
+                            <th>Thú cưng</th>
+                            <th>Loại</th>
+                            <th>Giống</th>
+                            <th>Tuổi</th>
+                            <th>Cân nặng</th>
+                            <th>Trạng thái</th>
+                            <th class="col-actions">Thao tác</th>
+                        </tr>
+                        </thead>
+                        <tbody id="myPetsTableBody">
+                        <tr>
+                            <td colspan="8" class="mono">Đang tải...</td>
+                        </tr>
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </section>
+
+        <!-- ===================================================== -->
+        <!-- PAGE: ĐANG GỬI                                         -->
+        <!-- ===================================================== -->
+        <section class="page" id="page-current-boarding" data-page="current-boarding" hidden>
+            <div class="page-header">
+                <div>
+                    <h1 class="page-title">Đang gửi</h1>
+                    <p class="page-subtitle">Thú cưng hiện đang lưu trú tại PawStay</p>
+                </div>
+            </div>
+
+            <div class="tabs">
+                <button class="tab is-active" type="button">Thú cưng đang gửi <span class="count-pill"
+                                                                                    id="currentBoardingCount">1</span>
+                </button>
+            </div>
+
+            <div id="currentBoardingList">
+                <p class="mono">Đang tải...</p>
+            </div>
+        </section>
+
+        <!-- PAGE: LỊCH SỬ GỬI                                      -->
+        <section class="page" id="page-history" data-page="history" hidden>
+            <div class="page-header">
+                <div>
+                    <h1 class="page-title">Lịch sử gửi</h1>
+                    <p class="page-subtitle">Toàn bộ các lượt gửi đã hoàn tất</p>
+                </div>
+            </div>
+
+            <div class="toolbar">
+                <div class="search-box">
+                    <svg class="icon">
+                        <use href="#i-search"/>
+                    </svg>
+                    <input type="text" id="historySearchInput" placeholder="Tìm theo tên thú cưng...">
+                </div>
+            </div>
+
+            <div class="tabs">
+                <button class="tab is-active" type="button">Tất cả lịch sử <span class="count-pill"
+                                                                                 id="historyCount">3</span></button>
+            </div>
+
+            <div class="panel panel--flush">
+                <div class="table-wrap">
+                    <table class="table">
+                        <thead>
+                        <tr>
+                            <th class="col-index">#</th>
+                            <th>Thú cưng</th>
+                            <th>Check-in</th>
+                            <th>Ngày trả</th>
+                            <th>Số ngày</th>
+                            <th>Tổng phí</th>
+                            <th>Phụ thu trễ</th>
+                            <th class="col-actions">Thao tác</th>
+                        </tr>
+                        </thead>
+                        <tbody id="historyTableBody">
+                        <tr>
+                            <td colspan="8" class="mono">Đang tải...</td>
+                        </tr>
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </section>
+
+    </main>
+</div>
+
+<!-- ============ MODALS ============ -->
+<div class="modal-overlay" id="modalOverlay" hidden>
+
+    <!-- Modal: Chi tiết phiếu gửi (kèm ghi chú chăm sóc) -->
+    <div class="modal modal--sm" id="modal-boarding-detail" role="dialog" aria-modal="true"
+         aria-labelledby="boardingDetailTitle" hidden>
+        <div class="modal-header">
+            <h3 class="modal-title" id="boardingDetailTitle">Chi tiết phiếu gửi</h3>
+            <button class="modal-close" data-action="close-modal" aria-label="Đóng">
+                <svg class="icon">
+                    <use href="#i-close"/>
+                </svg>
+            </button>
+        </div>
+        <div class="modal-body">
+            <dl class="detail-list">
+                <div class="detail-row">
+                    <dt>Thú cưng</dt>
+                    <dd id="bdPet">🐕 Milo (Dog)</dd>
+                </div>
+                <div class="detail-row">
+                    <dt>Check-in</dt>
+                    <dd class="mono" id="bdCheckin">20/05/2025</dd>
+                </div>
+                <div class="detail-row">
+                    <dt>Thực tế trả</dt>
+                    <dd class="mono" id="bdActual">—</dd>
+                </div>
+                <div class="detail-row">
+                    <dt>Số ngày</dt>
+                    <dd class="mono" id="bdDays">4 ngày</dd>
+                </div>
+                <div class="detail-row">
+                    <dt>Tổng phí</dt>
+                    <dd class="mono" id="bdFee">Chưa tính</dd>
+                </div>
+                <div class="detail-row">
+                    <dt>Trạng thái</dt>
+                    <dd id="bdStatus"><span class="tag tag--coral">Đang gửi</span></dd>
+                </div>
+                <div class="detail-row">
+                    <dt>Ghi chú</dt>
+                    <dd id="bdNote">Cho ăn 2 lần/ngày, không ăn xúc xích</dd>
+                </div>
+            </dl>
+            <div class="modal-section-title">
+                <svg class="icon icon-sm">
+                    <use href="#i-note"/>
+                </svg>
+                Ghi chú chăm sóc
+            </div>
+            <div class="care-note-list" id="bdCareNotes">
+                <div class="care-note-item">
+                    <div class="care-note-text">Milo đã được tắm buổi sáng, rất vui vẻ</div>
+                    <div class="care-note-time">
+                        <svg class="icon">
+                            <use href="#i-clock"/>
+                        </svg>
+                        20/05/2025 09:30
+                    </div>
+                </div>
+                <div class="care-note-item">
+                    <div class="care-note-text">Ăn hết khẩu phần trưa, chơi đùa với nhân viên</div>
+                    <div class="care-note-time">
+                        <svg class="icon">
+                            <use href="#i-clock"/>
+                        </svg>
+                        20/05/2025 12:15
+                    </div>
+                </div>
+                <div class="care-note-item">
+                    <div class="care-note-text">Ngủ ngoan buổi chiều</div>
+                    <div class="care-note-time">
+                        <svg class="icon">
+                            <use href="#i-clock"/>
+                        </svg>
+                        20/05/2025 15:00
+                    </div>
+                </div>
+            </div>
+        </div>
+        <div class="modal-footer">
+            <button class="btn btn-ghost" data-action="close-modal">Đóng</button>
+        </div>
+    </div>
+
+    <!-- Modal: Chi tiết thú cưng (read-only) -->
+    <div class="modal modal--sm" id="modal-pet-detail" role="dialog" aria-modal="true"
+         aria-labelledby="petDetailTitle" hidden>
+        <div class="modal-header">
+            <h3 class="modal-title" id="petDetailTitle">🐕 Milo</h3>
+            <button class="modal-close" data-action="close-modal" aria-label="Đóng">
+                <svg class="icon">
+                    <use href="#i-close"/>
+                </svg>
+            </button>
+        </div>
+        <div class="modal-body">
+            <dl class="detail-list">
+                <div class="detail-row">
+                    <dt>Loại</dt>
+                    <dd><span class="tag tag--type" id="pdType">Dog</span></dd>
+                </div>
+                <div class="detail-row">
+                    <dt>Giống</dt>
+                    <dd id="pdBreed">Golden Retriever</dd>
+                </div>
+                <div class="detail-row">
+                    <dt>Tuổi</dt>
+                    <dd class="mono" id="pdAge">3 tuổi</dd>
+                </div>
+                <div class="detail-row">
+                    <dt>Cân nặng</dt>
+                    <dd class="mono" id="pdWeight">28.5 kg</dd>
+                </div>
+                <div class="detail-row">
+                    <dt>Trạng thái</dt>
+                    <dd id="pdStatus"><span class="tag tag--coral">Đang gửi</span></dd>
+                </div>
+                <div class="detail-row">
+                    <dt>Lần gửi cuối</dt>
+                    <dd class="mono" id="pdLastStay">20/05/2025 → 27/05/2025</dd>
+                </div>
+                <div class="detail-row">
+                    <dt>Tổng lượt gửi</dt>
+                    <dd id="pdTotalStays">2 lần</dd>
+                </div>
+            </dl>
+        </div>
+        <div class="modal-footer">
+            <button class="btn btn-ghost" data-action="close-modal">Đóng</button>
+        </div>
+    </div>
+
+</div>
+
+<!-- ============ TOAST STACK ============ -->
+<div class="toast-stack" id="toastStack" aria-live="polite" aria-atomic="true"></div>
+
+<script src="./js/api.js"></script>
+<script src="./js/utils.js"></script>
+<script src="./js/store.js"></script>
+<script src="./js/ui.js"></script>
+<script src="./js/app.js"></script>
+</body>
+
+</html>
