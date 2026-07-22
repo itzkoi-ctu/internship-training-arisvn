@@ -49,7 +49,6 @@
         dom.reportYearInput = Utils.qs('#reportYearInput');
         dom.reportGroupBySelect = Utils.qs('#reportGroupBySelect');
 
-        // Customer (chỉ tồn tại trên customer.html, an toàn nếu null trên admin.html)
         dom.myPetsTableBody = Utils.qs('#myPetsTableBody');
         dom.currentBoardingList = Utils.qs('#currentBoardingList');
         dom.historyTableBody = Utils.qs('#historyTableBody');
@@ -64,7 +63,7 @@
 
         if (Utils.qs('#petFormStatus')) {
             Utils.qs('#petFormStatus').disabled = true;
-            Utils.qs('#petFormStatus').title = 'Trang thai duoc tinh tu phi eu gui dang mo.';
+            Utils.qs('#petFormStatus').title = 'Trạng thái được tính từ phiếu gửi đang mở';
         }
 
         if (Utils.qs('#returnPetFee')) {
@@ -566,7 +565,7 @@
         }
 
         if (!pageData.items.length) {
-            dom.petsTableBody.innerHTML = '<tr><td colspan="9" class="mono">Khong tim thay thu cung phu hop.</td></tr>';
+            dom.petsTableBody.innerHTML = '<tr><td colspan="9" class="mono">Không tìm thấy thú cưng phù hợp.</td></tr>';
         } else {
             dom.petsTableBody.innerHTML = pageData.items.map(function mapPet(pet, index) {
                 var rowIndex = (pageData.currentPage - 1) * Store.state.pets.pageSize + index + 1;

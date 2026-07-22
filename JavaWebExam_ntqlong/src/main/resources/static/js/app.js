@@ -603,6 +603,7 @@
         var actionButton = event.target.closest('[data-action]');
 
         if (navButton) {
+            console.log(navButton.dataset.page)
             handleNavigation(navButton.dataset.page);
             return;
         }
@@ -794,7 +795,7 @@
 
     function bindEvents() {
 
-        handleNavigation('my-pets')
+
         var debouncedOwnerSearch = Utils.debounce(function onOwnerSearch(event) {
             Store.setOwnerSearch(event.target.value);
             refreshOwnersSearch();

@@ -540,7 +540,7 @@
     }
 
     async function deleteOwner(ownerId) {
-        await AdminApi.del('/owners/owner/owner' + ownerId);
+        await AdminApi.del('/owners/' + ownerId + '/owner');
     }
 
     async function loadPetsPage() {

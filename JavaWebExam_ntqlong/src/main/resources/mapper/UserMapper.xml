@@ -1,9 +1,9 @@
 <?xml version="1.0" encoding="UTF-8"?>
 
 <!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "https://mybatis.org/dtd/mybatis-3-mapper.dtd">
-<mapper namespace="training.javaweb.exam.JavaWebExam_ntqlong.persistence.mapper.UserMapper">
+<mapper namespace="training.javaweb.exam.persistence.mapper.UserMapper">
     <delete id="deleteByOwnerId">
-        DELETE FROM users WHERE owner_id = #{ownerId}
+        UPDATE users SET enabled = 0 WHERE owner_id = #{ownerId}
     </delete>
     <select id="existsByUsername" resultType="boolean">
         SELECT COUNT(1) FROM users
@@ -13,7 +13,7 @@
         SELECT COUNT(1) FROM users
         WHERE owner_id = #{ownerId}
     </select>
-    <select id="findById" resultType="training.javaweb.exam.JavaWebExam_ntqlong.model.User">
+    <select id="findById" resultType="training.javaweb.exam.model.User">
         SELECT
         id,
         owner_id AS ownerId,
@@ -21,7 +21,7 @@
         FROM users
         WHERE id = #{id}
     </select>
-    <select id="findByUsername" resultType="training.javaweb.exam.JavaWebExam_ntqlong.model.User">
+    <select id="findByUsername" resultType="training.javaweb.exam.model.User">
         SELECT
         id,
         owner_id AS ownerId,
@@ -29,11 +29,11 @@
         username,
         password
         FROM users
-        WHERE username = #{username}
+        WHERE username = #{username} AND enabled = 1
     </select>
 
     <insert id="insert" useGeneratedKeys="true" keyProperty="id"
-            parameterType="training.javaweb.exam.JavaWebExam_ntqlong.model.User">
+            parameterType="training.javaweb.exam.model.User">
         INSERT INTO users (username, password, role, owner_id, enabled)
         VALUES (#{user.username}, #{user.password}, #{user.role}, #{user.ownerId}, #{user.enabled})
     </insert>

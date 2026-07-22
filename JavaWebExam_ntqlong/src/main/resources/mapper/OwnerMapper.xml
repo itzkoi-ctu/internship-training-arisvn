@@ -1,13 +1,13 @@
 <?xml version="1.0" encoding="UTF-8"?>
 
 <!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "https://mybatis.org/dtd/mybatis-3-mapper.dtd">
-<mapper namespace="training.javaweb.exam.JavaWebExam_ntqlong.persistence.mapper.OwnerMapper">
+<mapper namespace="training.javaweb.exam.persistence.mapper.OwnerMapper">
     <insert id="insert" useGeneratedKeys="true" keyProperty="id">
         INSERT INTO owners (name, phone, email, address)
         VALUES (#{name}, #{phone}, #{email}, #{address})
     </insert>
 
-    <select id="findAll" resultType="training.javaweb.exam.JavaWebExam_ntqlong.model.Owner">
+    <select id="findAll" resultType="training.javaweb.exam.model.Owner">
         SELECT
         id,
         name,
@@ -16,24 +16,38 @@
         address,
         created_at AS createdAt
 
-        FROM owners ORDER BY created_at DESC
+        FROM owners
+        WHERE deleted_at IS NULL
+        ORDER BY created_at DESC
     </select>
 
-    <select id="searchByNameOrPhone" resultType="training.javaweb.exam.JavaWebExam_ntqlong.model.Owner">
+    <select id="searchByNameOrPhone" resultType="training.javaweb.exam.model.Owner">
         SELECT * FROM owners
-        <where>
-            <if test="keyword != null">
-                name LIKE CONCAT('%', #{keyword}, '%')
-                OR phone LIKE CONCAT('%', #{keyword}, '%')
-            </if>
-        </where>
-        ORDER BY #{sortBy} #{sortDir}
+        WHERE deleted_at IS NULL
+        <if test="keyword != null and keyword != ''">
+            AND (name LIKE CONCAT('%', #{keyword}, '%')
+            OR phone LIKE CONCAT('%', #{keyword}, '%'))
+        </if>
+        ORDER BY
+        <choose>
+            <when test="sortBy == 'name' and sortDir == 'desc'">name DESC</when>
+            <when test="sortBy == 'name'">name ASC</when>
+            <otherwise>created_at DESC</otherwise>
+        </choose>
         LIMIT #{limit} OFFSET #{offset}
     </select>
 
+    <select id="countByNameOrPhone" resultType="int">
+        SELECT COUNT(1) FROM owners
+        WHERE deleted_at IS NULL
+        <if test="keyword != null and keyword != ''">
+            AND (name LIKE CONCAT('%', #{keyword}, '%')
+            OR phone LIKE CONCAT('%', #{keyword}, '%'))
+        </if>
+    </select>
 
-    <select id="findById" resultType="training.javaweb.exam.JavaWebExam_ntqlong.model.Owner">
-        SELECT * FROM owners WHERE id = #{id}
+    <select id="findById" resultType="training.javaweb.exam.model.Owner">
+        SELECT * FROM owners WHERE id = #{id} AND deleted_at IS NULL
     </select>
 
     <!--Them dynamic sql check null-->
@@ -44,7 +58,7 @@
     </update>
 
     <delete id="delete">
-        DELETE FROM owners WHERE id = #{id}
+        UPDATE owners SET deleted_at = NOW() WHERE id = #{id} AND deleted_at IS NULL
     </delete>
 
     <select id="existsByPhone" resultType="boolean">
@@ -53,16 +67,5 @@
 
     <select id="existsByPhoneAndNotId" resultType="boolean">
         SELECT COUNT(1) FROM owners WHERE phone = #{phone} AND id != #{id}
-    </select>
-    <select id="countOwners" resultType="java.lang.Integer">
-
-        SELECT COUNT(1) FROM owners
-        <where>
-            <if test="keyword != null">
-                name LIKE CONCAT('%', #{keyword}, '%')
-                OR phone LIKE CONCAT('%', #{keyword}, '%')
-            </if>
-        </where>
-
     </select>
 </mapper>

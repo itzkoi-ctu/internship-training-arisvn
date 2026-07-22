@@ -1,7 +1,7 @@
 <?xml version="1.0" encoding="UTF-8"?>
 
 <!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "https://mybatis.org/dtd/mybatis-3-mapper.dtd">
-<mapper namespace="training.javaweb.exam.JavaWebExam_ntqlong.persistence.mapper.PetMapper">
+<mapper namespace="training.javaweb.exam.persistence.mapper.PetMapper">
     <insert id="insert" useGeneratedKeys="true" keyProperty="id">
         INSERT INTO pets(name, type, breed, age, weight, image_url, owner_id)
         VALUE(#{pet.name}, #{pet.type}, #{pet.breed}, #{pet.age}, #{pet.weight}, #{pet.imageUrl}, #{pet.ownerId})
@@ -39,9 +39,9 @@
 
     </update>
     <delete id="deleteById">
-        DELETE from pets WHERE id = #{id}
+        UPDATE pets SET deleted_at = NOW() WHERE id = #{id} AND deleted_at IS NULL
     </delete>
-    <select id="findByOwnerId" resultType="training.javaweb.exam.JavaWebExam_ntqlong.model.Pet">
+    <select id="findByOwnerId" resultType="training.javaweb.exam.model.Pet">
         SELECT
         p.id AS id,
         p.name,
@@ -54,45 +54,51 @@
         o.name AS ownerName
         FROM pets p
         LEFT JOIN owners o ON p.owner_id = o.id
-        WHERE p.owner_id = #{ownerId}
+        WHERE p.owner_id = #{ownerId} AND p.deleted_at IS NULL
         ORDER BY p.created_at DESC
     </select>
 
     <select id="countByOwnerId" resultType="int">
         SELECT COUNT(1) FROM pets
-        WHERE owner_id = #{ownerId}
+        WHERE owner_id = #{ownerId} AND deleted_at IS NULL
     </select>
-    <select id="findAll" resultType="training.javaweb.exam.JavaWebExam_ntqlong.model.Pet">
+    <select id="findAll" resultType="training.javaweb.exam.model.Pet">
         SELECT p.id AS id, p.name, p.type, p.breed, p.age, p.weight, p.image_url AS imageUrl, p.owner_id AS ownerId,
         p.created_at AS createdAt, o.name AS ownerName
         FROM pets p
         LEFT JOIN owners o ON p.owner_id = o.id
-        <where>
-            <if test="name != null ">
-                name LIKE CONCAT('%', #{name}, '%')
-            </if>
-            <if test="type != null">
-                type = #{type}
-            </if>
-        </where>
+        WHERE p.deleted_at IS NULL
+        <if test="petName != null and petName != ''">
+            AND p.name LIKE CONCAT('%', #{petName}, '%')
+        </if>
+        <if test="type != null and type != ''">
+            AND p.type = #{type}
+        </if>
+        <if test="ownerId != null">
+            AND p.owner_id = #{ownerId}
+        </if>
+        ORDER BY
+        <choose>
+            <when test="sortBy == 'name' and sortDir == 'desc'">p.name DESC</when>
+            <when test="sortBy == 'name'">p.name ASC</when>
+            <otherwise>p.created_at DESC</otherwise>
+        </choose>
         LIMIT #{limit} OFFSET #{offset}
     </select>
-    <select id="findById" resultType="training.javaweb.exam.JavaWebExam_ntqlong.model.Pet">
-        SELECT
-        p.id AS id,
-        p.name,
-        p.type,
-        p.breed,
-        p.age,
-        p.weight,
-        p.image_url AS imageUrl,
-        p.owner_id AS ownerId,
-        o.name AS ownerName
-        FROM pets p
-        LEFT JOIN owners o ON p.owner_id = o.id
-        WHERE p.id = #{id}
+    <select id="countAll" resultType="int">
+        SELECT COUNT(1) FROM pets p
+        WHERE p.deleted_at IS NULL
+        <if test="petName != null and petName != ''">
+            AND p.name LIKE CONCAT('%', #{petName}, '%')
+        </if>
+        <if test="type != null and type != ''">
+            AND p.type = #{type}
+        </if>
+        <if test="ownerId != null">
+            AND p.owner_id = #{ownerId}
+        </if>
     </select>
-    <select id="findByType" resultType="training.javaweb.exam.JavaWebExam_ntqlong.model.Pet">
+    <select id="findById" resultType="training.javaweb.exam.model.Pet">
         SELECT
         p.id AS id,
         p.name,
@@ -105,10 +111,25 @@
         o.name AS ownerName
         FROM pets p
         LEFT JOIN owners o ON p.owner_id = o.id
-        WHERE p.type = #{type}
+        WHERE p.id = #{id} AND p.deleted_at IS NULL
+    </select>
+    <select id="findByType" resultType="training.javaweb.exam.model.Pet">
+        SELECT
+        p.id AS id,
+        p.name,
+        p.type,
+        p.breed,
+        p.age,
+        p.weight,
+        p.image_url AS imageUrl,
+        p.owner_id AS ownerId,
+        o.name AS ownerName
+        FROM pets p
+        LEFT JOIN owners o ON p.owner_id = o.id
+        WHERE p.type = #{type} AND p.deleted_at IS NULL
     </select>
     <select id="findCustomerPetsWithStatus"
-            resultType="training.javaweb.exam.JavaWebExam_ntqlong.dto.response.CustomerPetResponse">
+            resultType="training.javaweb.exam.dto.response.CustomerPetResponse">
         SELECT
         p.id,
         p.name,
@@ -127,20 +148,13 @@
         ORDER BY br.created_at DESC LIMIT 1),
         'AT_HOME') AS currentStatus
         FROM pets p
-        WHERE p.owner_id = #{ownerId}
+        WHERE p.owner_id = #{ownerId} AND p.deleted_at IS NULL
         ORDER BY p.created_at DESC
 
     </select>
-    <select id="countPets" resultType="java.lang.Integer">
-        SELECT COUNT(1) FROM pets
-        <where>
-            <if test="name != null ">
-                name LIKE CONCAT('%', #{name}, '%')
-            </if>
-            <if test="type != null">
-                type = #{type}
-            </if>
-        </where>
+    <select id="existsByOwnerIdAndName" resultType="java.lang.Boolean">
+        SELECT COUNT(1) from pets
+        WHERE owner_id = #{ownerId} AND name = #{name} AND type = #{type}
     </select>
 
 </mapper>

@@ -1,7 +1,7 @@
 <?xml version="1.0" encoding="UTF-8"?>
 
 <!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "https://mybatis.org/dtd/mybatis-3-mapper.dtd">
-<mapper namespace="training.javaweb.exam.JavaWebExam_ntqlong.persistence.mapper.BoardingRecordMapper">
+<mapper namespace="training.javaweb.exam.persistence.mapper.BoardingRecordMapper">
     <insert id="insert" useGeneratedKeys="true" keyProperty="id">
         INSERT INTO boarding_records
         (pet_id, check_in_date, expected_check_out_date, price_per_day, status, notes)
@@ -28,7 +28,7 @@
         LEFT JOIN owners o ON o.id = p.owner_id
         <include refid="boardingsSearchCondition"/>
     </select>
-    <select id="findById" resultType="training.javaweb.exam.JavaWebExam_ntqlong.model.BoardingRecord">
+    <select id="findById" resultType="training.javaweb.exam.model.BoardingRecord">
         SELECT
         id,
         pet_id AS petId,
@@ -50,7 +50,7 @@
         SELECT COUNT(1) from boarding_records br
         WHERE pet_id = #{petId} AND status = #{status}
     </select>
-    <select id="findByOwnerIdAndStatus" resultType="training.javaweb.exam.JavaWebExam_ntqlong.model.BoardingRecord">
+    <select id="findByOwnerIdAndStatus" resultType="training.javaweb.exam.model.BoardingRecord">
         SELECT
         br.id, br.pet_id AS petId, br.check_in_date AS checkInDate,
         br.expected_check_out_date AS expectedCheckOutDate, br.actual_check_out AS actualCheckOut,
@@ -66,7 +66,7 @@
         </if>
         ORDER BY br.created_at DESC
     </select>
-    <select id="searchBoardingRecords" resultType="training.javaweb.exam.JavaWebExam_ntqlong.model.BoardingRecord">
+    <select id="searchBoardingRecords" resultType="training.javaweb.exam.model.BoardingRecord">
         SELECT
         br.id, br.pet_id AS petId, br.check_in_date AS checkInDate,
         br.expected_check_out_date AS expectedCheckOutDate, br.actual_check_out AS actualCheckOut,

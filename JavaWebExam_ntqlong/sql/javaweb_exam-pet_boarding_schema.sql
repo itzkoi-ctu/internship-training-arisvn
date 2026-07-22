@@ -8,7 +8,7 @@ CREATE DATABASE IF NOT EXISTS pet_boarding_ntqlong
     COLLATE utf8mb4_unicode_ci;
 
 USE pet_boarding_ntqlong;
-
+SELECT COUNT(1) FROM owners;
 -- ================================================================
 -- TABLE: owners
 -- ================================================================
@@ -82,7 +82,6 @@ CREATE TABLE users (
     enabled    TINYINT(1)   NOT NULL DEFAULT 1,
     created_at DATETIME     NOT NULL DEFAULT CURRENT_TIMESTAMP,
     PRIMARY KEY (id),
-    UNIQUE KEY uk_users_owner_id (owner_id),
     CONSTRAINT fk_user_owner FOREIGN KEY (owner_id) REFERENCES owners(id)
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
@@ -212,3 +211,11 @@ WHERE id > 0;
 ALTER TABLE boarding_records 
 MODIFY COLUMN expected_check_out_date DATE NOT NULL,
 MODIFY COLUMN price_per_day BIGINT NOT NULL;
+
+-- Thêm cột vào các bảng owners, pets phục vụ cho việc soft delete \
+
+ALTER TABLE owners
+    ADD COLUMN deleted_at DATETIME NULL DEFAULT NULL AFTER created_at;
+
+ALTER TABLE pets
+    ADD COLUMN deleted_at DATETIME NULL DEFAULT NULL AFTER created_at;

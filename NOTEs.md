@@ -56,6 +56,15 @@ Branch: java-web/exam
 - **Cách giải quyết:** Chưa giải quyết trong hôm nay.
 - **Commit:** `[Day 06] refs #27889 - [Training][Nguyen Tran Quang Long] Spring Boot Reformat code. Add UI for customer. Get Pets and Owners with pagination.`
 
+
+### Day 7 - 22/07
+
+- **Đã làm:** Thay đổi package đúng định dạng, thêm ràng buộc khi tạo và update pet (ràng buộc giữ chủ nuôi và thú cưng). Thêm các field đáp ứng thay đổi yêu cầu cho DTO trả về của API getCustomerBoardingRecord (tuy nhiên logic tính baseFee, lateFee và total chưa được cập nhật theo yêu cầu mới nhất), users sẽ được deactice thông qua cột có sẵn của DB là enabled
+Dùng soft delete cho owner và pet
+- **Khó khăn:** Lựa chọn giữa dùng cờ boolean hay đánh dấu thời gian delete cho việc xóa mềm.
+- **Cách giải quyết:** Chọn dùng deleted_at.
+- **Commit:** `[Day 07] refs #27889 - [Training][Nguyen Tran Quang Long] Spring Boot Change root package. Update soft delete for Owner and Pet using deleted_at, user using enabled field. Update constraint in createPet and updatePet (between owner and pet). Update API getCustomerBoardingRecord. Add estimateTotalCost, remainingDays and daysBoardedSoFar.`
+- **Ref mục Quyết định thiết kế (nếu có):** 2.4
 ---
 
 ## 2. Quyết định thiết kế
@@ -79,6 +88,11 @@ Branch: java-web/exam
 - **Vấn đề:**: Tổng doanh thu overview không nên bị giới hạn theo năm hiện tại nếu dữ liệu demo nằm ở năm khác.
 - **Quyết định của tôi:**  Overview tính tổng doanh thu tất cả thời gian; chart doanh thu vẫn lọc theo year.
 - **Lý do chọn:** Dashboard ổn định hơn và không bị 0 khi data ở năm trước.
+### 2.4. Soft delete với deleted_at
+
+- **Vấn đề:**: Việc hard delete gây conflict dữ liệu vì database có nhiều quan hệ liên quan đến owner và pet.
+- **Quyết định của tôi:**  Thêm deleted_at vào 2 tables là pets và owners đánh dấu record có bị xóa chưa, khi nào.
+- **Lý do chọn:** Tránh lỗi dữ liệu và phục vụ recovery nếu cần.
 
 ---
 
