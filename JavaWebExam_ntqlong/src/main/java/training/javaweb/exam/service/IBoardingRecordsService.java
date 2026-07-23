@@ -17,7 +17,7 @@ public interface IBoardingRecordsService {
 
     BoardingRecordResponse checkout(Long id, LocalDate actualCheckOutDate);
 
-    PageResponse<BoardingRecordResponse> searchRecords(String status, String keyword, LocalDate fromDate, LocalDate toDate, int page, int size);
+    PageResponse<BoardingRecordResponse> searchRecords(String status, String keyword, String type, Long ownerId, LocalDate fromDate, LocalDate toDate, int page, int size);
 
     List<CustomerBoardingRecordResponse> getCustomerRecords(Authentication authentication, String status);
 }

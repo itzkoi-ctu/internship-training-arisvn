@@ -11,7 +11,7 @@
     <update id="update">
         UPDATE boarding_records
         SET actual_check_out = #{actualCheckOut}, base_fee = #{baseFee},
-        late_fee = #{lateFee}, total_fee = #{totalFee}, status = #{status}
+        late_fee = #{lateFee}, discount_fee = #{discountFee}, total_fee = #{totalFee}, status = #{status}
         WHERE id = #{id}
     </update>
 
@@ -38,6 +38,7 @@
         price_per_day AS pricePerDay,
         base_fee AS baseFee,
         late_fee AS lateFee,
+        discount_fee AS discountFee,
         total_fee AS totalFee,
         status,
         notes,
@@ -55,7 +56,7 @@
         br.id, br.pet_id AS petId, br.check_in_date AS checkInDate,
         br.expected_check_out_date AS expectedCheckOutDate, br.actual_check_out AS actualCheckOut,
         br.price_per_day AS pricePerDay, br.base_fee AS baseFee, br.late_fee AS lateFee,
-        br.total_fee AS totalFee, br.status, br.notes, br.created_at AS createdAt,
+        br.discount_fee AS discountFee, br.total_fee AS totalFee, br.status, br.notes, br.created_at AS createdAt,
         o.name AS ownerName, p.name AS petName
         FROM boarding_records br
         JOIN pets p ON br.pet_id = p.id
@@ -71,7 +72,7 @@
         br.id, br.pet_id AS petId, br.check_in_date AS checkInDate,
         br.expected_check_out_date AS expectedCheckOutDate, br.actual_check_out AS actualCheckOut,
         br.price_per_day AS pricePerDay, br.base_fee AS baseFee, br.late_fee AS lateFee,
-        br.total_fee AS totalFee, br.status, br.notes, br.created_at AS createdAt,
+        br.discount_fee AS discountFee, br.total_fee AS totalFee, br.status, br.notes, br.created_at AS createdAt,
         o.name AS ownerName, p.name AS petName
         FROM boarding_records br
         LEFT JOIN pets p ON br.pet_id = p.id
@@ -88,6 +89,12 @@
             </if>
             <if test="keyword != null and keyword != ''">
                 AND (o.name LIKE CONCAT('%', #{keyword}, '%') OR p.name LIKE CONCAT('%', #{keyword}, '%'))
+            </if>
+            <if test="type != null and type != ''">
+                AND p.type = #{type}
+            </if>
+            <if test="ownerId != null">
+                AND p.owner_id = #{ownerId}
             </if>
             <if test="fromDate != null">
                 AND br.check_in_date >= #{fromDate}

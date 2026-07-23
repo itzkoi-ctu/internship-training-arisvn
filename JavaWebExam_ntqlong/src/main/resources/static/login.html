@@ -1,270 +1,191 @@
 <!DOCTYPE html>
 <html lang="vi">
-
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Pet Boarding - Đăng nhập</title>
-
+    <title>PawStay — Đăng nhập</title>
+    <link rel="icon"
+          href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Ctext y='.9em' font-size='90'%3E%F0%9F%90%BE%3C/text%3E%3C/svg%3E">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;600;700;800&family=IBM+Plex+Mono:wght@500;600&display=swap"
+          rel="stylesheet">
+    <link rel="stylesheet" href="./css/style.css">
     <style>
-        * {
-            margin: 0;
-            padding: 0;
-            box-sizing: border-box;
-            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
-        }
 
         body {
             min-height: 100vh;
             background: linear-gradient(135deg, #4b5563 0%, #374151 55%, #1f2937 100%);
             display: flex;
-            justify-content: center;
             align-items: center;
-            padding: 20px;
+            justify-content: center;
+            padding: 24px;
         }
 
-        .container {
+        .login-card {
             width: 100%;
-            max-width: 420px;
-            background: #ffffff;
-            border-radius: 18px;
-            padding: 35px 32px;
-            box-shadow: 0 15px 40px rgba(0, 0, 0, 0.25);
+            max-width: 400px;
+            background: var(--surface);
+            border-radius: var(--radius-lg);
+            padding: 40px 32px;
+            box-shadow: var(--shadow-lg);
         }
 
-        h2 {
+        .login-logo {
+            width: 64px;
+            height: 64px;
+            border-radius: 50%;
+            background: var(--paper);
+            border: 1px solid var(--line-200);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 30px;
+            margin: 0 auto 18px;
+        }
+
+        .login-title {
             text-align: center;
-            margin-bottom: 20px;
-            color: #374151;
+            font-size: 24px;
+            font-weight: 800;
+            letter-spacing: -0.01em;
+            color: var(--ink-900);
+        }
+
+        .login-subtitle {
+            text-align: center;
+            color: var(--text-600);
+            font-size: 13.5px;
+            margin-top: 6px;
+            margin-bottom: 28px;
+        }
+
+        .login-error {
+            display: none;
+            padding: 11px 14px;
+            margin-bottom: 18px;
+            border-radius: var(--radius-md);
+            background: var(--brick-100);
+            color: var(--brick-600);
+            border: 1px solid rgba(168, 68, 58, 0.25);
+            font-size: 13.5px;
             font-weight: 600;
-        }
-
-        .logo {
-            font-size: 52px;
             text-align: center;
-            margin-bottom: 5px;
-            color: #4b5563;
         }
 
-        h1 {
-            text-align: center;
-            color: #1f2937;
-            margin-bottom: 6px;
-            font-size: 26px;
-            font-weight: 700;
-            letter-spacing: 0.5px;
-        }
-
-        .subtitle {
-            text-align: center;
-            color: #6b7280;
-            margin-bottom: 30px;
-            font-size: 14px;
-        }
-
-        form {
+        .login-form {
             display: flex;
             flex-direction: column;
-            gap: 15px;
-            margin-bottom: 25px;
+            gap: 14px;
         }
 
-        input {
+        .login-form input {
             width: 100%;
-            padding: 14px 16px;
-            border: 1.5px solid #e5e7eb;
-            border-radius: 10px;
+            padding: 13px 15px;
+            border: 1px solid var(--line-200);
+            border-radius: var(--radius-md);
+            font-size: 14.5px;
+            color: var(--text-900);
+            background: var(--surface);
+            transition: border-color var(--dur) var(--ease), box-shadow var(--dur) var(--ease);
+        }
+
+        .login-form input::placeholder {
+            color: var(--text-400);
+        }
+
+        .login-form input:focus {
             outline: none;
-            transition: 0.3s ease;
+            border-color: var(--teal-500);
+            box-shadow: 0 0 0 3px rgba(47, 88, 80, 0.12);
+        }
+
+        .login-submit {
+            width: 100%;
+            justify-content: center;
+            margin-top: 4px;
+            padding: 13px;
             font-size: 15px;
-            color: #374151;
         }
 
-        input::placeholder {
-            color: #9ca3af;
-        }
-
-        input:focus {
-            border-color: #4b5563;
-            box-shadow: 0 0 0 4px rgba(75, 85, 99, 0.15);
-        }
-
-        button {
-            width: 100%;
-            padding: 14px;
-            border: none;
-            border-radius: 10px;
-            background: #4b5563;
-            color: #ffffff;
-            font-size: 16px;
-            font-weight: 600;
-            cursor: pointer;
-            transition: 0.3s ease;
-        }
-
-        button:hover {
-            background: #374151;
-            transform: translateY(-2px);
-            box-shadow: 0 4px 12px rgba(55, 65, 81, 0.2);
-        }
-
-        button:active {
-            transform: translateY(0);
-        }
-
-        .error {
-            display: none;
-            padding: 12px;
-            margin-bottom: 18px;
-            border-radius: 10px;
-            background: #fef2f2;
-            color: #dc2626;
-            border: 1px solid #fecaca;
-            font-size: 14px;
+        .login-footnote {
             text-align: center;
-        }
-
-
-        .btn-outline {
-            background: transparent;
-            color: #4b5563;
-            border: 2px solid #4b5563;
-        }
-
-        .btn-outline:hover {
-            background: #4b5563;
-            color: #ffffff;
-            box-shadow: none;
-        }
-
-        /* Modal Styles */
-        .modal-overlay {
-            position: fixed;
-            inset: 0;
-            background: rgba(17, 24, 39, 0.6);
-            backdrop-filter: blur(4px);
-            display: none;
-            justify-content: center;
-            align-items: center;
-            padding: 20px;
-            z-index: 1000;
-        }
-
-        .modal {
-            width: 100%;
-            max-width: 420px;
-            background: #ffffff;
-            border-radius: 18px;
-            border-top: 6px solid #4b5563;
-            padding: 35px 30px;
-            position: relative;
-            animation: modalFadeIn 0.3s cubic-bezier(0.16, 1, 0.3, 1);
-            box-shadow: 0 25px 50px -12px rgba(0, 0, 0, 0.25);
-        }
-
-        .close-btn {
-            position: absolute;
-            top: 15px;
-            right: 15px;
-            width: 32px;
-            height: 32px;
-            padding: 0;
-            border: none;
-            border-radius: 50%;
-            background: #f3f4f6;
-            color: #6b7280;
-            cursor: pointer;
-            display: flex;
-            align-items: center;
-            justify-content: center;
-            font-size: 14px;
-        }
-
-        .close-btn:hover {
-            background: #e5e7eb;
-            color: #1f2937;
-            transform: none;
-            box-shadow: none;
-        }
-
-        @keyframes modalFadeIn {
-            from {
-                opacity: 0;
-                transform: scale(0.95) translateY(-20px);
-            }
-
-            to {
-                opacity: 1;
-                transform: scale(1) translateY(0);
-            }
+            color: var(--text-400);
+            font-size: 12px;
+            line-height: 1.6;
+            margin-top: 22px;
         }
 
         @media (max-width: 480px) {
-
-            .container,
-            .modal {
-                padding: 25px 20px;
+            .login-card {
+                padding: 32px 22px;
             }
 
-            h1 {
-                font-size: 24px;
+            .login-title {
+                font-size: 21px;
             }
 
-            .logo {
-                font-size: 42px;
+            .login-logo {
+                width: 54px;
+                height: 54px;
+                font-size: 26px;
+            }
+        }
+
+        @media (max-width: 360px) {
+            body {
+                padding: 14px;
+            }
+
+            .login-card {
+                padding: 26px 18px;
+                border-radius: var(--radius-md);
+            }
+
+            .login-form input, .login-submit {
+                padding: 12px 13px;
+            }
+        }
+
+        @media (max-height: 560px) {
+            body {
+                align-items: flex-start;
+            }
+
+            .login-card {
+                margin-top: 20px;
             }
         }
     </style>
 </head>
-
 <body>
 
-<div class="container">
-    <div class="logo">🐾</div>
-    <h1>Pet Boarding</h1>
-    <p class="subtitle">Hệ thống quản lý dịch vụ gửi thú cưng</p>
+<div class="login-card">
+    <div class="login-logo">🐾</div>
+    <h1 class="login-title">PawStay</h1>
+    <p class="login-subtitle">Hệ thống quản lý dịch vụ gửi thú cưng</p>
 
-    <div class="error" id="loginError"></div>
+    <div class="login-error" id="loginError"></div>
 
-    <form id="loginForm" method="post" action="/login">
-        <input type="text" name="username" placeholder="Số điện thoại đăng nhập" required autocomplete="username">
+    <form class="login-form" id="loginForm" method="post" action="/login">
+        <input type="tel" name="username" placeholder="Số điện thoại đăng nhập" required autocomplete="username">
         <input type="password" name="password" placeholder="Mật khẩu" required autocomplete="current-password">
-
-        <button type="submit">Đăng nhập hệ thống</button>
+        <button type="submit" class="btn btn-primary login-submit">Đăng nhập hệ thống</button>
     </form>
 
+    <p class="login-footnote">Chưa có tài khoản? Liên hệ nhân viên PawStay để được cấp quyền truy cập.</p>
+</div>
 
-    <script>
-        document.addEventListener("DOMContentLoaded", () => {
-            const urlParams = new URLSearchParams(window.location.search);
-            const loginError = document.getElementById('loginError');
+<script>
+    document.addEventListener('DOMContentLoaded', () => {
+        const urlParams = new URLSearchParams(window.location.search);
+        const loginError = document.getElementById('loginError');
 
-            // Xử lý hiển thị lỗi từ Spring Security (nếu có tham số ?error trên URL)
-            if (urlParams.has('error')) {
-                loginError.style.display = 'block';
-                loginError.textContent = 'Số điện thoại hoặc mật khẩu không chính xác!';
-            }
-
-            const registerModal = document.getElementById('registerModal');
-            const btnOpen = document.getElementById('openRegisterModal');
-            const btnClose = document.getElementById('closeRegisterModal');
-            const registerForm = document.getElementById('registerForm');
-
-            // Logic đóng/mở Modal
-            const toggleModal = (show) => {
-                registerModal.style.display = show ? 'flex' : 'none';
-                if (!show) registerForm.reset();
-            };
-
-            btnOpen.addEventListener('click', () => toggleModal(true));
-            btnClose.addEventListener('click', () => toggleModal(false));
-
-            registerModal.addEventListener('click', (e) => {
-                if (e.target === registerModal) toggleModal(false);
-            });
-
-        });
-    </script>
+        if (urlParams.has('error')) {
+            loginError.style.display = 'block';
+            loginError.textContent = 'Số điện thoại hoặc mật khẩu không chính xác!';
+        }
+    });
+</script>
 </body>
-
 </html>

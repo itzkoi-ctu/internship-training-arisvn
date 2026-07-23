@@ -39,4 +39,9 @@ public interface PetMapper {
     List<CustomerPetResponse> findCustomerPetsWithStatus(Long ownerId);
 
     Boolean existsByOwnerIdAndName(@Param("ownerId") Long ownerId, @Param("name") String name, @Param("type") String type);
+
+    Boolean existsByOwnerIdAndNameExcludingId(@Param("ownerId") Long ownerId,
+                                              @Param("name") String name,
+                                              @Param("type") String type,
+                                              @Param("excludeId") Long excludeId);
 }

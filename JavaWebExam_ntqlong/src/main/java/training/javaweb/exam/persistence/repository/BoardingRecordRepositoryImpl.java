@@ -46,12 +46,12 @@ public class BoardingRecordRepositoryImpl implements BoardingRecordsRepository {
     }
 
     @Override
-    public int countBoardingRecords(String status, String keyword, LocalDate fromDate, LocalDate toDate) {
-        return boardingRecordMapper.countBoardingRecords(status, keyword, fromDate, toDate);
+    public int countBoardingRecords(String status, String keyword, String type, Long ownerId, LocalDate fromDate, LocalDate toDate) {
+        return boardingRecordMapper.countBoardingRecords(status, keyword, type, ownerId, fromDate, toDate);
     }
 
     @Override
-    public List<BoardingRecord> searchBoardingRecords(String status, String keyword, LocalDate fromDate, LocalDate toDate, int limit, int offset) {
-        return boardingRecordMapper.searchBoardingRecords(status, keyword, fromDate, toDate, limit, offset);
+    public List<BoardingRecord> searchBoardingRecords(String status, String keyword, String type, Long ownerId, LocalDate fromDate, LocalDate toDate, int limit, int offset) {
+        return boardingRecordMapper.searchBoardingRecords(status, keyword, type, ownerId, fromDate, toDate, limit, offset);
     }
 }

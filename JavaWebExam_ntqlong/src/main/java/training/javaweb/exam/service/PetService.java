@@ -25,36 +25,32 @@ import training.javaweb.exam.security.CustomUserDetail;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.NoSuchElementException;
+import java.util.Optional;
 import java.util.stream.Collectors;
-
 
 @Service
 public class PetService implements IPetService {
-
     private static final Logger log = LoggerFactory.getLogger(PetService.class);
+
     @Autowired
     private PetRepository petRepository;
     @Autowired
     private OwnerRepository ownerRepository;
-
     @Autowired
     private BoardingRecordsRepository boardingRecordsRepository;
-
     @Autowired
     private UserRepository userRepository;
-
 
     @Override
     @Transactional
     public PetResponse createPet(PetRequest request) {
         Owner owner = ownerRepository.findById(request.getOwnerId())
-                .orElseThrow(() -> new NoSuchElementException("Không tìm thấy owner có id " + request.getOwnerId()));
-        if (petRepository.existsByOwnerIdAndName(request.getOwnerId(), request.getName(), request.getType())) {
-            throw new IllegalStateException("Chủ nuôi đã có thú cưng này trên hệ thống");
-        }
+                .orElseThrow(() -> new NoSuchElementException("Khong tim thay owner co id " + request.getOwnerId()));
+
+        validateDuplicatePet(owner.getId(), request.getName(), request.getType(), null);
 
         Pet pet = new Pet();
-        pet.setName(request.getName());
+        pet.setName(normalizePetName(request.getName()));
         pet.setType(request.getType());
         pet.setBreed(request.getBreed());
         pet.setAge(request.getAge());
@@ -65,64 +61,49 @@ public class PetService implements IPetService {
         return mapToResponse(pet);
     }
 
-    private PetResponse mapToResponse(Pet pet) {
-        PetResponse petResponse = new PetResponse();
-        petResponse.setId(pet.getId());
-        petResponse.setName(pet.getName());
-        petResponse.setType(pet.getType());
-        petResponse.setBreed(pet.getBreed());
-        petResponse.setAge(pet.getAge());
-        petResponse.setWeight(pet.getWeight());
-        petResponse.setImageUrl(pet.getImageUrl());
-        petResponse.setOwnerId(pet.getOwnerId());
-        petResponse.setOwnerName(pet.getOwnerName());
-        return petResponse;
-    }
-
     @Override
     public PageResponse<PetResponse> findAllPets(String petName, String type, Long ownerId, String sortBy, String sortDir, int page, int size) {
         int offset = (page - 1) * size;
         int totalElements = petRepository.countAll(petName, type, ownerId);
         List<PetResponse> items = new ArrayList<>();
+
         if (totalElements > 0) {
             items = petRepository.findAll(petName, type, ownerId, sortBy, sortDir, size, offset).stream()
                     .map(this::mapToResponse)
                     .collect(Collectors.toList());
         }
+
         int totalPages = (int) Math.ceil((double) totalElements / size);
         return new PageResponse<>(items, page, totalPages, totalElements, size);
     }
 
     @Override
     public PetDetailResponse findById(Long id) {
-        log.info("===SV=" + id);
-        Pet pet = petRepository.findById(id)
-                .orElseThrow(() -> new NoSuchElementException("Không tìm thấy thú cưng"));
+        log.info("Find pet detail {}", id);
 
-        log.info("====" + pet.getName());
+        Pet pet = petRepository.findById(id)
+                .orElseThrow(() -> new NoSuchElementException("Khong tim thay thu cung"));
+
         Owner owner = ownerRepository.findById(pet.getOwnerId())
-                .orElseThrow(() -> new NoSuchElementException("Dữ liệu lỗi, không tìm thấy chủ nuôi"));
+                .orElseThrow(() -> new NoSuchElementException("Du lieu loi, khong tim thay chu nuoi"));
 
         OwnerResponse ownerResponse = new OwnerResponse(owner.getId(), owner.getName(), owner.getPhone(), owner.getEmail(), owner.getAddress());
-
         return new PetDetailResponse(pet.getId(), pet.getName(), pet.getType(), pet.getAge(), pet.getWeight(), pet.getImageUrl(), ownerResponse);
-
     }
 
     @Override
     public PetResponse update(Long id, PetRequest request) {
         Pet pet = petRepository.findById(id)
-                .orElseThrow(() -> new NoSuchElementException("Không tìm thây thú cưng"));
-        if (request.getOwnerId() != null) {
-            Owner owner = ownerRepository.findById(request.getOwnerId())
-                    .orElseThrow(() -> new NoSuchElementException("Không tìm thấy chủ nuôi"));
-            pet.setOwnerId(owner.getId());
-        }
-        if (petRepository.existsByOwnerIdAndName(request.getOwnerId(), request.getName(), request.getType())) {
-            throw new IllegalStateException("Chủ nuôi đã có thú cưng này trên hệ thống");
-        }
+                .orElseThrow(() -> new NoSuchElementException("Khong tim thay thu cung"));
 
-        pet.setName(request.getName());
+        Long ownerId = request.getOwnerId() != null ? request.getOwnerId() : pet.getOwnerId();
+        Owner owner = ownerRepository.findById(ownerId)
+                .orElseThrow(() -> new NoSuchElementException("Khong tim thay chu nuoi"));
+
+        validateDuplicatePet(owner.getId(), request.getName(), request.getType(), pet.getId());
+
+        pet.setOwnerId(owner.getId());
+        pet.setName(normalizePetName(request.getName()));
         pet.setType(request.getType());
         pet.setBreed(request.getBreed());
         pet.setAge(request.getAge());
@@ -137,11 +118,8 @@ public class PetService implements IPetService {
     @Transactional
     public void deleteById(Long id) {
         Pet pet = petRepository.findById(id)
-                .orElseThrow(() -> new NoSuchElementException("Không tìm thấy thú cưng"));
+                .orElseThrow(() -> new NoSuchElementException("Không tìm thấy thú cưng."));
 
-        if (boardingRecordsRepository.existsByPetIdAndStatus(id, RecordStatus.BOARDING.name())) {
-            throw new IllegalStateException("Không thể xóa. Thú cưng đang được gửi tại trung tâm.");
-        }
 
         petRepository.deleteById(pet.getId());
     }
@@ -149,8 +127,9 @@ public class PetService implements IPetService {
     @Override
     public List<PetResponse> filterByType(String type) {
         if (type == null) {
-            throw new IllegalArgumentException("Type must not be null");
+            throw new IllegalArgumentException("Loại thú cưng không được để trống");
         }
+
         return petRepository.findByType(type).stream()
                 .map(this::mapToResponse)
                 .collect(Collectors.toList());
@@ -167,17 +146,46 @@ public class PetService implements IPetService {
     @Override
     public List<CustomerPetResponse> findCustomerPetsWithStatus(Authentication authentication) {
         CustomUserDetail customUserDetail = (CustomUserDetail) authentication.getPrincipal();
-        Long userId = null;
-        if (customUserDetail != null) {
-            userId = customUserDetail.getId();
-        }
+        Long userId = customUserDetail != null ? customUserDetail.getId() : null;
 
         User user = userRepository.findById(userId)
                 .orElseThrow(() -> new NoSuchElementException("Không tồn tại người dùng"));
-        if (user.getOwnerId() != null) {
-            return petRepository.findCustomerPetWithStatus(user.getOwnerId());
-        } else {
-            throw new IllegalStateException("Tài khoản hiện tại không gán với chủ nuôi nào");
+
+        if (user.getOwnerId() == null) {
+            throw new IllegalStateException("Tài khoản không gắn với chủ nuôi nào");
         }
+
+        return petRepository.findCustomerPetWithStatus(user.getOwnerId());
+    }
+
+    private PetResponse mapToResponse(Pet pet) {
+        PetResponse petResponse = new PetResponse();
+        petResponse.setId(pet.getId());
+        petResponse.setName(pet.getName());
+        petResponse.setType(pet.getType());
+        petResponse.setBreed(pet.getBreed());
+        petResponse.setAge(pet.getAge());
+        petResponse.setWeight(pet.getWeight());
+        petResponse.setImageUrl(pet.getImageUrl());
+        petResponse.setOwnerId(pet.getOwnerId());
+        petResponse.setOwnerName(pet.getOwnerName());
+        return petResponse;
+    }
+
+    private void validateDuplicatePet(Long ownerId, String name, String type, Long currentPetId) {
+        String normalizedName = normalizePetName(name);
+        boolean duplicated = Boolean.TRUE.equals(
+                Optional.ofNullable(currentPetId)
+                        .map(id -> petRepository.existsByOwnerIdAndNameExcludingId(ownerId, normalizedName, type, id))
+                        .orElseGet(() -> petRepository.existsByOwnerIdAndName(ownerId, normalizedName, type))
+        );
+
+        if (duplicated) {
+            throw new IllegalStateException("Chủ nuôi đã có thú cưng cùng tên và cùng loại trên hệ thống");
+        }
+    }
+
+    private String normalizePetName(String name) {
+        return name == null ? null : name.trim();
     }
 }

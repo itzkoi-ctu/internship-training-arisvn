@@ -153,6 +153,54 @@ function daysBetween(startDate, endDate) {
     return Math.max(1, Math.round((end - start) / msPerDay));
 }
 
+function calculateBoardingFees(record, actualCheckoutDate) {
+    const checkIn = toDate(record && record.checkInDate);
+    const expected = toDate(record && record.expectedCheckOutDate);
+    const actual = toDate(actualCheckoutDate);
+    const pricePerDay = asNumber(record && record.pricePerDay, 0);
+
+    if (!checkIn || !expected || !actual) {
+        return {
+            baseFee: 0,
+            lateFee: 0,
+            discountFee: 0,
+            totalFee: 0,
+            actualDays: 0,
+            expectedDays: 0,
+            lateDays: 0,
+            isLate: false
+        };
+    }
+
+    const expectedDays = Math.max(1, Math.round((expected - checkIn) / (24 * 60 * 60 * 1000)));
+    const actualDays = Math.max(1, Math.round((actual - checkIn) / (24 * 60 * 60 * 1000)));
+    const isLate = actual > expected;
+    const lateDays = isLate ? Math.max(0, Math.round((actual - expected) / (24 * 60 * 60 * 1000))) : 0;
+    const baseFee = (isLate ? actualDays : expectedDays) * pricePerDay;
+    const lateFee = lateDays > 0 ? Math.round(lateDays * pricePerDay * 0.2) : 0;
+    const subTotal = baseFee + lateFee;
+    let discountRate = 0;
+
+    if (actualDays >= 14) {
+        discountRate = 0.1;
+    } else if (actualDays >= 7) {
+        discountRate = 0.05;
+    }
+
+    const discountFee = isLate ? 0 : Math.round(subTotal * discountRate);
+
+    return {
+        baseFee,
+        lateFee,
+        discountFee,
+        totalFee: Math.max(0, subTotal - discountFee),
+        actualDays,
+        expectedDays,
+        lateDays,
+        isLate
+    };
+}
+
 window.AdminUtils = {
     qs,
     qsAll,
@@ -173,5 +221,6 @@ window.AdminUtils = {
     normalizeBoardingFilter,
     getVisiblePages,
     asNumber,
-    daysBetween
+    daysBetween,
+    calculateBoardingFees
 };

@@ -20,11 +20,13 @@ public interface BoardingRecordsRepository {
 
     List<BoardingRecord> findByOwnerIdAndStatus(Long ownerId, String status);
 
-    int countBoardingRecords(String status, String keyword, LocalDate fromDate, LocalDate toDate);
+    int countBoardingRecords(String status, String keyword, String type, Long ownerId, LocalDate fromDate, LocalDate toDate);
 
     List<BoardingRecord> searchBoardingRecords(
             String status,
             String keyword,
+            String type,
+            Long ownerId,
             LocalDate fromDate,
             LocalDate toDate,
             int limit,

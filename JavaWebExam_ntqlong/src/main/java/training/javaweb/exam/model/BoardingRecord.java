@@ -16,6 +16,7 @@ public class BoardingRecord {
     private Long baseFee;
     private Long totalFee;
     private Long lateFee;
+    private Long discountFee;
     private String status;
     private String notes;
     private LocalDate createdAt;
@@ -99,6 +100,14 @@ public class BoardingRecord {
 
     public void setLateFee(Long lateFee) {
         this.lateFee = lateFee;
+    }
+
+    public Long getDiscountFee() {
+        return discountFee;
+    }
+
+    public void setDiscountFee(Long discountFee) {
+        this.discountFee = discountFee;
     }
 
     public String getStatus() {

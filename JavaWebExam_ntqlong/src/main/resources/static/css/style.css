@@ -58,15 +58,14 @@
     --ease: cubic-bezier(0.4, 0, 0.2, 1);
 }
 
-/* =========================================================
+/* 
    Reset & Base
-   ========================================================= */
+    */
 * {
     box-sizing: border-box;
 }
 
-html,
-body {
+html, body {
     height: 100%;
 }
 
@@ -80,14 +79,7 @@ body {
     -webkit-font-smoothing: antialiased;
 }
 
-h1,
-h2,
-h3,
-h4,
-p,
-dl,
-dd,
-figure {
+h1, h2, h3, h4, p, dl, dd, figure {
     margin: 0;
 }
 
@@ -96,9 +88,7 @@ button {
     cursor: pointer;
 }
 
-input,
-select,
-textarea {
+input, select, textarea {
     font-family: inherit;
     font-size: inherit;
     color: inherit;
@@ -144,22 +134,18 @@ a {
 }
 
 @media (prefers-reduced-motion: reduce) {
-
-    *,
-    *::before,
-    *::after {
+    *, *::before, *::after {
         animation-duration: 0.001ms !important;
         transition-duration: 0.001ms !important;
     }
 }
 
-/* =========================================================
+/* 
    App Layout
-   ========================================================= */
+    */
 .app {
     display: flex;
     min-height: 100vh;
-    justify-content: center;
 }
 
 /* --- Sidebar --- */
@@ -284,8 +270,11 @@ a {
     justify-content: space-between;
     padding: 12px 16px;
     background: linear-gradient(135deg, #4b5563 0%, #374151 55%, #1f2937 100%);
-    position: sticky;
+    position: fixed;
     top: 0;
+    left: 0;
+    right: 0;
+    width: 100%;
     z-index: 30;
 }
 
@@ -340,11 +329,15 @@ a {
     flex: 1;
     margin-left: var(--sidebar-w);
     padding: 32px 40px 60px;
-    max-width: 1440px;
+    min-width: 0;
 }
+
 
 .page {
     display: none;
+    max-width: 1440px;
+    margin-left: auto;
+    margin-right: auto;
 }
 
 .page.is-active {
@@ -357,16 +350,15 @@ a {
         opacity: 0;
         transform: translateY(6px);
     }
-
     to {
         opacity: 1;
         transform: translateY(0);
     }
 }
 
-/* =========================================================
+/* 
    Page Header / Tabs / Toolbar
-   ========================================================= */
+    */
 .page-header {
     display: flex;
     align-items: flex-start;
@@ -516,9 +508,9 @@ a {
     outline: none;
 }
 
-/* =========================================================
+/* 
    Buttons
-   ========================================================= */
+    */
 .btn {
     display: inline-flex;
     align-items: center;
@@ -567,9 +559,9 @@ a {
     box-shadow: var(--shadow-md);
 }
 
-/* =========================================================
+/* 
    Stat cards
-   ========================================================= */
+    */
 .stat-grid {
     display: grid;
     grid-template-columns: repeat(5, 1fr);
@@ -579,6 +571,11 @@ a {
 
 .stat-grid--4 {
     grid-template-columns: repeat(4, 1fr);
+}
+
+.stat-grid--3 {
+    grid-template-columns: repeat(3, 1fr);
+    max-width: 720px;
 }
 
 .stat-card {
@@ -685,9 +682,9 @@ a {
     font-weight: 600;
 }
 
-/* =========================================================
+/* 
    Panels / Dashboard grid
-   ========================================================= */
+    */
 .dash-grid {
     display: grid;
     grid-template-columns: 1.7fr 1fr;
@@ -770,11 +767,12 @@ a {
     box-shadow: var(--shadow-sm);
 }
 
-/* =========================================================
+/* 
    Tables
-   ========================================================= */
+    */
 .table-wrap {
     overflow-x: auto;
+    -webkit-overflow-scrolling: touch;
 }
 
 .table {
@@ -896,9 +894,9 @@ a {
     color: var(--text-400);
 }
 
-/* =========================================================
+/* 
    Tags — "thẻ đeo" (tag-hole) signature
-   ========================================================= */
+    */
 .tag {
     position: relative;
     display: inline-flex;
@@ -949,9 +947,9 @@ a {
     color: var(--slate-600);
 }
 
-/* =========================================================
+/* 
    Icon buttons
-   ========================================================= */
+    */
 .icon-btn {
     width: 32px;
     height: 32px;
@@ -986,19 +984,20 @@ a {
     color: var(--sage-600);
 }
 
-/* =========================================================
+/* 
    Pagination
-   ========================================================= */
+    */
 .pagination {
     display: flex;
     align-items: center;
     gap: 6px;
     padding-top: 16px;
     justify-content: center;
+    flex-wrap: wrap;
+    row-gap: 8px;
 }
 
-.page-btn,
-.page-num {
+.page-btn, .page-num {
     width: 30px;
     height: 30px;
     display: inline-flex;
@@ -1013,8 +1012,7 @@ a {
     transition: background var(--dur) var(--ease), color var(--dur) var(--ease), border-color var(--dur) var(--ease);
 }
 
-.page-btn:hover:not(:disabled),
-.page-num:hover {
+.page-btn:hover:not(:disabled), .page-num:hover {
     background: var(--paper);
     border-color: var(--line-300);
     color: var(--ink-900);
@@ -1037,7 +1035,9 @@ a {
     color: var(--text-400);
 }
 
-
+/* 
+   Bar chart (thuần CSS, không thư viện)
+    */
 .bar-chart-bars {
     display: flex;
     align-items: flex-end;
@@ -1080,9 +1080,9 @@ a {
     color: var(--text-400);
 }
 
-/* =========================================================
+/* 
    Distribution list (progress bars)
-   ========================================================= */
+    */
 .dist-list {
     display: flex;
     flex-direction: column;
@@ -1134,9 +1134,9 @@ a {
     margin-left: 3px;
 }
 
-/* =========================================================
+/* 
    Modal
-   ========================================================= */
+    */
 .modal-overlay {
     position: fixed;
     inset: 0;
@@ -1160,7 +1160,6 @@ a {
     from {
         opacity: 0;
     }
-
     to {
         opacity: 1;
     }
@@ -1187,7 +1186,6 @@ a {
         opacity: 0;
         transform: translateY(10px) scale(0.98);
     }
-
     to {
         opacity: 1;
         transform: translateY(0) scale(1);
@@ -1346,9 +1344,9 @@ a {
     margin-bottom: 4px;
 }
 
-/* =========================================================
+/* 
    Forms
-   ========================================================= */
+    */
 .form-grid {
     display: grid;
     grid-template-columns: 1fr 1fr;
@@ -1392,16 +1390,13 @@ a {
     font-family: inherit;
 }
 
-.field input:focus,
-.field select:focus,
-.field textarea:focus {
+.field input:focus, .field select:focus, .field textarea:focus {
     outline: none;
     border-color: var(--teal-500);
     box-shadow: 0 0 0 3px rgba(47, 88, 80, 0.12);
 }
 
-.field input.is-invalid,
-.field select.is-invalid {
+.field input.is-invalid, .field select.is-invalid {
     border-color: var(--brick-600);
 }
 
@@ -1437,9 +1432,9 @@ a {
     cursor: pointer;
 }
 
-/* =========================================================
+/* 
    Toast
-   ========================================================= */
+    */
 .toast-stack {
     position: fixed;
     bottom: 24px;
@@ -1474,7 +1469,6 @@ a {
         opacity: 0;
         transform: translateX(16px);
     }
-
     to {
         opacity: 1;
         transform: translateX(0);
@@ -1521,6 +1515,9 @@ a {
     color: #fff;
 }
 
+/* 
+   Trạng thái rỗng / chỉ báo sắp xếp cột (còn thiếu từ bản trước)
+    */
 .empty-row {
     text-align: center;
     padding: 36px 16px !important;
@@ -1541,7 +1538,9 @@ a {
     transform: rotate(180deg);
 }
 
-
+/* 
+   Customer portal — thẻ "Đang gửi", ghi chú chăm sóc
+    */
 .boarding-card {
     background: var(--surface);
     border: 1px solid var(--line-200);
@@ -1686,9 +1685,9 @@ a {
     height: 12px;
 }
 
-/* =========================================================
+/* 
    Responsive
-   ========================================================= */
+    */
 @media (max-width: 1080px) {
     .stat-grid {
         grid-template-columns: repeat(3, 1fr);
@@ -1714,17 +1713,58 @@ a {
 
     .main {
         margin-left: 0;
-        padding: 20px 16px 48px;
+        padding: 84px 16px 48px;
     }
 
+    /* Sidebar mobile mở ra thành drawer có NHÃN chữ, không chỉ icon trơ trọi:
+       .nav-tooltip vốn chỉ hiện khi :hover, mà thiết bị chạm không có hover,
+       nên icon-only sẽ không ai đọc được nghĩa nếu giữ nguyên kiểu desktop. */
     .sidebar.is-open {
         display: flex;
+        width: 224px;
+        align-items: stretch;
+        padding: 20px 14px;
         z-index: 60;
         box-shadow: var(--shadow-lg);
     }
 
-    .stat-grid,
-    .stat-grid--4 {
+    .sidebar.is-open .sidebar-brand {
+        align-self: flex-start;
+        margin-left: 4px;
+    }
+
+    .sidebar.is-open .sidebar-nav {
+        gap: 4px;
+    }
+
+    .sidebar.is-open .nav-btn {
+        width: 100%;
+        height: auto;
+        justify-content: flex-start;
+        gap: 12px;
+        padding: 11px 12px;
+    }
+
+    .sidebar.is-open .nav-tooltip {
+        position: static;
+        opacity: 1;
+        pointer-events: auto;
+        transform: none;
+        background: transparent;
+        box-shadow: none;
+        padding: 0;
+        color: inherit;
+        font-size: 13.5px;
+        font-weight: 700;
+        white-space: normal;
+    }
+
+    .sidebar.is-open .sidebar-avatar {
+        align-self: flex-start;
+        margin: 4px 0 0 4px;
+    }
+
+    .stat-grid, .stat-grid--4 {
         grid-template-columns: repeat(2, 1fr);
     }
 
@@ -1735,6 +1775,95 @@ a {
     .detail-row {
         grid-template-columns: 92px 1fr;
     }
+
+    .date-field, .date-field input[type="date"] {
+        width: 100%;
+    }
+}
+
+
+@media (max-width: 680px) {
+    .table-wrap {
+        overflow-x: visible;
+    }
+
+    .table {
+        min-width: 0;
+    }
+
+    .table thead {
+        display: none;
+    }
+
+    .table, .table tbody, .table tr, .table td {
+        display: block;
+        width: 100%;
+    }
+
+    .table tbody tr {
+        border: 1px solid var(--line-200);
+        border-radius: var(--radius-md);
+        margin-bottom: 10px;
+        padding: 2px 14px;
+        background: var(--surface);
+    }
+
+    .table tbody tr:hover {
+        background: var(--surface);
+    }
+
+    .table tbody td {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 14px;
+        padding: 10px 0;
+        border-bottom: 1px solid var(--line-200);
+        text-align: right;
+    }
+
+    .table tbody tr td:last-child {
+        border-bottom: none;
+    }
+
+    .table td::before {
+        content: attr(data-label);
+        flex-shrink: 0;
+        text-align: left;
+        font-size: 11px;
+        font-weight: 700;
+        text-transform: uppercase;
+        letter-spacing: 0.04em;
+        color: var(--text-400);
+    }
+
+    /* Cột # không cần thiết trong card (mỗi card đã tự tách biệt 1 dòng) */
+    .table td.col-index {
+        display: none;
+    }
+
+    /* Cột thao tác: không cần nhãn, nút bấm nằm sát phải */
+    .table td.col-actions {
+        justify-content: flex-end;
+    }
+
+    .table td.col-actions::before {
+        content: none;
+    }
+
+    .panel--flush .table tbody {
+        padding: 16px 20px 4px;
+    }
+
+    .panel--flush .table thead th:first-child,
+    .panel--flush .table tbody td:first-child {
+        padding-left: 0;
+    }
+
+    .panel--flush .table thead th:last-child,
+    .panel--flush .table tbody td:last-child {
+        padding-right: 0;
+    }
 }
 
 @media (max-width: 560px) {
@@ -1742,18 +1871,26 @@ a {
         font-size: 22px;
     }
 
-    .stat-grid,
-    .stat-grid--4 {
+    .stat-grid, .stat-grid--4 {
         grid-template-columns: 1fr 1fr;
+    }
+
+    .stat-grid--3 {
+        grid-template-columns: 1fr;
+        max-width: none;
     }
 
     .stat-value {
         font-size: 20px;
     }
 
+    .modal-overlay {
+        padding: 14px;
+    }
+
     .modal {
         max-width: 100%;
-        margin: 0 8px;
+        margin: 0;
     }
 
     .search-box {
@@ -1762,5 +1899,28 @@ a {
 
     .dist-list li {
         grid-template-columns: 62px 1fr 48px;
+    }
+
+    .toolbar {
+        justify-content: flex-start;
+    }
+
+    .toolbar .search-box, .toolbar .date-field {
+        width: 100%;
+    }
+
+    .toast-stack {
+        left: 16px;
+        right: 16px;
+        bottom: 16px;
+        max-width: none;
+    }
+
+    .boarding-card {
+        padding: 18px;
+    }
+
+    .boarding-card-head {
+        align-items: flex-start;
     }
 }

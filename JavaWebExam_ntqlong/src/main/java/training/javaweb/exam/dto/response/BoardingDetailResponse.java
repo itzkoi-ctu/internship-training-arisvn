@@ -12,12 +12,13 @@ public class BoardingDetailResponse {
     private Long baseFee;
     private Long totalFee;
     private Long lateFee;
+    private Long discountFee;
     private String status;
     private String notes;
     PetDetailResponse pet;
     List<CareNoteResponse> careNotes;
 
-    public BoardingDetailResponse(Long id, LocalDate checkInDate, LocalDate expectedCheckOutDate, LocalDate actualCheckOut, Long pricePerDay, Long baseFee, Long totalFee, Long lateFee, String status, String notes, PetDetailResponse pet, List<CareNoteResponse> careNotes) {
+    public BoardingDetailResponse(Long id, LocalDate checkInDate, LocalDate expectedCheckOutDate, LocalDate actualCheckOut, Long pricePerDay, Long baseFee, Long totalFee, Long lateFee, Long discountFee, String status, String notes, PetDetailResponse pet, List<CareNoteResponse> careNotes) {
         this.id = id;
         this.checkInDate = checkInDate;
         this.expectedCheckOutDate = expectedCheckOutDate;
@@ -26,6 +27,7 @@ public class BoardingDetailResponse {
         this.baseFee = baseFee;
         this.totalFee = totalFee;
         this.lateFee = lateFee;
+        this.discountFee = discountFee;
         this.status = status;
         this.notes = notes;
         this.pet = pet;
@@ -102,6 +104,14 @@ public class BoardingDetailResponse {
 
     public void setLateFee(Long lateFee) {
         this.lateFee = lateFee;
+    }
+
+    public Long getDiscountFee() {
+        return discountFee;
+    }
+
+    public void setDiscountFee(Long discountFee) {
+        this.discountFee = discountFee;
     }
 
     public String getStatus() {

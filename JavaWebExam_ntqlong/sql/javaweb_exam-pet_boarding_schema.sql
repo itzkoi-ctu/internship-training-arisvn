@@ -49,6 +49,7 @@ CREATE TABLE boarding_records (
     actual_check_out DATE,
     base_fee         BIGINT,
     late_fee         BIGINT      DEFAULT 0,
+    discount_fee     BIGINT      DEFAULT 0,
     total_fee        BIGINT,
     status           VARCHAR(20) NOT NULL DEFAULT 'BOARDING', -- BOARDING | RETURNED
     notes            TEXT,
@@ -201,11 +202,13 @@ INSERT INTO users (id, username, password, role, owner_id) VALUES
 -- Thêm cột vào bảng boarding_records
 ALTER TABLE boarding_records 
 ADD COLUMN expected_check_out_date DATE AFTER check_in_date,
-ADD COLUMN price_per_day BIGINT AFTER expected_check_out_date;
+ADD COLUMN price_per_day BIGINT AFTER expected_check_out_date,
+ADD COLUMN discount_fee BIGINT DEFAULT 0 AFTER late_fee;
 
 UPDATE boarding_records 
 SET expected_check_out_date = COALESCE(actual_check_out, DATE_ADD(check_in_date, INTERVAL 7 DAY)),
-    price_per_day = 150000
+    price_per_day = 150000,
+    discount_fee = 0
 WHERE id > 0;
 
 ALTER TABLE boarding_records 

@@ -4,6 +4,7 @@ public class CustomerBoardingRecordResponse extends BoardingRecordResponse {
     private Long daysBoardedSoFar;
     private Long remainingDays;
     private Long estimatedTotalCost;
+    private Long discountFee;
 
     public Long getDaysBoardedSoFar() {
         return daysBoardedSoFar;
@@ -27,5 +28,13 @@ public class CustomerBoardingRecordResponse extends BoardingRecordResponse {
 
     public void setEstimatedTotalCost(Long estimatedTotalCost) {
         this.estimatedTotalCost = estimatedTotalCost;
+    }
+
+    public Long getDiscountFee() {
+        return discountFee;
+    }
+
+    public void setDiscountFee(Long discountFee) {
+        this.discountFee = discountFee;
     }
 }

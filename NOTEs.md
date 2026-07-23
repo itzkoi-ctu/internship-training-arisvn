@@ -65,6 +65,27 @@ Dùng soft delete cho owner và pet
 - **Cách giải quyết:** Chọn dùng deleted_at.
 - **Commit:** `[Day 07] refs #27889 - [Training][Nguyen Tran Quang Long] Spring Boot Change root package. Update soft delete for Owner and Pet using deleted_at, user using enabled field. Update constraint in createPet and updatePet (between owner and pet). Update API getCustomerBoardingRecord. Add estimateTotalCost, remainingDays and daysBoardedSoFar.`
 - **Ref mục Quyết định thiết kế (nếu có):** 2.4
+
+### Day 8 - 23/07
+
+- **Đã làm:** 
+1. Sửa lại công thức tính phí checkout: 
+- Nếu trả đúng hạn hoặc trả sớm thì `baseFee = expectedDays x pricePerday`.
+- Nếu trả trễ thì `baseFee = actualDays x pricePerDay`. `lateFee` vẫn tính 20% trên số ngày trễ.
+- `discountFee` được bổ sung để thể hiện mức giá theo số ngày gửi: nếu trả sớm hoặc đúng hẹn thì được discount (đủ điều kiện discount). Còn nếu trả trễ thì không được discount.
+2. Mở rộng API tìm kiếm records cho admin: Lọc kết hợp `status`, `type`, `from/to`, `ownerId`.
+3. Cập nhật giao diện admin:
+- Thêm filter records theo type của thú cưng.
+- Hiển thị discountFee cho admin trong chi tiết modal phiếu gửi.
+4. Cập nhật giao diện customer:
+- Tab "Phiếu đang gửi": thêm số ngày đã gửi tính đến hiện tại, số ngày còn lại đến ngày dự kiến trả, chi phí tạm tính.
+
+- **Khó khăn:**: 
+1. Logic phí trước đó bị tách rời ở nhiều nơi, nên nếu chỉ sửa một chỗ thì rất dễ lệch giữa backend, preview trên UI và data trả về từ API.
+2. Một số luồng frontend cũ đang gọi preview cũ, nên phải giữ tương thích rồi mới chuyển dần sang hàm mới.
+- **Cách giải quyết:**: Ưu tiên backend làm nguồn sự thật cho nghiệp vụ tính phí, sau đó mới đồng bộ helper frontend để preview khớp với backend.
+- **Commit:** `[Day 08] refs #27889 - [Training][Nguyen Tran Quang Long] Spring Boot Change the logic to calculate checkout refer the change of requirement. Add advance search for Boarding Record (admin). Update and responsive for UI.`
+- **Ref mục Quyết định thiết kế (nếu có):** 2.5
 ---
 
 ## 2. Quyết định thiết kế
@@ -93,8 +114,13 @@ Dùng soft delete cho owner và pet
 - **Vấn đề:**: Việc hard delete gây conflict dữ liệu vì database có nhiều quan hệ liên quan đến owner và pet.
 - **Quyết định của tôi:**  Thêm deleted_at vào 2 tables là pets và owners đánh dấu record có bị xóa chưa, khi nào.
 - **Lý do chọn:** Tránh lỗi dữ liệu và phục vụ recovery nếu cần.
+### 2.5. Bổ sung field để tính discount
 
+- **Vấn đề:**: Bổ sung dữ liệu cho records sau khi thêm logic giảm giá.
+- **Quyết định của tôi:**  Bổ sung field `discountFee` vào DB và response để API trả về đầy đủ dữ liệu phí.
+- **Lý do chọn:** Mỗi record sau khi đã tính total thì sẽ có mức discount khác nhau phụ thuộc vào số ngày gửi nên phải lưu lại field này.
 ---
 
-## 3. Ghi chu ky thuat khac
+## 3. Ghi chú kỹ thuật khác
 
+- 23/07: Preview Checkout Modal chưa tính được linh hoạt theo số ngày gửi, trang Phiếu gửi của admin chưa lọc được theo ownerId.

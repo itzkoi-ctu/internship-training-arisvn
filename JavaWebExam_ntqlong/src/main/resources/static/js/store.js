@@ -46,6 +46,8 @@
                 totalElements: 0,
                 keyword: '',
                 status: 'all',
+                type: 'all',
+                ownerId: null,
                 fromDate: '',
                 toDate: '',
                 selectedRecordId: null,
@@ -126,6 +128,8 @@
                     pageSize: state.boarding.pageSize,
                     keyword: state.boarding.keyword,
                     status: state.boarding.status,
+                    type: state.boarding.type,
+                    ownerId: state.boarding.ownerId,
                     fromDate: state.boarding.fromDate,
                     toDate: state.boarding.toDate
                 },
@@ -184,6 +188,10 @@
         state.boarding.pageSize = saved.boarding && saved.boarding.pageSize || state.boarding.pageSize;
         state.boarding.keyword = saved.boarding && saved.boarding.keyword || state.boarding.keyword;
         state.boarding.status = saved.boarding && saved.boarding.status || state.boarding.status;
+        state.boarding.type = saved.boarding && saved.boarding.type || state.boarding.type;
+        state.boarding.ownerId = saved.boarding && Object.prototype.hasOwnProperty.call(saved.boarding, 'ownerId')
+            ? saved.boarding.ownerId
+            : state.boarding.ownerId;
         state.boarding.fromDate = saved.boarding && saved.boarding.fromDate || state.boarding.fromDate;
         state.boarding.toDate = saved.boarding && saved.boarding.toDate || state.boarding.toDate;
 
@@ -314,6 +322,18 @@
 
     function setBoardingStatus(status) {
         state.boarding.status = status || 'all';
+        state.boarding.page = 1;
+        persistState();
+    }
+
+    function setBoardingType(type) {
+        state.boarding.type = type || 'all';
+        state.boarding.page = 1;
+        persistState();
+    }
+
+    function setBoardingOwner(ownerId) {
+        state.boarding.ownerId = ownerId || null;
         state.boarding.page = 1;
         persistState();
     }
@@ -614,6 +634,8 @@
         var pageData = await AdminApi.get(AdminApi.withQuery('/boardings/admin/search', {
             status: AdminUtils.normalizeBoardingFilter(state.boarding.status),
             keyword: state.boarding.keyword.trim(),
+            type: state.boarding.type !== 'all' ? state.boarding.type : '',
+            ownerId: state.boarding.ownerId || '',
             fromDate: state.boarding.fromDate,
             toDate: state.boarding.toDate,
             page: requestedPage,
@@ -874,8 +896,7 @@
             throw failedTask.reason;
         }
 
-        // Tải trước ghi chú chăm sóc cho các phiếu đang gửi (thường chỉ 1-2 phiếu)
-        // để hiển thị đúng số lượng ngay lần render đầu, không phải đợi click mới biết.
+
         var activePrefetch = getCustomerActiveBoardings().map(function prefetch(record) {
             return loadCustomerCareNotes(record.id);
         });
@@ -920,6 +941,8 @@
         clearPetOwnerFilter: clearPetOwnerFilter,
         setBoardingKeyword: setBoardingKeyword,
         setBoardingStatus: setBoardingStatus,
+        setBoardingType: setBoardingType,
+        setBoardingOwner: setBoardingOwner,
         setBoardingDates: setBoardingDates,
         setBoardingPage: setBoardingPage,
         setDashboardRecentFilter: setDashboardRecentFilter,
@@ -955,5 +978,4 @@
         findCustomerBoardingById: findCustomerBoardingById
     };
 }(window));
-
 

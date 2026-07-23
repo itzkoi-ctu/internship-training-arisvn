@@ -154,7 +154,18 @@
     </select>
     <select id="existsByOwnerIdAndName" resultType="java.lang.Boolean">
         SELECT COUNT(1) from pets
-        WHERE owner_id = #{ownerId} AND name = #{name} AND type = #{type}
+        WHERE owner_id = #{ownerId}
+        AND deleted_at IS NULL
+        AND LOWER(TRIM(name)) = LOWER(TRIM(#{name}))
+        AND type = #{type}
+    </select>
+    <select id="existsByOwnerIdAndNameExcludingId" resultType="java.lang.Boolean">
+        SELECT COUNT(1) from pets
+        WHERE owner_id = #{ownerId}
+        AND deleted_at IS NULL
+        AND LOWER(TRIM(name)) = LOWER(TRIM(#{name}))
+        AND type = #{type}
+        AND id &lt;&gt; #{excludeId}
     </select>
 
 </mapper>

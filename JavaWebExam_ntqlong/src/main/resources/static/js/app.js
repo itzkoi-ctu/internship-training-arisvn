@@ -844,6 +844,20 @@
             Utils.qs('#boardingSearchInput').addEventListener('input', debouncedBoardingSearch);
         }
 
+        if (Utils.qs('#boardingTypeFilter')) {
+            Utils.qs('#boardingTypeFilter').addEventListener('change', function onTypeChange(event) {
+                Store.setBoardingType(event.target.value);
+                refreshBoardingTable();
+            });
+        }
+
+        if (Utils.qs('#boardingOwnerFilter')) {
+            Utils.qs('#boardingOwnerFilter').addEventListener('change', function onOwnerFilterChange(event) {
+                Store.setBoardingOwner(event.target.value ? toInteger(event.target.value) : null);
+                refreshBoardingTable();
+            });
+        }
+
         if (Utils.qs('#myPetsSearchInput')) {
             Utils.qs('#myPetsSearchInput').addEventListener('input', debouncedCustomerPetSearch);
         }
@@ -915,7 +929,7 @@
                 var record = Store.findBoardingRecordById(recordId);
 
                 if (record) {
-                    UI.updateReturnFeePreview(record, event.target.value);
+                    UI.updateReturnFeePreviewV2(record, event.target.value);
                 }
             });
         }

@@ -40,6 +40,7 @@
         dom.ownerAccountPasswordField = Utils.qs('#ownerAccountPasswordField');
         dom.ownerAccountCheckboxLabel = Utils.qs('#modal-owner-form .checkbox-label span');
         dom.petFormOwner = Utils.qs('#petFormOwner');
+
         dom.petFormStatus = Utils.qs('#petFormStatus');
         dom.petFormImageUrl = Utils.qs('#petFormImageUrl');
         dom.boardingFormPet = Utils.qs('#boardingFormPet');
@@ -52,6 +53,8 @@
         dom.myPetsTableBody = Utils.qs('#myPetsTableBody');
         dom.currentBoardingList = Utils.qs('#currentBoardingList');
         dom.historyTableBody = Utils.qs('#historyTableBody');
+
+        dom.boardingOwnerFilter = Utils.qs('#boardingOwnerFilter')
     }
 
     function ensureRuntimeScaffold() {
@@ -224,6 +227,7 @@
             '            <div class="detail-row"><dt>Tra thuc te</dt><dd id="boardingDetailActual">-</dd></div>',
             '            <div class="detail-row"><dt>Base fee</dt><dd id="boardingDetailBaseFee">-</dd></div>',
             '            <div class="detail-row"><dt>Late fee</dt><dd id="boardingDetailLateFee">-</dd></div>',
+            '            <div class="detail-row"><dt>Discount fee</dt><dd id="boardingDetailDiscountFee">-</dd></div>',
             '            <div class="detail-row"><dt>Total fee</dt><dd id="boardingDetailTotalFee">-</dd></div>',
             '            <div class="detail-row"><dt>Ghi chu phieu</dt><dd id="boardingDetailNotesText">-</dd></div>',
             '        </dl>',
@@ -261,6 +265,14 @@
 
         if (dom.boardingSearchInput) {
             dom.boardingSearchInput.value = state.boarding.keyword;
+        }
+
+        if (dom.boardingTypeFilter) {
+            dom.boardingTypeFilter.value = state.boarding.type;
+        }
+
+        if (dom.boardingOwnerFilter) {
+            dom.boardingOwnerFilter.value = state.boarding.ownerId == null ? '' : String(state.boarding.ownerId);
         }
 
         if (dom.boardingDateFrom) {
@@ -488,7 +500,7 @@
         }
 
         if (!items.length) {
-            dom.dashboardRecentBody.innerHTML = '<tr><td colspan="6" class="mono">Chua co phi eu gui nao.</td></tr>';
+            dom.dashboardRecentBody.innerHTML = '<tr><td colspan="6" class="mono">Chưa có phiếu gửi nào.</td></tr>';
             return;
         }
 
@@ -498,12 +510,12 @@
 
             return [
                 '<tr>',
-                '    <td>', buildPetCell(record.petName, record.status === 'RETURNED' ? 'Da hoan tat' : 'Dang duoc cham soc', inferPetType(record.petId)), '</td>',
-                '    <td>', Utils.escapeHtml(record.ownerName || '-'), '</td>',
-                '    <td class="mono">', Utils.formatDate(record.checkInDate), '</td>',
-                '    <td><span class="', statusMeta.className, '">', statusMeta.label, '</span></td>',
-                '    <td class="mono">', feeText, '</td>',
-                '    <td class="col-actions">', buildActionButton('view-boarding', record.id, 'Xem chi tiet', 'i-eye'), '</td>',
+                '    <td data-label="Thú cưng">', buildPetCell(record.petName, record.status === 'RETURNED' ? 'Đã hoàn tất' : 'Đang được chăm sóc', inferPetType(record.petId)), '</td>',
+                '    <td data-label="Chủ nuôi">', Utils.escapeHtml(record.ownerName || '-'), '</td>',
+                '    <td class="mono" data-label="Check-in">', Utils.formatDate(record.checkInDate), '</td>',
+                '    <td data-label="Trạng thái"><span class="', statusMeta.className, '">', statusMeta.label, '</span></td>',
+                '    <td class="mono" data-label="Phí">', feeText, '</td>',
+                '    <td class="col-actions">', buildActionButton('view-boarding', record.id, 'Xem chi tiết', 'i-eye'), '</td>',
                 '</tr>'
             ].join('');
         }).join('');
@@ -520,7 +532,7 @@
         }
 
         if (!pageData.items.length) {
-            dom.ownersTableBody.innerHTML = '<tr><td colspan="7" class="mono">Khong tim thay chu nuoi phu hop.</td></tr>';
+            dom.ownersTableBody.innerHTML = '<tr><td colspan="7" class="mono">Không tìm thấy chủ nuôi phù hợp.</td></tr>';
         } else {
             dom.ownersTableBody.innerHTML = pageData.items.map(function mapOwner(owner, index) {
                 var accountMeta = Utils.getAccountMeta(Boolean(owner.hasAccount));
@@ -530,15 +542,15 @@
                 return [
                     '<tr>',
                     '    <td class="col-index mono">', rowIndex, '</td>',
-                    '    <td><strong>', Utils.escapeHtml(owner.name || '-'), '</strong></td>',
-                    '    <td class="mono">', Utils.escapeHtml(owner.phone || '-'), '</td>',
-                    '    <td>', Utils.escapeHtml(owner.email || '-'), '</td>',
-                    '    <td><span class="pet-count"><svg class="icon icon-sm"><use href="#i-paw" /></svg>', petCount, '</span></td>',
-                    '    <td><span class="', accountMeta.className, '">', accountMeta.label, '</span></td>',
+                    '    <td data-label="Họ tên"><strong>', Utils.escapeHtml(owner.name || '-'), '</strong></td>',
+                    '    <td class="mono" data-label="Điện thoại">', Utils.escapeHtml(owner.phone || '-'), '</td>',
+                    '    <td data-label="Email">', Utils.escapeHtml(owner.email || '-'), '</td>',
+                    '    <td data-label="Thú cưng"><span class="pet-count"><svg class="icon icon-sm"><use href="#i-paw" /></svg>', petCount, '</span></td>',
+                    '    <td data-label="Tài khoản"><span class="', accountMeta.className, '">', accountMeta.label, '</span></td>',
                     '    <td class="col-actions">',
-                    buildActionButton('view-owner', owner.id, 'Xem chi tiet', 'i-eye'),
-                    buildActionButton('edit-owner', owner.id, 'Chinh sua', 'i-edit'),
-                    buildActionButton('delete-owner', owner.id, 'Xoa', 'i-trash', 'icon-btn--danger'),
+                    buildActionButton('view-owner', owner.id, 'Xem chi tiết', 'i-eye'),
+                    buildActionButton('edit-owner', owner.id, 'Chỉnh sửa', 'i-edit'),
+                    buildActionButton('delete-owner', owner.id, 'Xóa', 'i-trash', 'icon-btn--danger'),
                     '    </td>',
                     '</tr>'
                 ].join('');
@@ -574,13 +586,13 @@
                 return [
                     '<tr>',
                     '    <td class="col-index mono">', rowIndex, '</td>',
-                    '    <td>', buildPetCell(pet.name, '', pet.type, pet.imageUrl), '</td>',
-                    '    <td><span class="tag tag--type">', Utils.escapeHtml(pet.type || '-'), '</span></td>',
-                    '    <td>', Utils.escapeHtml(pet.breed || '-'), '</td>',
-                    '    <td class="mono">', pet.age != null ? Utils.escapeHtml(String(pet.age)) + ' tuổi' : '-', '</td>',
-                    '    <td class="mono">', pet.weight != null ? Utils.escapeHtml(String(pet.weight)) + ' kg' : '-', '</td>',
-                    '    <td>', Utils.escapeHtml(pet.ownerName || '-'), '</td>',
-                    '    <td><span class="', statusMeta.className, '">', statusMeta.label, '</span></td>',
+                    '    <td data-label="Thú cưng">', buildPetCell(pet.name, '', pet.type, pet.imageUrl), '</td>',
+                    '    <td data-label="Loại"><span class="tag tag--type">', Utils.escapeHtml(pet.type || '-'), '</span></td>',
+                    '    <td data-label="Giống">', Utils.escapeHtml(pet.breed || '-'), '</td>',
+                    '    <td class="mono" data-label="Tuổi">', pet.age != null ? Utils.escapeHtml(String(pet.age)) + ' tuổi' : '-', '</td>',
+                    '    <td class="mono" data-label="Cân nặng">', pet.weight != null ? Utils.escapeHtml(String(pet.weight)) + ' kg' : '-', '</td>',
+                    '    <td data-label="Chủ nuôi">', Utils.escapeHtml(pet.ownerName || '-'), '</td>',
+                    '    <td data-label="Trạng thái"><span class="', statusMeta.className, '">', statusMeta.label, '</span></td>',
                     '    <td class="col-actions">',
                     buildActionButton('edit-pet', pet.id, 'Chỉnh sửa', 'i-edit'),
                     buildActionButton('delete-pet', pet.id, 'Xóa', 'i-trash', 'icon-btn--danger'),
@@ -614,7 +626,7 @@
         }
 
         if (!state.items.length) {
-            dom.boardingTableBody.innerHTML = '<tr><td colspan="8" class="mono">Khong co du lieu phi eu gui.</td></tr>';
+            dom.boardingTableBody.innerHTML = '<tr><td colspan="8" class="mono">Không có dữ liệu phiếu gửi.</td></tr>';
         } else {
             dom.boardingTableBody.innerHTML = state.items.map(function mapRecord(record, index) {
                 var rowIndex = (state.page - 1) * state.pageSize + index + 1;
@@ -623,16 +635,16 @@
                 return [
                     '<tr>',
                     '    <td class="col-index mono">', rowIndex, '</td>',
-                    '    <td>', buildPetCell(record.petName, inferPetType(record.petId), inferPetType(record.petId)), '</td>',
-                    '    <td>', Utils.escapeHtml(record.ownerName || '-'), '</td>',
-                    '    <td class="mono">', Utils.formatDate(record.checkInDate), '</td>',
-                    '    <td class="mono">', Utils.formatDate(record.actualCheckOut), '</td>',
-                    '    <td class="mono">', Utils.formatCurrency(record.totalFee), '</td>',
-                    '    <td><span class="', statusMeta.className, '">', statusMeta.label, '</span></td>',
+                    '    <td data-label="Thú cưng">', buildPetCell(record.petName, inferPetType(record.petId), inferPetType(record.petId)), '</td>',
+                    '    <td data-label="Chủ nuôi">', Utils.escapeHtml(record.ownerName || '-'), '</td>',
+                    '    <td class="mono" data-label="Check-in">', Utils.formatDate(record.checkInDate), '</td>',
+                    '    <td class="mono" data-label="Thực tế trả">', Utils.formatDate(record.actualCheckOut), '</td>',
+                    '    <td class="mono" data-label="Tổng phí">', Utils.formatCurrency(record.totalFee), '</td>',
+                    '    <td data-label="Trạng thái"><span class="', statusMeta.className, '">', statusMeta.label, '</span></td>',
                     '    <td class="col-actions">',
-                    buildActionButton('view-boarding', record.id, 'Xem chi tiet', 'i-eye'),
+                    buildActionButton('view-boarding', record.id, 'Xem chi tiết', 'i-eye'),
                     record.status === 'BOARDING'
-                        ? buildActionButton('return-boarding', record.id, 'Tra thu cung', 'i-check-circle', 'icon-btn--success')
+                        ? buildActionButton('return-boarding', record.id, 'Trả thú cưng', 'i-check-circle', 'icon-btn--success')
                         : '',
                     '    </td>',
                     '</tr>'
@@ -822,6 +834,11 @@
             var selected = String(selectedOwnerId || '') === String(owner.id) ? ' selected' : '';
             return '<option value="' + owner.id + '"' + selected + '>' + Utils.escapeHtml(owner.name + ' - ' + (owner.phone || '')) + '</option>';
         })).join('');
+
+        if (!dom.boardingOwnerFilter) {
+            var selected = String(selectedOwnerId || '') === String(owner.id) ? ' selected' : '';
+            return '<option value="' + owner.id + '"' + selected + '>' + Utils.escapeHtml(owner.name + ' - ' + (owner.phone || '')) + '</option>';
+        }
     }
 
     function renderReturnModal(record) {
@@ -830,7 +847,27 @@
         setInputValue('#returnPetRecordId', record.id);
         updateText('#returnPetSummary', (record.petName || '-') + ' - ' + (record.ownerName || '-'));
         setInputValue('#returnPetDate', defaultDate);
-        updateReturnFeePreview(record, defaultDate);
+        updateReturnFeePreviewV2(record, defaultDate);
+    }
+
+    function updateReturnFeePreviewV2(record, actualDate) {
+        var feePreview = Utils.calculateBoardingFees(record, actualDate);
+
+        if (dom.returnPetFee) {
+            dom.returnPetFee.value = feePreview.totalFee || 0;
+            dom.returnPetFee.placeholder = 'He thong se tinh khi xac nhan';
+            dom.returnPetFee.title = 'Don gia/ngay: ' + Utils.formatCurrency(record && record.pricePerDay);
+        }
+
+        if (dom.lateFee) {
+            dom.lateFee.value = feePreview.lateFee || 0;
+            dom.lateFee.placeholder = 'He thong se tinh khi xac nhan';
+        }
+
+        if (dom.discountFee) {
+            dom.discountFee.value = feePreview.discountFee || 0;
+            dom.discountFee.placeholder = '0';
+        }
     }
 
     function updateReturnFeePreview(record, actualDate) {
@@ -865,6 +902,7 @@
         updateText('#boardingDetailActual', Utils.formatDate(detail && detail.actualCheckOut));
         updateText('#boardingDetailBaseFee', Utils.formatCurrency(detail && detail.baseFee));
         updateText('#boardingDetailLateFee', Utils.formatCurrency(detail && detail.lateFee));
+        updateText('#boardingDetailDiscountFee', Utils.formatCurrency(detail && detail.discountFee));
         updateText('#boardingDetailTotalFee', Utils.formatCurrency(detail && detail.totalFee));
         updateText('#boardingDetailNotesText', detail && detail.notes || '-');
         updateText('#boardingDetailNoteCount', Utils.formatNumber(careNotes.length, '0'));
@@ -953,7 +991,7 @@
         }, 0);
     }
 
-    /* 
+    /*
        CUSTOMER — render
      */
 
@@ -985,7 +1023,7 @@
         }
 
         if (!pets.length) {
-            dom.myPetsTableBody.innerHTML = '<tr><td colspan="8" class="mono">Khong tim thay thu cung phu hop.</td></tr>';
+            dom.myPetsTableBody.innerHTML = '<tr><td colspan="8" class="mono">Không tìm thấy thú cưng phù hợp.</td></tr>';
             return;
         }
 
@@ -995,13 +1033,13 @@
             return [
                 '<tr>',
                 '    <td class="col-index mono">', index + 1, '</td>',
-                '    <td>', buildPetCell(pet.name, '', pet.type, pet.imageUrl), '</td>',
-                '    <td><span class="tag tag--type">', Utils.escapeHtml(pet.type || '-'), '</span></td>',
-                '    <td>', Utils.escapeHtml(pet.breed || '-'), '</td>',
-                '    <td class="mono">', pet.age != null ? Utils.escapeHtml(String(pet.age)) + ' tuoi' : '-', '</td>',
-                '    <td class="mono">', pet.weight != null ? Utils.escapeHtml(String(pet.weight)) + ' kg' : '-', '</td>',
-                '    <td><span class="', statusMeta.className, '">', statusMeta.label, '</span></td>',
-                '    <td class="col-actions">', buildActionButton('view-pet', pet.id, 'Xem chi tiet', 'i-eye'), '</td>',
+                '    <td data-label="Thú cưng">', buildPetCell(pet.name, '', pet.type, pet.imageUrl), '</td>',
+                '    <td data-label="Loại"><span class="tag tag--type">', Utils.escapeHtml(pet.type || '-'), '</span></td>',
+                '    <td data-label="Giống">', Utils.escapeHtml(pet.breed || '-'), '</td>',
+                '    <td class="mono" data-label="Tuổi">', pet.age != null ? Utils.escapeHtml(String(pet.age)) + ' tuổi' : '-', '</td>',
+                '    <td class="mono" data-label="Cân nặng">', pet.weight != null ? Utils.escapeHtml(String(pet.weight)) + ' kg' : '-', '</td>',
+                '    <td data-label="Trạng thái"><span class="', statusMeta.className, '">', statusMeta.label, '</span></td>',
+                '    <td class="col-actions">', buildActionButton('view-pet', pet.id, 'Xem chi tiết', 'i-eye'), '</td>',
                 '</tr>'
             ].join('');
         }).join('');
@@ -1065,7 +1103,7 @@
         }
 
         if (!records.length) {
-            dom.historyTableBody.innerHTML = '<tr><td colspan="8" class="mono">Chua co lich su gui nao.</td></tr>';
+            dom.historyTableBody.innerHTML = '<tr><td colspan="8" class="mono">Chưa có lịch sử gửi nào.</td></tr>';
             return;
         }
 
@@ -1077,13 +1115,13 @@
             return [
                 '<tr>',
                 '    <td class="col-index mono">', index + 1, '</td>',
-                '    <td>', buildPetCell(record.petName, '', pet ? pet.type : ''), '</td>',
-                '    <td class="mono">', Utils.formatDate(record.checkInDate), '</td>',
-                '    <td class="mono">', Utils.formatDate(record.actualCheckOut), '</td>',
-                '    <td class="mono">', days != null ? days + ' ngay' : '-', '</td>',
-                '    <td class="mono">', Utils.formatCurrency(record.totalFee), '</td>',
-                '    <td class="mono">', lateFee > 0 ? '+' + Utils.formatCurrency(lateFee) : '-', '</td>',
-                '    <td class="col-actions">', buildActionButton('view-boarding-detail', record.id, 'Xem chi tiet', 'i-eye'), '</td>',
+                '    <td data-label="Thú cưng">', buildPetCell(record.petName, '', pet ? pet.type : ''), '</td>',
+                '    <td class="mono" data-label="Check-in">', Utils.formatDate(record.checkInDate), '</td>',
+                '    <td class="mono" data-label="Ngày trả">', Utils.formatDate(record.actualCheckOut), '</td>',
+                '    <td class="mono" data-label="Số ngày">', days != null ? days + ' ngày' : '-', '</td>',
+                '    <td class="mono" data-label="Tổng phí">', Utils.formatCurrency(record.totalFee), '</td>',
+                '    <td class="mono" data-label="Phụ thu trễ">', lateFee > 0 ? '+' + Utils.formatCurrency(lateFee) : '-', '</td>',
+                '    <td class="col-actions">', buildActionButton('view-boarding-detail', record.id, 'Xem chi tiết', 'i-eye'), '</td>',
                 '</tr>'
             ].join('');
         }).join('');
