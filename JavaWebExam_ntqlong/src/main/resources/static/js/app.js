@@ -17,6 +17,8 @@
         return Number.parseInt(value, 10);
     }
 
+    var returnPreviewRequestSeq = 0;
+
     function validateEmail(email) {
         if (isBlank(email)) {
             return true;
@@ -308,6 +310,35 @@
 
         UI.renderReturnModal(record);
         UI.openModal('modal-return-pet');
+        refreshReturnPreview(record.id, Utils.qs('#returnPetDate').value);
+    }
+
+    async function refreshReturnPreview(recordId, actualCheckoutDate) {
+        var requestSeq = ++returnPreviewRequestSeq;
+
+        if (!recordId || isBlank(actualCheckoutDate)) {
+            UI.clearReturnPreview();
+            return;
+        }
+
+        UI.setReturnPreviewLoading();
+
+        try {
+            var preview = await Store.previewCheckoutBoarding(recordId, actualCheckoutDate);
+
+            if (requestSeq !== returnPreviewRequestSeq) {
+                return;
+            }
+
+            UI.renderReturnPreview(preview);
+        } catch (error) {
+            if (requestSeq !== returnPreviewRequestSeq) {
+                return;
+            }
+
+            UI.clearReturnPreview();
+            UI.showToast(error.message || 'Khong the tai preview checkout.', 'error');
+        }
     }
 
     async function openBoardingDetail(recordId) {
@@ -349,8 +380,11 @@
     function promptDelete(target) {
         Store.state.ui.deleteTarget = target;
         UI.renderDeleteConfirm({
+            id: target && target.id ? target.id : null,
+            type: target && target.type ? target.type : null,
             message: target && target.message ? target.message : 'Ban co chac chan muon xoa du lieu nay?'
         });
+
         UI.openModal('modal-confirm-delete');
     }
 
@@ -361,7 +395,6 @@
             UI.closeModal();
             return;
         }
-
         if (target.type === 'owner') {
             await Store.deleteOwner(target.id);
             await reloadData({
@@ -542,29 +575,44 @@
     }
 
     async function refreshOwnersSearch() {
+        UI.setLoadingState('owners', true);
+        UI.renderOwners();
+
         try {
             await Store.loadOwnersPage();
-            UI.renderOwners();
         } catch (error) {
             UI.showToast(error.message || 'Khong the tim chu nuoi.', 'error');
+        } finally {
+            UI.setLoadingState('owners', false);
+            UI.renderOwners();
         }
     }
 
     async function refreshPetsTable() {
+        UI.setLoadingState('pets', true);
+        UI.renderPets();
+
         try {
             await Store.loadPetsPage();
-            UI.renderPets();
         } catch (error) {
             UI.showToast(error.message || 'Khong the tai danh sach thu cung.', 'error');
+        } finally {
+            UI.setLoadingState('pets', false);
+            UI.renderPets();
         }
     }
 
     async function refreshBoardingTable() {
+        UI.setLoadingState('boarding', true);
+        UI.renderBoarding();
+
         try {
             await Store.loadBoardingPage();
-            UI.renderBoarding();
         } catch (error) {
             UI.showToast(error.message || 'Khong the tai danh sach phieu gui.', 'error');
+        } finally {
+            UI.setLoadingState('boarding', false);
+            UI.renderBoarding();
         }
     }
 
@@ -579,7 +627,7 @@
 
     function handleNavigation(pageName) {
         if (isCustomerContext()) {
-            Store.setActivePage(pageName);
+            Store.setCustomerActivePage(pageName);
             UI.renderNavigation();
             UI.closeSidebar();
             return;
@@ -603,7 +651,6 @@
         var actionButton = event.target.closest('[data-action]');
 
         if (navButton) {
-            console.log(navButton.dataset.page)
             handleNavigation(navButton.dataset.page);
             return;
         }
@@ -618,10 +665,10 @@
             return;
         }
 
-        if (event.target.id === 'modalOverlay') {
-            UI.closeModal();
-            return;
-        }
+        // if (event.target.id === 'modalOverlay') {
+        //     UI.closeModal();
+        //     return;
+        // }
 
         if (petTypeButton) {
             if (isCustomerContext()) {
@@ -640,6 +687,51 @@
         if (boardingStatusButton) {
             Store.setBoardingStatus(boardingStatusButton.dataset.status);
             UI.renderSegmentedFilters();
+            refreshBoardingTable();
+            return;
+        }
+
+        if (actionButton && actionButton.dataset.action === 'clear-owner-search') {
+            Store.setOwnerSearch('');
+            if (Utils.qs('#ownerSearchInput')) {
+                Utils.qs('#ownerSearchInput').value = '';
+            }
+            refreshOwnersSearch();
+            return;
+        }
+
+        if (actionButton && actionButton.dataset.action === 'clear-pet-search') {
+            Store.setPetSearch('');
+            Store.setPetType('all');
+            Store.clearPetOwnerFilter();
+            if (Utils.qs('#petSearchInput')) {
+                Utils.qs('#petSearchInput').value = '';
+            }
+            refreshPetsTable();
+            return;
+        }
+
+        if (actionButton && actionButton.dataset.action === 'clear-boarding-filters') {
+            Store.setBoardingKeyword('');
+            Store.setBoardingStatus('all');
+            Store.setBoardingType('all');
+            Store.setBoardingOwner(null);
+            Store.setBoardingDates('', '');
+            if (Utils.qs('#boardingSearchInput')) {
+                Utils.qs('#boardingSearchInput').value = '';
+            }
+            if (Utils.qs('#boardingTypeFilter')) {
+                Utils.qs('#boardingTypeFilter').value = 'all';
+            }
+            if (Utils.qs('#boardingOwnerFilter')) {
+                Utils.qs('#boardingOwnerFilter').value = '';
+            }
+            if (Utils.qs('#boardingDateFrom')) {
+                Utils.qs('#boardingDateFrom').value = '';
+            }
+            if (Utils.qs('#boardingDateTo')) {
+                Utils.qs('#boardingDateTo').value = '';
+            }
             refreshBoardingTable();
             return;
         }
@@ -820,9 +912,31 @@
         document.addEventListener('click', handleDocumentClick);
 
         document.addEventListener('keydown', function onKeydown(event) {
+            var targetNode = event.target && typeof event.target.closest === 'function' ? event.target : null;
+
             if (event.key === 'Escape') {
                 UI.closeModal();
                 UI.closeSidebar();
+                return;
+            }
+
+            if (event.key === 'Enter' && Store.state.ui.activeModal) {
+                var activeModal = Utils.qs('#' + Store.state.ui.activeModal);
+                var activeForm = activeModal ? Utils.qs('form', activeModal) : null;
+
+                if (activeForm && targetNode && !targetNode.closest('textarea') && !targetNode.closest('button')) {
+                    event.preventDefault();
+
+                    if (typeof activeForm.requestSubmit === 'function') {
+                        activeForm.requestSubmit();
+                    } else {
+                        var submitButton = Utils.qs('button[type="submit"]', activeForm);
+
+                        if (submitButton) {
+                            submitButton.click();
+                        }
+                    }
+                }
             }
         });
 
@@ -929,7 +1043,7 @@
                 var record = Store.findBoardingRecordById(recordId);
 
                 if (record) {
-                    UI.updateReturnFeePreviewV2(record, event.target.value);
+                    refreshReturnPreview(record.id, event.target.value);
                 }
             });
         }
@@ -958,6 +1072,13 @@
         var customerContext = isCustomerContext();
 
         try {
+            if (!customerContext) {
+                UI.setLoadingState('owners', true);
+                UI.setLoadingState('pets', true);
+                UI.setLoadingState('boarding', true);
+                UI.renderAll();
+            }
+
             if (customerContext) {
                 await Store.bootstrapCustomer();
             } else {
@@ -965,6 +1086,10 @@
             }
         } catch (error) {
             UI.showToast(error.message || 'Co loi khi tai du lieu ban dau.', 'error');
+        } finally {
+            UI.setLoadingState('owners', false);
+            UI.setLoadingState('pets', false);
+            UI.setLoadingState('boarding', false);
         }
 
         if (customerContext) {

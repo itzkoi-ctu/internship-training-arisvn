@@ -66,6 +66,10 @@
             AND br.status = #{status}
         </if>
         ORDER BY br.created_at DESC
+        <if test="limit != null and limit &gt; 0">
+            LIMIT #{limit}
+        </if>
+        OFFSET #{offset}
     </select>
     <select id="searchBoardingRecords" resultType="training.javaweb.exam.model.BoardingRecord">
         SELECT
@@ -80,6 +84,9 @@
         <include refid="boardingsSearchCondition"/>
         ORDER BY br.created_at DESC
         LIMIT #{limit} OFFSET #{offset}
+    </select>
+    <select id="findByPetId" resultType="training.javaweb.exam.model.BoardingRecord">
+        SELECT
     </select>
 
     <sql id="boardingsSearchCondition">

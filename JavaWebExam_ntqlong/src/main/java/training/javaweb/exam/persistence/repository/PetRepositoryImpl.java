@@ -74,4 +74,9 @@ public class PetRepositoryImpl implements PetRepository {
     public Boolean existsByOwnerIdAndNameExcludingId(Long ownerId, String name, String type, Long excludeId) {
         return petMapper.existsByOwnerIdAndNameExcludingId(ownerId, name, type, excludeId);
     }
+
+    @Override
+    public void deleteByOwnerId(Long id) {
+        petMapper.deleteByOwnerId(id);
+    }
 }

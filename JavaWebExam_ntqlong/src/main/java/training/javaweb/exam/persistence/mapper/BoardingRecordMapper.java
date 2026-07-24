@@ -20,7 +20,7 @@ public interface BoardingRecordMapper {
 
     boolean existsByPetIdAndStatus(@Param("petId") Long petId, @Param("status") String status);
 
-    List<BoardingRecord> findByOwnerIdAndStatus(@Param("ownerId") Long ownerId, @Param("status") String status);
+    List<BoardingRecord> findByOwnerIdAndStatus(@Param("ownerId") Long ownerId, @Param("status") String status, @Param("limit") int limit, @Param("offset") int offset);
 
     int countBoardingRecords(@Param("status") String status,
                              @Param("keyword") String keyword,
@@ -39,4 +39,6 @@ public interface BoardingRecordMapper {
             @Param("limit") int limit,
             @Param("offset") int offset
     );
+
+    Optional<BoardingRecord> findByPetId(Long id);
 }

@@ -93,10 +93,10 @@ async function request(endpoint, options = {}) {
         window.clearTimeout(timerId);
 
         if (error && error.name === 'AbortError') {
-            throw new Error('Yeu cau qua thoi gian cho phep.');
+            throw new Error('Yêu cầu quá thời gian cho phép.');
         }
 
-        throw new Error('Khong the ket noi toi may chu.');
+        throw new Error('Không thể kết nối tới máy chủ.');
     }
 
     window.clearTimeout(timerId);
@@ -104,11 +104,11 @@ async function request(endpoint, options = {}) {
 
     if (looksLikeLoginResponse(response, payload)) {
         redirectToLogin();
-        throw new Error('Phien dang nhap da het han.');
+        throw new Error('Phiên đăng nhập đã hết hạn.');
     }
 
     if (!response.ok) {
-        const httpError = new Error(extractMessage(payload, 'Yeu cau that bai.'));
+        const httpError = new Error(extractMessage(payload, 'Yêu cầu thất bại.'));
         httpError.status = response.status;
         httpError.payload = payload;
         throw httpError;

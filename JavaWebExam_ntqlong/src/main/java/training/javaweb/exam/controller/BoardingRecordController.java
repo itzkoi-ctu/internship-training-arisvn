@@ -37,6 +37,14 @@ public class BoardingRecordController {
         return ResponseEntity.ok(new ApiResponse<>(HttpStatus.OK.value(), "Lay thong tin phieu gui chi tiet thanh cong", boardingRecordsService.getBoardingDetail(id)));
     }
 
+    @GetMapping("/admin/{id}/checkout-preview")
+    public ResponseEntity<ApiResponse> previewCheckout(
+            @PathVariable Long id,
+            @RequestParam @DateTimeFormat(iso = DateTimeFormat.ISO.DATE) LocalDate actualCheckoutDate
+    ) {
+        return ResponseEntity.ok(new ApiResponse<>(HttpStatus.OK.value(), "Lay du lieu preview checkout thanh cong", boardingRecordsService.previewCheckout(id, actualCheckoutDate)));
+    }
+
     @PutMapping("/admin/{id}/checkout")
     public ResponseEntity<ApiResponse> checkoutRecord(
             @PathVariable Long id,
@@ -66,8 +74,11 @@ public class BoardingRecordController {
     @GetMapping("/customer/boarding")
     public ResponseEntity<ApiResponse> getCustomerBoardingHistory(
             Authentication authentication,
-            @RequestParam(required = false) String status
+            @RequestParam(required = false) String status,
+            @RequestParam(required = false, defaultValue = "1") Integer page,
+            @RequestParam(required = false, defaultValue = "10") Integer size
+
     ) {
-        return ResponseEntity.ok(new ApiResponse<>(HttpStatus.OK.value(), "Lay lich su phieu gui thanh cong", boardingRecordsService.getCustomerRecords(authentication, status)));
+        return ResponseEntity.ok(new ApiResponse<>(HttpStatus.OK.value(), "Lay lich su phieu gui thanh cong", boardingRecordsService.getCustomerRecords(authentication, status, page, size)));
     }
 }

@@ -4,12 +4,13 @@
     var AdminApi = window.AdminApi;
     var AdminUtils = window.AdminUtils || {};
 
-    var STORAGE_KEY = 'pawstay-admin-state';
+    var STORAGE_KEY = 'petstress-state';
     var CURRENT_YEAR = new Date().getFullYear();
 
     function createInitialState() {
         return {
             activePage: 'dashboard',
+            customerActivePage: 'my-pets',
             owners: {
                 items: [],
                 all: [],
@@ -93,6 +94,10 @@
 
     var state = createInitialState();
 
+    function isCustomerContext() {
+        return Boolean(window.location && window.location.pathname && window.location.pathname.indexOf('/customer') !== -1);
+    }
+
     function createEmptyOverview() {
         return {
             totalOwners: 0,
@@ -109,6 +114,7 @@
         try {
             window.localStorage.setItem(STORAGE_KEY, JSON.stringify({
                 activePage: state.activePage,
+                customerActivePage: state.customerActivePage,
                 owners: {
                     search: state.owners.search,
                     pageSize: state.owners.pageSize,
@@ -150,6 +156,7 @@
     function loadPersistedState() {
         var raw;
         var saved;
+        var customerContext = isCustomerContext();
 
         try {
             raw = window.localStorage.getItem(STORAGE_KEY);
@@ -169,7 +176,11 @@
             return state;
         }
 
-        state.activePage = saved.activePage || state.activePage;
+        if (!customerContext) {
+            state.activePage = saved.activePage || state.activePage;
+        }
+
+        state.customerActivePage = saved.customerActivePage || state.customerActivePage;
         state.owners.search = saved.owners && saved.owners.search || state.owners.search;
         state.owners.pageSize = saved.owners && saved.owners.pageSize || state.owners.pageSize;
         state.owners.sortBy = saved.owners && saved.owners.sortBy || state.owners.sortBy;
@@ -251,6 +262,12 @@
     function setActivePage(page) {
         state.activePage = page || 'dashboard';
         persistState();
+    }
+
+    function setCustomerActivePage(page) {
+        state.customerActivePage = page || 'my-pets';
+        persistState();
+
     }
 
     function setOwnerSearch(keyword) {
@@ -487,6 +504,7 @@
         }) || null;
     }
 
+
     async function loadOwnersPage() {
         var requestedPage = state.owners.page;
         var pageData = await AdminApi.get(AdminApi.withQuery('/owners/search/owner', {
@@ -562,6 +580,7 @@
     async function deleteOwner(ownerId) {
         await AdminApi.del('/owners/' + ownerId + '/owner');
     }
+
 
     async function loadPetsPage() {
         var requestedPage = state.pets.page;
@@ -704,6 +723,12 @@
         }));
     }
 
+    async function previewCheckoutBoarding(recordId, actualCheckoutDate) {
+        return AdminApi.get(AdminApi.withQuery('/boardings/admin/' + recordId + '/checkout-preview', {
+            actualCheckoutDate: actualCheckoutDate
+        }));
+    }
+
     async function createCareNote(payload) {
         var created = await AdminApi.post('/notes/admin', {
             boardingRecordId: payload.boardingRecordId,
@@ -781,11 +806,13 @@
         return state.customer.pets;
     }
 
-    async function loadCustomerBoarding() {
-        var records = await AdminApi.get('/boardings/customer/boarding');
-        state.customer.boarding.all = Array.isArray(records) ? records : [];
-        state.customer.boarding.loaded = true;
-        return state.customer.boarding.all;
+    async function loadCustomerBoarding(status, page, limit) {
+        var records = await AdminApi.get(AdminApi.withQuery('/boardings/customer/boarding', {
+            status: status || '',
+            page: page || '',
+            limit: limit || ''
+        }));
+        return Array.isArray(records.items) ? records.items : [];
     }
 
     async function loadCustomerCareNotes(recordId, forceReload) {
@@ -885,17 +912,25 @@
     async function bootstrapCustomer() {
         var tasks = await Promise.allSettled([
             loadCustomerPets(),
-            loadCustomerBoarding()
+            loadCustomerBoarding('BOARDING', null, 100),
+            loadCustomerBoarding('RETURNED', 1, 10)
         ]);
 
-        var failedTask = tasks.find(function findRejected(result) {
-            return result.status === 'rejected';
-        });
-
-        if (failedTask) {
-            throw failedTask.reason;
+        if (tasks[0].status === 'rejected') {
+            throw tasks[0].reason;
         }
 
+        if (tasks[1].status === 'rejected' || tasks[2].status === 'rejected') {
+            console.warn('Some customer boarding data could not be loaded.', tasks[1].status === 'rejected' ? tasks[1].reason : tasks[2].reason);
+        }
+
+        state.customer.boarding.all = []
+            .concat(tasks[1].status === 'fulfilled' ? tasks[1].value : [])
+            .concat(tasks[2].status === 'fulfilled' ? tasks[2].value : [])
+            .sort(function sortByCreatedAt(left, right) {
+                return new Date(right.createdAt || right.checkInDate || 0) - new Date(left.createdAt || left.checkInDate || 0);
+            });
+        state.customer.boarding.loaded = true;
 
         var activePrefetch = getCustomerActiveBoardings().map(function prefetch(record) {
             return loadCustomerCareNotes(record.id);
@@ -924,6 +959,7 @@
         loadBoardingSnapshot: loadBoardingSnapshot,
         loadBoardingDetail: loadBoardingDetail,
         createBoarding: createBoarding,
+        previewCheckoutBoarding: previewCheckoutBoarding,
         checkoutBoarding: checkoutBoarding,
         createCareNote: createCareNote,
         loadOverview: loadOverview,
@@ -975,7 +1011,7 @@
         getCustomerBoardingsByPet: getCustomerBoardingsByPet,
         getCustomerOverviewStats: getCustomerOverviewStats,
         findCustomerPetById: findCustomerPetById,
-        findCustomerBoardingById: findCustomerBoardingById
+        findCustomerBoardingById: findCustomerBoardingById,
+        setCustomerActivePage: setCustomerActivePage
     };
 }(window));
-

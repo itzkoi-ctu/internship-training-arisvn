@@ -7,12 +7,7 @@ import org.springframework.security.core.Authentication;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 import training.javaweb.exam.dto.request.BoardingRecordRequest;
-import training.javaweb.exam.dto.response.BoardingDetailResponse;
-import training.javaweb.exam.dto.response.BoardingRecordResponse;
-import training.javaweb.exam.dto.response.CareNoteResponse;
-import training.javaweb.exam.dto.response.CustomerBoardingRecordResponse;
-import training.javaweb.exam.dto.response.PageResponse;
-import training.javaweb.exam.dto.response.PetDetailResponse;
+import training.javaweb.exam.dto.response.*;
 import training.javaweb.exam.enums.RecordStatus;
 import training.javaweb.exam.model.BoardingRecord;
 import training.javaweb.exam.model.Pet;
@@ -77,7 +72,7 @@ public class BoardingRecordsService implements IBoardingRecordsService {
         BoardingRecord boardingRecord = boardingRecordsRepository.findById(id)
                 .orElseThrow(() -> new NoSuchElementException("Khong tim thay phieu gui"));
 
-        PetDetailResponse petDetail = petService.findById(boardingRecord.getPetId());
+
         List<CareNoteResponse> careNotes = careNoteService.findByBoardingRecordIdForAdmin(boardingRecord.getId());
 
         return new BoardingDetailResponse(
@@ -92,23 +87,33 @@ public class BoardingRecordsService implements IBoardingRecordsService {
                 boardingRecord.getDiscountFee(),
                 boardingRecord.getStatus(),
                 boardingRecord.getNotes(),
-                petDetail,
+                boardingRecord.getPetName(),
                 careNotes
         );
     }
 
     @Override
+    public CheckoutPreviewResponse previewCheckout(Long id, LocalDate actualCheckOutDate) {
+        BoardingRecord record = boardingRecordsRepository.findById(id)
+                .orElseThrow(() -> new NoSuchElementException("Khong tim thay phieu gui"));
+        validateCheckoutDate(record, actualCheckOutDate);
+
+        FeeBreakdown feeBreakdown = calculateFeeBreakdown(
+                record.getCheckInDate(),
+                record.getExpectedCheckOutDate(),
+                actualCheckOutDate,
+                record.getPricePerDay()
+        );
+
+        return buildCheckoutPreviewResponse(record, actualCheckOutDate, feeBreakdown);
+    }
+
+    @Override
+    @Transactional
     public BoardingRecordResponse checkout(Long id, LocalDate actualCheckOutDate) {
         BoardingRecord record = boardingRecordsRepository.findById(id)
-                .orElseThrow(() -> new NoSuchElementException("Không tìm thấy phiếu gửi"));
-
-        if (RecordStatus.RETURNED.name().equals(record.getStatus())) {
-            throw new IllegalStateException("Phiếu đã gửi đã được thanh toán và thú cưng đã trả");
-        }
-
-        if (actualCheckOutDate.isBefore(record.getCheckInDate())) {
-            throw new IllegalArgumentException("Ngày trả thực tế không thể trước ngày gửi");
-        }
+                .orElseThrow(() -> new NoSuchElementException("Khong tim thay phieu gui"));
+        validateCheckoutDate(record, actualCheckOutDate);
 
         FeeBreakdown feeBreakdown = calculateFeeBreakdown(
                 record.getCheckInDate(),
@@ -145,7 +150,8 @@ public class BoardingRecordsService implements IBoardingRecordsService {
     }
 
     @Override
-    public List<CustomerBoardingRecordResponse> getCustomerRecords(Authentication authentication, String status) {
+    public PageResponse<CustomerBoardingRecordResponse> getCustomerRecords(Authentication authentication, String status, Integer page, Integer size) {
+
         CustomUserDetail userDetail = (CustomUserDetail) authentication.getPrincipal();
         Long userId = userDetail != null ? userDetail.getId() : null;
 
@@ -156,13 +162,30 @@ public class BoardingRecordsService implements IBoardingRecordsService {
             throw new IllegalStateException("Tai khoan hien tai khong gan voi chu nuoi nao");
         }
 
+        int offset = (page - 1) * size;
 
-        return boardingRecordsRepository.findByOwnerIdAndStatus(user.getOwnerId(), status)
-                .stream()
-                .map(this::mapToActiveRecordResponse)
-                .collect(Collectors.toList());
+        int totalElements = boardingRecordsRepository.countBoardingRecords(status, null, null, user.getOwnerId(), null, null);
+        List<CustomerBoardingRecordResponse> items = new ArrayList<>();
+        if (totalElements > 0) {
+            items = boardingRecordsRepository.findByOwnerIdAndStatus(user.getOwnerId(), status, size, offset)
+                    .stream()
+                    .map(this::mapToActiveRecordResponse)
+                    .collect(Collectors.toList());
+        }
+        int totalPages = (int) Math.ceil((double) totalElements / size);
+
+        return new PageResponse<>(items, page, totalPages, totalElements, size);
+    }
 
 
+    private void validateCheckoutDate(BoardingRecord record, LocalDate actualCheckOutDate) {
+        if (RecordStatus.RETURNED.name().equals(record.getStatus())) {
+            throw new IllegalStateException("Phieu da duoc thanh toan va thu cung da tra");
+        }
+
+        if (actualCheckOutDate.isBefore(record.getCheckInDate())) {
+            throw new IllegalArgumentException("Ngay tra thuc te khong the truoc ngay gui");
+        }
     }
 
     private BoardingRecordResponse mapToResponse(BoardingRecord boardingRecord) {
@@ -223,6 +246,28 @@ public class BoardingRecordsService implements IBoardingRecordsService {
             response.setDiscountFee(estimatedFees.getDiscountFee());
         }
 
+        return response;
+    }
+
+    private CheckoutPreviewResponse buildCheckoutPreviewResponse(BoardingRecord record, LocalDate actualCheckOutDate, FeeBreakdown feeBreakdown) {
+        long expectedDays = getChargeableDays(record.getCheckInDate(), record.getExpectedCheckOutDate());
+        long actualDays = getChargeableDays(record.getCheckInDate(), actualCheckOutDate);
+        boolean isLate = actualCheckOutDate.isAfter(record.getExpectedCheckOutDate());
+        long lateDays = Math.max(0, ChronoUnit.DAYS.between(record.getExpectedCheckOutDate(), actualCheckOutDate));
+
+        CheckoutPreviewResponse response = new CheckoutPreviewResponse();
+        response.setBoardingRecordId(record.getId());
+        response.setCheckInDate(record.getCheckInDate());
+        response.setExpectedCheckOutDate(record.getExpectedCheckOutDate());
+        response.setActualCheckOutDate(actualCheckOutDate);
+        response.setBoardingDays(isLate ? actualDays : expectedDays);
+        response.setLateDays(lateDays);
+        response.setLate(isLate);
+        response.setPricePerDay(record.getPricePerDay());
+        response.setBaseFee(feeBreakdown.getBaseFee());
+        response.setLateFee(feeBreakdown.getLateFee());
+        response.setDiscountFee(feeBreakdown.getDiscountFee());
+        response.setTotalFee(feeBreakdown.getTotalFee());
         return response;
     }
 

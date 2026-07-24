@@ -41,6 +41,9 @@
     <delete id="deleteById">
         UPDATE pets SET deleted_at = NOW() WHERE id = #{id} AND deleted_at IS NULL
     </delete>
+    <delete id="deleteByOwnerId">
+        UPDATE pets SET deleted_at = NOW() WHERE owner_id = #{id} AND deleted_at IS NULL
+    </delete>
     <select id="findByOwnerId" resultType="training.javaweb.exam.model.Pet">
         SELECT
         p.id AS id,
@@ -167,5 +170,6 @@
         AND type = #{type}
         AND id &lt;&gt; #{excludeId}
     </select>
+
 
 </mapper>

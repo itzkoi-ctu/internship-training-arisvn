@@ -32,4 +32,6 @@ public interface PetRepository {
     Boolean existsByOwnerIdAndName(Long ownerId, String name, String type);
 
     Boolean existsByOwnerIdAndNameExcludingId(Long ownerId, String name, String type, Long excludeId);
+
+    void deleteByOwnerId(Long id);
 }

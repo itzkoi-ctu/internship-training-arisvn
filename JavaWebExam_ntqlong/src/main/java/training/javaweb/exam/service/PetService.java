@@ -13,6 +13,7 @@ import training.javaweb.exam.dto.response.PageResponse;
 import training.javaweb.exam.dto.response.PetDetailResponse;
 import training.javaweb.exam.dto.response.PetResponse;
 import training.javaweb.exam.enums.RecordStatus;
+import training.javaweb.exam.model.BoardingRecord;
 import training.javaweb.exam.model.Owner;
 import training.javaweb.exam.model.Pet;
 import training.javaweb.exam.model.User;
@@ -120,6 +121,9 @@ public class PetService implements IPetService {
         Pet pet = petRepository.findById(id)
                 .orElseThrow(() -> new NoSuchElementException("Không tìm thấy thú cưng."));
 
+        if (boardingRecordsRepository.existsByPetIdAndStatus(id, RecordStatus.BOARDING.name())) {
+            throw new IllegalStateException("Thú cưng hiện đang gửi tại trung tâm, không thể xóa");
+        }
 
         petRepository.deleteById(pet.getId());
     }

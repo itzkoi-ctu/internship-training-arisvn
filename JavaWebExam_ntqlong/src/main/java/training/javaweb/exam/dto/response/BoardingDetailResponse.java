@@ -15,10 +15,10 @@ public class BoardingDetailResponse {
     private Long discountFee;
     private String status;
     private String notes;
-    PetDetailResponse pet;
-    List<CareNoteResponse> careNotes;
+    private String petName;
+    private List<CareNoteResponse> careNotes;
 
-    public BoardingDetailResponse(Long id, LocalDate checkInDate, LocalDate expectedCheckOutDate, LocalDate actualCheckOut, Long pricePerDay, Long baseFee, Long totalFee, Long lateFee, Long discountFee, String status, String notes, PetDetailResponse pet, List<CareNoteResponse> careNotes) {
+    public BoardingDetailResponse(Long id, LocalDate checkInDate, LocalDate expectedCheckOutDate, LocalDate actualCheckOut, Long pricePerDay, Long baseFee, Long totalFee, Long lateFee, Long discountFee, String status, String notes, String petName, List<CareNoteResponse> careNotes) {
         this.id = id;
         this.checkInDate = checkInDate;
         this.expectedCheckOutDate = expectedCheckOutDate;
@@ -30,7 +30,7 @@ public class BoardingDetailResponse {
         this.discountFee = discountFee;
         this.status = status;
         this.notes = notes;
-        this.pet = pet;
+        this.petName = petName;
         this.careNotes = careNotes;
     }
 
@@ -72,14 +72,6 @@ public class BoardingDetailResponse {
 
     public void setPricePerDay(Long pricePerDay) {
         this.pricePerDay = pricePerDay;
-    }
-
-    public LocalDate getActualCheckOutDate() {
-        return actualCheckOut;
-    }
-
-    public void setActualCheckOutDate(LocalDate actualCheckOutDate) {
-        this.actualCheckOut = actualCheckOutDate;
     }
 
     public Long getBaseFee() {
@@ -130,12 +122,12 @@ public class BoardingDetailResponse {
         this.notes = notes;
     }
 
-    public PetDetailResponse getPet() {
-        return pet;
+    public String getPetName() {
+        return petName;
     }
 
-    public void setPet(PetDetailResponse pet) {
-        this.pet = pet;
+    public void setPetName(String petName) {
+        this.petName = petName;
     }
 
     public List<CareNoteResponse> getCareNotes() {

@@ -18,7 +18,7 @@ public interface BoardingRecordsRepository {
 
     boolean existsByPetIdAndStatus(Long petId, String status);
 
-    List<BoardingRecord> findByOwnerIdAndStatus(Long ownerId, String status);
+    List<BoardingRecord> findByOwnerIdAndStatus(Long ownerId, String status, int limit, int offset);
 
     int countBoardingRecords(String status, String keyword, String type, Long ownerId, LocalDate fromDate, LocalDate toDate);
 

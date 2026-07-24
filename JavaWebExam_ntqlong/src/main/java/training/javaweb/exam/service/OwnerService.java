@@ -10,10 +10,12 @@ import training.javaweb.exam.dto.response.OwnerDetailResponse;
 import training.javaweb.exam.dto.response.OwnerResponse;
 import training.javaweb.exam.dto.response.PageResponse;
 import training.javaweb.exam.dto.response.PetResponse;
+import training.javaweb.exam.enums.RecordStatus;
 import training.javaweb.exam.enums.Role;
 import training.javaweb.exam.model.Owner;
 import training.javaweb.exam.model.Pet;
 import training.javaweb.exam.model.User;
+import training.javaweb.exam.repository.BoardingRecordsRepository;
 import training.javaweb.exam.repository.OwnerRepository;
 import training.javaweb.exam.repository.PetRepository;
 import training.javaweb.exam.repository.UserRepository;
@@ -33,6 +35,8 @@ public class OwnerService implements IOwnerService {
     private PetRepository petRepository;
     @Autowired
     private PasswordEncoder passwordEncoder;
+    @Autowired
+    private BoardingRecordsRepository boardingRecordsRepository;
 
 
     @Override
@@ -144,13 +148,20 @@ public class OwnerService implements IOwnerService {
         Owner owner = ownerRepository.findById(id)
                 .orElseThrow(() -> new NoSuchElementException("Không tìm thấy owner có id " + id));
 
-        int petCount = petRepository.countByOwnerId(owner.getId());
-        if (petCount > 0) {
-            throw new IllegalArgumentException("Không thể xóa Owner đang có " + petCount + " thú cưng trong hệ thống");
+        List<Pet> ownerPets = petRepository.findByOwnerId(id);
+        if (!ownerPets.isEmpty()) {
+            ownerPets.forEach(pet -> {
+                boolean petOnBoard = boardingRecordsRepository.existsByPetIdAndStatus(pet.getId(), RecordStatus.BOARDING.name());
+                if (petOnBoard) {
+                    throw new IllegalStateException("Không thể xóa, chủ nuôi có thú cưng đang được gửi tại trung tâm");
+                }
 
+            });
         }
-        userRepository.deleteByOwnerId(owner.getId());
 
+
+        petRepository.deleteByOwnerId(owner.getId());
+        userRepository.deleteByOwnerId(owner.getId());
         ownerRepository.delete(owner.getId());
 
     }

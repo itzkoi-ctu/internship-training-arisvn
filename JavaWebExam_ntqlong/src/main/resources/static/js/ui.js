@@ -4,6 +4,61 @@
     var Store = window.AdminStore;
     var Utils = window.AdminUtils;
     var dom = {};
+    var loadingState = {
+        owners: false,
+        pets: false,
+        boarding: false
+    };
+
+    function setLoadingState(target, isLoading) {
+        if (Object.prototype.hasOwnProperty.call(loadingState, target)) {
+            loadingState[target] = Boolean(isLoading);
+        }
+    }
+
+    function buildSkeletonRows(columnCount, rowCount, extraCellFactory) {
+        var rows = [];
+        var totalRows = rowCount || 5;
+
+        for (var rowIndex = 0; rowIndex < totalRows; rowIndex += 1) {
+            var cells = [];
+
+            for (var columnIndex = 0; columnIndex < columnCount; columnIndex += 1) {
+                if (typeof extraCellFactory === 'function') {
+                    cells.push(extraCellFactory(rowIndex, columnIndex));
+                } else {
+                    cells.push('<td class="skeleton-cell"><div class="skeleton-line' + (columnIndex === 0 ? ' skeleton-line--lg skeleton-line--mid' : columnIndex === 1 ? ' skeleton-line--mid' : ' skeleton-line--short') + '"></div></td>');
+                }
+            }
+
+            rows.push('<tr class="skeleton-row">' + cells.join('') + '</tr>');
+        }
+
+        return rows.join('');
+    }
+
+    function buildEmptyStateRow(config) {
+        var options = config || {};
+        var iconId = options.iconId || 'i-paw';
+        var title = options.title || 'Chua co du lieu';
+        var message = options.message || '';
+        var actionLabel = options.actionLabel || '';
+        var action = options.action || '';
+        var actionClass = options.actionClass || 'btn btn-primary';
+
+        return [
+            '<tr>',
+            '    <td colspan="' + (options.colspan || 1) + '">',
+            '        <div class="empty-state">',
+            '            <div class="empty-state__art"><svg class="icon"><use href="#' + iconId + '"/></svg></div>',
+            '            <div class="empty-state__title">' + Utils.escapeHtml(title) + '</div>',
+            message ? '            <div class="empty-state__text">' + Utils.escapeHtml(message) + '</div>' : '',
+            action ? '            <div class="empty-state__actions"><button class="' + actionClass + '" type="button" data-action="' + action + '">' + Utils.escapeHtml(actionLabel) + '</button></div>' : '',
+            '        </div>',
+            '    </td>',
+            '</tr>'
+        ].join('');
+    }
 
     function cacheDom() {
         dom.sidebar = Utils.qs('#sidebar');
@@ -44,8 +99,11 @@
         dom.petFormStatus = Utils.qs('#petFormStatus');
         dom.petFormImageUrl = Utils.qs('#petFormImageUrl');
         dom.boardingFormPet = Utils.qs('#boardingFormPet');
+        dom.boardingDays = Utils.qs('#boardingDays');
+        dom.baseFee = Utils.qs('#baseFee');
         dom.returnPetFee = Utils.qs('#returnPetFee');
         dom.lateFee = Utils.qs('#lateFee');
+        dom.discountFee = Utils.qs('#discountFee');
 
         dom.reportYearInput = Utils.qs('#reportYearInput');
         dom.reportGroupBySelect = Utils.qs('#reportGroupBySelect');
@@ -74,9 +132,24 @@
             Utils.qs('#returnPetFee').tabIndex = -1;
         }
 
+        if (Utils.qs('#boardingDays')) {
+            Utils.qs('#boardingDays').readOnly = true;
+            Utils.qs('#boardingDays').tabIndex = -1;
+        }
+
+        if (Utils.qs('#baseFee')) {
+            Utils.qs('#baseFee').readOnly = true;
+            Utils.qs('#baseFee').tabIndex = -1;
+        }
+
         if (Utils.qs('#lateFee')) {
             Utils.qs('#lateFee').readOnly = true;
             Utils.qs('#lateFee').tabIndex = -1;
+        }
+
+        if (Utils.qs('#discountFee')) {
+            Utils.qs('#discountFee').readOnly = true;
+            Utils.qs('#discountFee').tabIndex = -1;
         }
     }
 
@@ -398,7 +471,7 @@
     }
 
     function renderNavigation() {
-        var activePage = Store.state.activePage;
+        var activePage = Utils.qs('#page-my-pets') ? Store.state.customerActivePage : Store.state.activePage;
 
         dom.navButtons.forEach(function markButton(button) {
             button.classList.toggle('is-active', button.dataset.page === activePage);
@@ -531,8 +604,19 @@
             return;
         }
 
-        if (!pageData.items.length) {
-            dom.ownersTableBody.innerHTML = '<tr><td colspan="7" class="mono">Không tìm thấy chủ nuôi phù hợp.</td></tr>';
+        if (loadingState.owners) {
+            dom.ownersTableBody.innerHTML = buildSkeletonRows(7, 5);
+        } else if (!pageData.items.length) {
+            dom.ownersTableBody.innerHTML = buildEmptyStateRow({
+                colspan: 7,
+                iconId: 'i-user',
+                title: 'Chưa có chủ nuôi',
+                message: Store.state.owners.search
+                    ? 'Không tìm thấy chủ nuôi phù hợp với bộ lọc hiện tại.'
+                    : 'Hãy thêm chủ nuôi đầu tiên để bắt đầu quản lý hồ sơ.',
+                action: Store.state.owners.search ? 'clear-owner-search' : 'add-owner',
+                actionLabel: Store.state.owners.search ? 'Xóa tìm kiếm' : 'Thêm chủ nuôi đầu tiên'
+            });
         } else {
             dom.ownersTableBody.innerHTML = pageData.items.map(function mapOwner(owner, index) {
                 var accountMeta = Utils.getAccountMeta(Boolean(owner.hasAccount));
@@ -563,11 +647,13 @@
     function renderPets() {
         var pageData = Store.getPetsPageData();
         var subtitle = Utils.qs('#page-pets .page-subtitle');
+        var hasOwnerFilter = Boolean(Store.state.pets.ownerFilterId);
+        var hasSearchOrType = Boolean((Store.state.pets.search || '').trim()) || Store.state.pets.type !== 'all';
 
         renderSegmentedFilters();
 
         if (subtitle) {
-            subtitle.textContent = Store.state.pets.ownerFilterId
+            subtitle.textContent = hasOwnerFilter
                 ? 'Đang lọc theo chủ nuôi: ' + Store.state.pets.ownerFilterName
                 : 'Hồ sơ thú cưng đang theo dõi';
         }
@@ -576,8 +662,29 @@
             return;
         }
 
-        if (!pageData.items.length) {
-            dom.petsTableBody.innerHTML = '<tr><td colspan="9" class="mono">Không tìm thấy thú cưng phù hợp.</td></tr>';
+        if (loadingState.pets) {
+            dom.petsTableBody.innerHTML = buildSkeletonRows(9, 5, function petSkeletonCell(rowIndex, columnIndex) {
+                if (columnIndex === 1) {
+                    return '<td class="skeleton-cell"><div style="display:flex;align-items:center;gap:12px"><span class="skeleton-avatar"></span><div style="display:flex;flex-direction:column;gap:8px;width:100%"><span class="skeleton-line skeleton-line--lg skeleton-line--mid"></span><span class="skeleton-line skeleton-line--short"></span></div></div></td>';
+                }
+
+                if (columnIndex === 7) {
+                    return '<td class="skeleton-cell"><span class="skeleton-chip"></span></td>';
+                }
+
+                return '<td class="skeleton-cell"><div class="skeleton-line' + (columnIndex === 2 ? ' skeleton-line--mid' : ' skeleton-line--short') + '"></div></td>';
+            });
+        } else if (!pageData.items.length) {
+            dom.petsTableBody.innerHTML = buildEmptyStateRow({
+                colspan: 9,
+                iconId: 'i-paw',
+                title: 'Chưa có thú cưng',
+                message: hasSearchOrType || hasOwnerFilter
+                    ? 'Không tìm thấy thú cưng phù hợp với bộ lọc hiện tại.'
+                    : 'Hãy thêm thú cưng đầu tiên để bắt đầu theo dõi hồ sơ.',
+                action: hasSearchOrType || hasOwnerFilter ? 'clear-pet-search' : 'add-pet',
+                actionLabel: hasSearchOrType || hasOwnerFilter ? 'Xóa bộ lọc' : 'Thêm thú cưng đầu tiên'
+            });
         } else {
             dom.petsTableBody.innerHTML = pageData.items.map(function mapPet(pet, index) {
                 var rowIndex = (pageData.currentPage - 1) * Store.state.pets.pageSize + index + 1;
@@ -614,8 +721,10 @@
             currentPage: state.page,
             totalPages: state.totalPages
         };
+        var hasFilters = Boolean((state.keyword || '').trim()) || state.status !== 'all' || state.type !== 'all' || state.ownerId || state.fromDate || state.toDate;
 
         renderSegmentedFilters();
+        renderBoardingOwnerFilterOptions();
 
         updateBoardingTabLabel('all', counts.all);
         updateBoardingTabLabel('active', counts.active);
@@ -625,8 +734,29 @@
             return;
         }
 
-        if (!state.items.length) {
-            dom.boardingTableBody.innerHTML = '<tr><td colspan="8" class="mono">Không có dữ liệu phiếu gửi.</td></tr>';
+        if (loadingState.boarding) {
+            dom.boardingTableBody.innerHTML = buildSkeletonRows(8, 5, function boardingSkeletonCell(rowIndex, columnIndex) {
+                if (columnIndex === 1) {
+                    return '<td class="skeleton-cell"><div style="display:flex;align-items:center;gap:12px"><span class="skeleton-avatar"></span><div style="display:flex;flex-direction:column;gap:8px;width:100%"><span class="skeleton-line skeleton-line--lg skeleton-line--mid"></span><span class="skeleton-line skeleton-line--short"></span></div></div></td>';
+                }
+
+                if (columnIndex === 6) {
+                    return '<td class="skeleton-cell"><span class="skeleton-chip"></span></td>';
+                }
+
+                return '<td class="skeleton-cell"><div class="skeleton-line' + (columnIndex === 2 ? ' skeleton-line--mid' : ' skeleton-line--short') + '"></div></td>';
+            });
+        } else if (!state.items.length) {
+            dom.boardingTableBody.innerHTML = buildEmptyStateRow({
+                colspan: 8,
+                iconId: 'i-clipboard',
+                title: 'Chưa có phiếu gửi',
+                message: hasFilters
+                    ? 'Không tìm thấy phiếu gửi phù hợp với bộ lọc hiện tại.'
+                    : 'Hãy tạo phiếu gửi đầu tiên để bắt đầu theo dõi.',
+                action: hasFilters ? 'clear-boarding-filters' : 'add-boarding',
+                actionLabel: hasFilters ? 'Xóa bộ lọc' : 'Tạo phiếu gửi đầu tiên'
+            });
         } else {
             dom.boardingTableBody.innerHTML = state.items.map(function mapRecord(record, index) {
                 var rowIndex = (state.page - 1) * state.pageSize + index + 1;
@@ -834,11 +964,17 @@
             var selected = String(selectedOwnerId || '') === String(owner.id) ? ' selected' : '';
             return '<option value="' + owner.id + '"' + selected + '>' + Utils.escapeHtml(owner.name + ' - ' + (owner.phone || '')) + '</option>';
         })).join('');
+    }
 
+    function renderBoardingOwnerFilterOptions() {
         if (!dom.boardingOwnerFilter) {
-            var selected = String(selectedOwnerId || '') === String(owner.id) ? ' selected' : '';
-            return '<option value="' + owner.id + '"' + selected + '>' + Utils.escapeHtml(owner.name + ' - ' + (owner.phone || '')) + '</option>';
+            return;
         }
+
+        dom.boardingOwnerFilter.innerHTML = ['<option value="">Tat ca chu nuoi</option>'].concat((Store.state.owners.all || []).map(function mapOwner(owner) {
+            var selected = String(Store.state.boarding.ownerId || '') === String(owner.id) ? ' selected' : '';
+            return '<option value="' + owner.id + '"' + selected + '>' + Utils.escapeHtml(owner.name + ' - ' + (owner.phone || '')) + '</option>';
+        })).join('');
     }
 
     function renderReturnModal(record) {
@@ -847,7 +983,7 @@
         setInputValue('#returnPetRecordId', record.id);
         updateText('#returnPetSummary', (record.petName || '-') + ' - ' + (record.ownerName || '-'));
         setInputValue('#returnPetDate', defaultDate);
-        updateReturnFeePreviewV2(record, defaultDate);
+        clearReturnPreview();
     }
 
     function updateReturnFeePreviewV2(record, actualDate) {
@@ -882,6 +1018,52 @@
             dom.lateFee.value = '';
             dom.lateFee.placeholder = 'Hệ thống sẽ tính khi xác nhận';
         }
+    }
+
+    function clearReturnPreview() {
+        setNumberValue(dom.boardingDays, '');
+        setNumberValue(dom.baseFee, '');
+        setNumberValue(dom.lateFee, '');
+        setNumberValue(dom.discountFee, '');
+        setNumberValue(dom.returnPetFee, '');
+        setFieldPlaceholder(dom.boardingDays, '-');
+        setFieldPlaceholder(dom.baseFee, '-');
+        setFieldPlaceholder(dom.lateFee, '-');
+        setFieldPlaceholder(dom.discountFee, '-');
+        setFieldPlaceholder(dom.returnPetFee, '-');
+    }
+
+    function setReturnPreviewLoading() {
+        clearReturnPreview();
+        setFieldPlaceholder(dom.boardingDays, 'Dang tinh...');
+        setFieldPlaceholder(dom.baseFee, 'Dang tinh...');
+        setFieldPlaceholder(dom.lateFee, 'Dang tinh...');
+        setFieldPlaceholder(dom.discountFee, 'Dang tinh...');
+        setFieldPlaceholder(dom.returnPetFee, 'Dang tinh...');
+    }
+
+    function renderReturnPreview(preview) {
+        setNumberValue(dom.boardingDays, preview && preview.boardingDays);
+        setNumberValue(dom.baseFee, preview && preview.baseFee);
+        setNumberValue(dom.lateFee, preview && preview.lateFee);
+        setNumberValue(dom.discountFee, preview && preview.discountFee);
+        setNumberValue(dom.returnPetFee, preview && preview.totalFee);
+    }
+
+    function setNumberValue(field, value) {
+        if (!field) {
+            return;
+        }
+
+        field.value = value == null || value === '' ? '' : value;
+    }
+
+    function setFieldPlaceholder(field, placeholder) {
+        if (!field) {
+            return;
+        }
+
+        field.placeholder = placeholder || '';
     }
 
     function renderBoardingDetail(detail) {
@@ -1188,6 +1370,7 @@
     window.AdminUI = {
         init: init,
         cacheDom: cacheDom,
+        setLoadingState: setLoadingState,
         renderAll: renderAll,
         renderNavigation: renderNavigation,
         renderSegmentedFilters: renderSegmentedFilters,
@@ -1201,7 +1384,9 @@
         renderPetForm: renderPetForm,
         renderBoardingForm: renderBoardingForm,
         renderReturnModal: renderReturnModal,
-        updateReturnFeePreview: updateReturnFeePreview,
+        clearReturnPreview: clearReturnPreview,
+        setReturnPreviewLoading: setReturnPreviewLoading,
+        renderReturnPreview: renderReturnPreview,
         renderBoardingDetail: renderBoardingDetail,
         renderDeleteConfirm: renderDeleteConfirm,
         toggleOwnerAccountFields: toggleOwnerAccountFields,

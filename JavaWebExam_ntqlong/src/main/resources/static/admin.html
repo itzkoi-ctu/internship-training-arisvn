@@ -4,7 +4,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>PawStay — Quản lý gửi thú cưng</title>
+    <title>PetStress — Quản lý gửi thú cưng</title>
     <link rel="icon"
           href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Ctext y='.9em' font-size='90'%3E%F0%9F%90%BE%3C/text%3E%3C/svg%3E">
     <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -61,6 +61,12 @@
             stroke-linecap="round">
         <line x1="12" y1="5" x2="12" y2="19"/>
         <line x1="5" y1="12" x2="19" y2="12"/>
+    </symbol>
+    <symbol id="i-logout" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"
+            stroke-linecap="round" stroke-linejoin="round">
+        <path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"/>
+        <polyline points="16 17 21 12 16 7"/>
+        <line x1="21" y1="12" x2="9" y2="12"/>
     </symbol>
     <symbol id="i-close" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"
             stroke-linecap="round">
@@ -142,12 +148,18 @@
         <polyline points="7 10 12 5 17 10"/>
         <polyline points="7 14 12 19 17 14"/>
     </symbol>
+    <symbol id="i-filter" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9"
+            stroke-linecap="round" stroke-linejoin="round">
+        <path d="M4 6h16"/>
+        <path d="M7 12h10"/>
+        <path d="M10 18h4"/>
+    </symbol>
 </svg>
 
 <div class="app">
     <!-- ============ SIDEBAR ============ -->
     <aside class="sidebar" id="sidebar">
-        <div class="sidebar-brand" title="PawStay">
+        <div class="sidebar-brand" title="PetStress">
             <svg class="icon">
                 <use href="#i-paw"/>
             </svg>
@@ -184,7 +196,14 @@
                 <span class="nav-tooltip">Báo cáo</span>
             </button>
         </nav>
+        <button class="nav-btn" id="logoutBtn" title="Đăng xuất" style="margin-top:6px">
+            <svg class="icon">
+                <use href="#i-logout"/>
+            </svg>
+            <span class="nav-tooltip">Đăng xuất</span>
+        </button>
         <button class="sidebar-avatar" id="adminAvatarBtn" title="Tài khoản Admin">AD</button>
+
     </aside>
 
     <!-- ============ MOBILE TOPBAR ============ -->
@@ -196,7 +215,7 @@
         </button>
         <span class="mobile-brand"><svg class="icon">
                     <use href="#i-paw"/>
-                </svg>PawStay</span>
+                </svg>PetStress</span>
         <button class="sidebar-avatar sidebar-avatar--sm">AD</button>
     </header>
     <div class="sidebar-scrim" id="sidebarScrim"></div>
@@ -473,6 +492,9 @@
                     </svg>
                     <input type="text" id="ownerSearchInput" placeholder="Tìm tên, SĐT...">
                 </div>
+                <button class="btn btn-ghost btn--sm" type="button" data-action="clear-owner-search">
+                    Xóa tìm kiếm
+                </button>
             </div>
 
             <div class="tabs">
@@ -684,6 +706,9 @@
                     </svg>
                     <input type="text" id="petSearchInput" placeholder="Tìm tên thú cưng...">
                 </div>
+                <button class="btn btn-ghost btn--sm" type="button" data-action="clear-pet-search">
+                    Xóa tìm kiếm
+                </button>
             </div>
 
             <div class="tabs tabs--filter" id="petTypeTabs">
@@ -884,33 +909,46 @@
                 </button>
             </div>
 
-            <div class="toolbar toolbar--wrap">
-                <div class="search-box">
-                    <svg class="icon">
-                        <use href="#i-search"/>
-                    </svg>
-                    <input type="text" id="boardingSearchInput" placeholder="Tìm thú cưng, chủ nuôi...">
+            <div class="panel filter-panel">
+                <div class="panel-header panel-header--compact">
+                    <div class="panel-title-wrap">
+                        <svg class="icon icon-sm">
+                            <use href="#i-filter"/>
+                        </svg>
+                        <h2 class="panel-title">Bộ lọc phiếu gửi</h2>
+                    </div>
+                    <button class="btn btn-ghost btn--sm" type="button" data-action="clear-boarding-filters">
+                        Xóa lọc
+                    </button>
                 </div>
-                <div class="date-field">
-                    <select id="boardingTypeFilter">
-                        <option value="all">Tat ca loai</option>
-                        <option value="Dog">Dog</option>
-                        <option value="Cat">Cat</option>
-                        <option value="Bird">Bird</option>
-                        <option value="Rabbit">Rabbit</option>
-                        <option value="Other">Other</option>
-                    </select>
-                </div>
-                <div class="date-field">
-                    <select id="boardingOwnerFilter">
-                        <option value="">Tat ca chu nuoi</option>
-                    </select>
-                </div>
-                <div class="date-field">
-                    <input type="date" id="boardingDateFrom">
-                </div>
-                <div class="date-field">
-                    <input type="date" id="boardingDateTo">
+                <div class="toolbar toolbar--wrap toolbar--tight">
+                    <div class="search-box">
+                        <svg class="icon">
+                            <use href="#i-search"/>
+                        </svg>
+                        <input type="text" id="boardingSearchInput" placeholder="Tìm thú cưng, chủ nuôi...">
+                    </div>
+                    <div class="date-field">
+                        <select id="boardingTypeFilter">
+                            <option value="all">Tat ca loai</option>
+                            <option value="Dog">Dog</option>
+                            <option value="Cat">Cat</option>
+                            <option value="Bird">Bird</option>
+                            <option value="Rabbit">Rabbit</option>
+                            <option value="Other">Other</option>
+                        </select>
+                    </div>
+                    <div class="date-field">
+                        <select id="boardingOwnerFilter">
+                            <option value="">Tat ca chu nuoi</option>
+                        </select>
+                    </div>
+                    <div class="date-field">
+                        <input type="date" id="boardingDateFrom">
+                    </div>
+                    <div class="date-field">
+                        <input type="date" id="boardingDateTo">
+                    </div>
                 </div>
             </div>
 
@@ -1408,13 +1446,29 @@
                 <input type="date" id="returnPetDate" required>
             </div>
 
-            <div class="field field--full">
-                <label for="lateFee">Phí trễ tạm tính (đ) <span class="req">*</span></label>
-                <input type="number" id="lateFee" min="0" step="10000" placeholder="20000" required>
+            <div class="field">
+                <label for="boardingDays">Số ngày tính phí</label>
+                <input type="number" id="boardingDays" min="0" step="1" readonly tabindex="-1">
             </div>
+
+            <div class="field">
+                <label for="baseFee">Phí cơ bản (đ)</label>
+                <input type="number" id="baseFee" min="0" step="10000" readonly tabindex="-1">
+            </div>
+
             <div class="field field--full">
-                <label for="returnPetFee">Tổng phí (đ) <span class="req">*</span></label>
-                <input type="number" id="returnPetFee" min="0" step="10000" placeholder="1260000" required>
+                <label for="lateFee">Phí trễ (đ)</label>
+                <input type="number" id="lateFee" min="0" step="10000" readonly tabindex="-1">
+            </div>
+
+            <div class="field">
+                <label for="discountFee">Giảm giá (đ)</label>
+                <input type="number" id="discountFee" min="0" step="10000" readonly tabindex="-1">
+            </div>
+
+            <div class="field field--full">
+                <label for="returnPetFee">Tổng phí cuối cùng (đ)</label>
+                <input type="number" id="returnPetFee" min="0" step="10000" readonly tabindex="-1">
             </div>
         </form>
         <div class="modal-footer">

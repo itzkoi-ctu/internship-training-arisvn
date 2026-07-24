@@ -44,4 +44,7 @@ public interface PetMapper {
                                               @Param("name") String name,
                                               @Param("type") String type,
                                               @Param("excludeId") Long excludeId);
+
+    void deleteByOwnerId(Long id);
+
 }

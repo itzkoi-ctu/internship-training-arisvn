@@ -2,6 +2,7 @@ package training.javaweb.exam.service;
 
 import org.springframework.security.core.Authentication;
 import training.javaweb.exam.dto.request.BoardingRecordRequest;
+import training.javaweb.exam.dto.response.CheckoutPreviewResponse;
 import training.javaweb.exam.dto.response.CustomerBoardingRecordResponse;
 import training.javaweb.exam.dto.response.BoardingDetailResponse;
 import training.javaweb.exam.dto.response.BoardingRecordResponse;
@@ -15,9 +16,11 @@ public interface IBoardingRecordsService {
 
     BoardingDetailResponse getBoardingDetail(Long id);
 
+    CheckoutPreviewResponse previewCheckout(Long id, LocalDate actualCheckOutDate);
+
     BoardingRecordResponse checkout(Long id, LocalDate actualCheckOutDate);
 
     PageResponse<BoardingRecordResponse> searchRecords(String status, String keyword, String type, Long ownerId, LocalDate fromDate, LocalDate toDate, int page, int size);
 
-    List<CustomerBoardingRecordResponse> getCustomerRecords(Authentication authentication, String status);
+    PageResponse<CustomerBoardingRecordResponse> getCustomerRecords(Authentication authentication, String status, Integer page, Integer size);
 }

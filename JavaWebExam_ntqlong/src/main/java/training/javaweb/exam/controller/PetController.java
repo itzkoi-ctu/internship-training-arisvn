@@ -52,6 +52,7 @@ public class PetController {
 
     @DeleteMapping("/admin/{id}")
     public ResponseEntity<ApiResponse> deletePet(@PathVariable Long id) {
+        log.info("DEL Pet " + id);
         petService.deleteById(id);
         return ResponseEntity.ok(new ApiResponse<>(HttpStatus.OK.value(), "Xóa thú cưng thàng công"));
     }

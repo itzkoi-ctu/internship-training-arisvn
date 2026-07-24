@@ -4,6 +4,7 @@ import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Repository;
 import training.javaweb.exam.model.BoardingRecord;
 import training.javaweb.exam.persistence.mapper.BoardingRecordMapper;
+import training.javaweb.exam.persistence.mapper.PetMapper;
 import training.javaweb.exam.repository.BoardingRecordsRepository;
 
 import java.time.LocalDate;
@@ -14,6 +15,8 @@ import java.util.Optional;
 public class BoardingRecordRepositoryImpl implements BoardingRecordsRepository {
     @Autowired
     private BoardingRecordMapper boardingRecordMapper;
+    @Autowired
+    private PetMapper petMapper;
 
     @Override
     public Integer countByPetId(Long id) {
@@ -41,8 +44,8 @@ public class BoardingRecordRepositoryImpl implements BoardingRecordsRepository {
     }
 
     @Override
-    public List<BoardingRecord> findByOwnerIdAndStatus(Long ownerId, String status) {
-        return boardingRecordMapper.findByOwnerIdAndStatus(ownerId, status);
+    public List<BoardingRecord> findByOwnerIdAndStatus(Long ownerId, String status, int limit, int offset) {
+        return boardingRecordMapper.findByOwnerIdAndStatus(ownerId, status, limit, offset);
     }
 
     @Override
@@ -54,4 +57,6 @@ public class BoardingRecordRepositoryImpl implements BoardingRecordsRepository {
     public List<BoardingRecord> searchBoardingRecords(String status, String keyword, String type, Long ownerId, LocalDate fromDate, LocalDate toDate, int limit, int offset) {
         return boardingRecordMapper.searchBoardingRecords(status, keyword, type, ownerId, fromDate, toDate, limit, offset);
     }
+
+
 }

@@ -86,6 +86,22 @@ Dùng soft delete cho owner và pet
 - **Cách giải quyết:**: Ưu tiên backend làm nguồn sự thật cho nghiệp vụ tính phí, sau đó mới đồng bộ helper frontend để preview khớp với backend.
 - **Commit:** `[Day 08] refs #27889 - [Training][Nguyen Tran Quang Long] Spring Boot Change the logic to calculate checkout refer the change of requirement. Add advance search for Boarding Record (admin). Update and responsive for UI.`
 - **Ref mục Quyết định thiết kế (nếu có):** 2.5
+
+
+### Day 9 - 24/07
+
+- **Đã làm:** 
+1. Thêm API checkout preview cho admin khi checkout: 
+- Tách logic dùng chung trong service, để preview và checkout cùng đi qua một bộ rule, preview chỉ là để admin xem trước trên UI, checkout mới thật sự là lưu DB.
+2. Cập nhật API getCustomerBoardingRecord có phân trang.
+3. Cập nhật giao diện admin:
+- Thêm các field ở modal preview checkout cho admin
+4. Sửa lại logic Xóa Owners/Pets
+- Nếu Pet tồn tại trong record với `RecordStatus.BOARDING` thì không được xóa Pet lẫn Owner của Pet đó. Nếu thỏa thì Owner được xóa kèm theo tất cả thú cưng, tài khoản của Owner cũng disabled.
+- **Khó khăn:**: Chưa giải quyết được là sau khi xóa Owner/Pet thì Record đó có còn được hiển thị không? nếu có hiển thị như thế nào cho hợp lí và nếu không thì doanh thu/ thống kê có đồng bộ không.
+- **Cách giải quyết:**: Cần phân tích thêm về logic của hệ thống sao cho hợp lí và đồng nhất.
+- **Commit:** `[Day 09] refs #27889 - [Training][Nguyen Tran Quang Long] Spring Boot Add API for checkout preview when user open modal checkout with selected actualCheckoutDate. Add pagination for API getCustomerBoardingRecord. Update field for admin UI in checkout modal. Change logic delete Owners or Pets, add constraint between Pets and Records.`
+- **Ref mục Quyết định thiết kế (nếu có):**
 ---
 
 ## 2. Quyết định thiết kế
@@ -123,4 +139,5 @@ Dùng soft delete cho owner và pet
 
 ## 3. Ghi chú kỹ thuật khác
 
-- 23/07: Preview Checkout Modal chưa tính được linh hoạt theo số ngày gửi, trang Phiếu gửi của admin chưa lọc được theo ownerId.
+- 23/07: Preview Checkout Modal chưa tính được linh hoạt theo số ngày gửi, trang Phiếu gửi của admin chưa lọc được theo ownerId. (Closed: Đã giải quyết ở Day 09)
+- 24/07: Chưa có pagination cho Lịch sử gửi của Customer trên UI, chưa chốt logic sau khi xóa Owners và Pets sẽ xử lí Records liên quan như thế nào.
