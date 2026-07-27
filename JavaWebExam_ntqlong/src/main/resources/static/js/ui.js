@@ -4,10 +4,13 @@
     var Store = window.AdminStore;
     var Utils = window.AdminUtils;
     var dom = {};
+    var chartInstances = {};
     var loadingState = {
         owners: false,
         pets: false,
-        boarding: false
+        boarding: false,
+        customerActive: false,
+        customerHistory: false
     };
 
     function setLoadingState(target, isLoading) {
@@ -80,6 +83,7 @@
 
         dom.ownerSearchInput = Utils.qs('#ownerSearchInput');
         dom.petSearchInput = Utils.qs('#petSearchInput');
+        dom.petOwnerFilter = Utils.qs('#petOwnerFilter');
         dom.boardingSearchInput = Utils.qs('#boardingSearchInput');
         dom.boardingDateFrom = Utils.qs('#boardingDateFrom');
         dom.boardingDateTo = Utils.qs('#boardingDateTo');
@@ -111,6 +115,9 @@
         dom.myPetsTableBody = Utils.qs('#myPetsTableBody');
         dom.currentBoardingList = Utils.qs('#currentBoardingList');
         dom.historyTableBody = Utils.qs('#historyTableBody');
+        dom.customerPetsPagination = Utils.qs('#customerPetsPagination');
+        dom.customerActivePagination = Utils.qs('#customerActivePagination');
+        dom.customerHistoryPagination = Utils.qs('#customerHistoryPagination');
 
         dom.boardingOwnerFilter = Utils.qs('#boardingOwnerFilter')
     }
@@ -176,106 +183,15 @@
     }
 
     function ensureDashboardTargets() {
-        var statValues = Utils.qsAll('#page-dashboard .stat-grid .stat-card .stat-value');
-        var panels = Utils.qsAll('#page-dashboard .side-col .panel');
-        var subtitle = Utils.qs('#page-dashboard .page-subtitle');
-
-        if (subtitle && !subtitle.id) {
-            subtitle.id = 'dashboardSubtitle';
-        }
-
-        if (statValues[3] && !statValues[3].id) {
-            statValues[3].id = 'dashboardTotalRevenue';
-        }
-
-        if (panels[0]) {
-            if (Utils.qs('.panel-title', panels[0]) && !Utils.qs('.panel-title', panels[0]).id) {
-                Utils.qs('.panel-title', panels[0]).id = 'dashboardRevenueTitle';
-            }
-
-            if (Utils.qs('.panel-total', panels[0]) && !Utils.qs('.panel-total', panels[0]).id) {
-                Utils.qs('.panel-total', panels[0]).id = 'dashboardRevenuePanelTotal';
-            }
-
-            if (Utils.qs('.bar-chart-bars', panels[0]) && !Utils.qs('.bar-chart-bars', panels[0]).id) {
-                Utils.qs('.bar-chart-bars', panels[0]).id = 'dashboardRevenueBars';
-            }
-
-            if (Utils.qs('.bar-chart-labels', panels[0]) && !Utils.qs('.bar-chart-labels', panels[0]).id) {
-                Utils.qs('.bar-chart-labels', panels[0]).id = 'dashboardRevenueLabels';
-            }
-        }
-
-        if (panels[1] && Utils.qs('.dist-list', panels[1]) && !Utils.qs('.dist-list', panels[1]).id) {
-            Utils.qs('.dist-list', panels[1]).id = 'dashboardDistributionList';
-        }
+        // All dashboard element IDs are defined directly in HTML — no runtime injection needed
     }
 
     function ensureReportsTargets() {
-        var subtitle = Utils.qs('#page-reports .page-subtitle');
-        var statValues = Utils.qsAll('#page-reports .stat-grid--4 .stat-card .stat-value');
-        var panels = Utils.qsAll('#page-reports .dash-grid > .panel');
-
-        if (subtitle && !subtitle.id) {
-            subtitle.id = 'reportsSubtitle';
-        }
-
-        if (statValues[0] && !statValues[0].id) {
-            statValues[0].id = 'reportsTotalRevenue';
-        }
-
-        if (statValues[1] && !statValues[1].id) {
-            statValues[1].id = 'reportsTotalRecords';
-        }
-
-        if (statValues[2] && !statValues[2].id) {
-            statValues[2].id = 'reportsTopPet';
-        }
-
-        if (statValues[3] && !statValues[3].id) {
-            statValues[3].id = 'reportsLateReturns';
-        }
-
-        if (panels[0]) {
-            if (Utils.qs('.panel-title', panels[0]) && !Utils.qs('.panel-title', panels[0]).id) {
-                Utils.qs('.panel-title', panels[0]).id = 'reportsRevenueTitle';
-            }
-
-            if (Utils.qs('.bar-chart-bars', panels[0]) && !Utils.qs('.bar-chart-bars', panels[0]).id) {
-                Utils.qs('.bar-chart-bars', panels[0]).id = 'reportsRevenueBars';
-            }
-
-            if (Utils.qs('.bar-chart-labels', panels[0]) && !Utils.qs('.bar-chart-labels', panels[0]).id) {
-                Utils.qs('.bar-chart-labels', panels[0]).id = 'reportsRevenueLabels';
-            }
-        }
-
-        if (panels[1] && Utils.qs('.dist-list', panels[1]) && !Utils.qs('.dist-list', panels[1]).id) {
-            Utils.qs('.dist-list', panels[1]).id = 'reportsDistributionList';
-        }
+        // All reports element IDs are defined directly in HTML — no runtime injection needed
     }
 
     function ensureReportsToolbar() {
-        var page = Utils.qs('#page-reports');
-        var tabs = Utils.qs('#page-reports .tabs');
-
-        if (!page || !tabs || Utils.qs('#reportsToolbar')) {
-            return;
-        }
-
-        tabs.insertAdjacentHTML('afterend', [
-            '<div class="toolbar toolbar--wrap" id="reportsToolbar">',
-            '    <div class="date-field">',
-            '        <input type="number" id="reportYearInput" min="2020" max="2100" placeholder="Nam bao cao">',
-            '    </div>',
-            '    <div class="date-field">',
-            '        <select id="reportGroupBySelect">',
-            '            <option value="month">Theo thang</option>',
-            '            <option value="quarter">Theo quy</option>',
-            '        </select>',
-            '    </div>',
-            '</div>'
-        ].join(''));
+        // Reports toolbar is defined directly in HTML — no runtime injection needed
     }
 
     function ensureBoardingDetailModal() {
@@ -286,23 +202,23 @@
         dom.modalOverlay.insertAdjacentHTML('beforeend', [
             '<div class="modal" id="modal-boarding-detail" role="dialog" aria-modal="true" aria-labelledby="boardingDetailTitle" hidden>',
             '    <div class="modal-header">',
-            '        <h3 class="modal-title" id="boardingDetailTitle">Chi tiet phieu gui</h3>',
-            '        <button class="modal-close" data-action="close-modal" aria-label="Dong"><svg class="icon"><use href="#i-close" /></svg></button>',
+            '        <h3 class="modal-title" id="boardingDetailTitle">Chi tiết phiếu gửi</h3>',
+            '        <button class="modal-close" data-action="close-modal" aria-label="Đóng"><svg class="icon"><use href="#i-close" /></svg></button>',
             '    </div>',
             '    <div class="modal-body">',
             '        <input type="hidden" id="boardingDetailRecordId">',
             '        <dl class="detail-list">',
-            '            <div class="detail-row"><dt>Thu cung</dt><dd id="boardingDetailPet">-</dd></div>',
-            '            <div class="detail-row"><dt>Chu nuoi</dt><dd id="boardingDetailOwner">-</dd></div>',
-            '            <div class="detail-row"><dt>Trang thai</dt><dd id="boardingDetailStatus">-</dd></div>',
+            '            <div class="detail-row"><dt>Thú cưng</dt><dd id="boardingDetailPet">-</dd></div>',
+            '            <div class="detail-row"><dt>Chủ nuôi</dt><dd id="boardingDetailOwner">-</dd></div>',
+            '            <div class="detail-row"><dt>Trạng thái</dt><dd id="boardingDetailStatus">-</dd></div>',
             '            <div class="detail-row"><dt>Check-in</dt><dd id="boardingDetailCheckIn">-</dd></div>',
-            '            <div class="detail-row"><dt>Du kien tra</dt><dd id="boardingDetailExpected">-</dd></div>',
-            '            <div class="detail-row"><dt>Tra thuc te</dt><dd id="boardingDetailActual">-</dd></div>',
+            '            <div class="detail-row"><dt>Dự kiến trả</dt><dd id="boardingDetailExpected">-</dd></div>',
+            '            <div class="detail-row"><dt>Trả thực tế</dt><dd id="boardingDetailActual">-</dd></div>',
             '            <div class="detail-row"><dt>Base fee</dt><dd id="boardingDetailBaseFee">-</dd></div>',
             '            <div class="detail-row"><dt>Late fee</dt><dd id="boardingDetailLateFee">-</dd></div>',
             '            <div class="detail-row"><dt>Discount fee</dt><dd id="boardingDetailDiscountFee">-</dd></div>',
             '            <div class="detail-row"><dt>Total fee</dt><dd id="boardingDetailTotalFee">-</dd></div>',
-            '            <div class="detail-row"><dt>Ghi chu phieu</dt><dd id="boardingDetailNotesText">-</dd></div>',
+            '            <div class="detail-row"><dt>Ghi chú phiếu</dt><dd id="boardingDetailNotesText">-</dd></div>',
             '        </dl>',
             '        <div class="panel panel--flush">',
             '            <div class="panel-header">',
@@ -312,14 +228,14 @@
             '            <div id="boardingDetailNotes"></div>',
             '        </div>',
             '        <div class="field field--full">',
-            '            <label for="boardingDetailNoteInput">Them ghi chu cham soc</label>',
-            '            <textarea id="boardingDetailNoteInput" rows="3" placeholder="Nhap ghi chu moi..."></textarea>',
+            '            <label for="boardingDetailNoteInput">Thêm ghi chú chăm sóc</label>',
+            '            <textarea id="boardingDetailNoteInput" rows="3" placeholder="Nhập ghi chú mới..."></textarea>',
             '        </div>',
             '    </div>',
             '    <div class="modal-footer">',
-            '        <button class="btn btn-ghost" data-action="close-modal">Dong</button>',
-            '        <button class="btn btn-primary" id="boardingDetailSaveNoteBtn" data-action="save-care-note">Luu ghi chu</button>',
-            '        <button class="btn btn-primary" id="boardingDetailCheckoutBtn" data-action="open-return-from-detail">Tra thu cung</button>',
+            '        <button class="btn btn-ghost" data-action="close-modal">Đóng</button>',
+            '        <button class="btn btn-primary" id="boardingDetailSaveNoteBtn" data-action="save-care-note">Lưu ghi chú</button>',
+            '        <button class="btn btn-primary" id="boardingDetailCheckoutBtn" data-action="open-return-from-detail">Trả thú cưng</button>',
             '    </div>',
             '</div>'
         ].join(''));
@@ -334,6 +250,10 @@
 
         if (dom.petSearchInput) {
             dom.petSearchInput.value = state.pets.search;
+        }
+
+        if (dom.petOwnerFilter) {
+            dom.petOwnerFilter.value = state.pets.ownerFilterId == null ? '' : String(state.pets.ownerFilterId);
         }
 
         if (dom.boardingSearchInput) {
@@ -435,7 +355,7 @@
 
         toast.className = 'toast toast--' + tone;
         toast.innerHTML = [
-            '<div class="toast-title">', Utils.escapeHtml(tone === 'error' ? 'Co loi xay ra' : 'Thong bao'), '</div>',
+            '<div class="toast-title">', Utils.escapeHtml(tone === 'error' ? 'Có lỗi xảy ra' : 'Thông báo'), '</div>',
             '<div class="toast-body">', Utils.escapeHtml(message || ''), '</div>'
         ].join('');
 
@@ -453,21 +373,35 @@
 
         Utils.qsAll('.field-error', form).forEach(function resetError(errorNode) {
             errorNode.textContent = '';
+            errorNode.classList.remove('is-visible');
         });
 
         Utils.qsAll('input, select, textarea', form).forEach(function resetValidity(field) {
             field.setCustomValidity('');
+            field.classList.remove('is-invalid');
         });
     }
 
     function setFieldError(fieldId, message) {
         var errorNode = Utils.qs('#' + fieldId + 'Error');
+        var inputNode = Utils.qs('#' + fieldId);
 
-        if (!errorNode) {
-            return;
+        if (errorNode) {
+            errorNode.textContent = message || '';
+            if (message) {
+                errorNode.classList.add('is-visible');
+            } else {
+                errorNode.classList.remove('is-visible');
+            }
         }
 
-        errorNode.textContent = message || '';
+        if (inputNode) {
+            if (message) {
+                inputNode.classList.add('is-invalid');
+            } else {
+                inputNode.classList.remove('is-invalid');
+            }
+        }
     }
 
     function renderNavigation() {
@@ -501,7 +435,7 @@
 
     function buildPetCell(name, subtitle, type, imageUrl) {
         var avatar = imageUrl
-            ? '<img class="pet-avatar pet-avatar--img" src="' + Utils.escapeHtml(imageUrl) + '" alt="" loading="lazy">'
+            ? '<img class="pet-avatar pet-avatar--img" src="' + Utils.escapeHtml(imageUrl) + '" alt="" loading="lazy" onerror="this.onerror=null; this.outerHTML=\'<span class=\\\'pet-avatar\\\'>' + Utils.escapeHtml(Utils.getPetEmoji(type)) + '</span>\';">'
             : '<span class="pet-avatar">' + Utils.getPetEmoji(type) + '</span>';
 
         return [
@@ -524,7 +458,7 @@
     }
 
     function renderPagination(container, pageData, target) {
-        var currentPage = pageData.currentPage || 1;
+        var currentPage = pageData.currentPage || pageData.page || 1;
         var totalPages = Math.max(1, pageData.totalPages || 1);
         var visiblePages = Utils.getVisiblePages(currentPage, totalPages, 5);
 
@@ -547,22 +481,25 @@
     }
 
     function renderDashboard() {
-        var overview = Store.state.dashboard.overview || Store.createEmptyOverview();
-        var revenueSeries = Store.state.dashboard.revenue || [];
+        var data = Store.state.dashboard.data || Store.createEmptyDashboard();
 
         renderSegmentedFilters();
 
-        updateText('#dashboardTotalOwners', Utils.formatNumber(overview.totalOwners, '0'));
-        updateText('#dashboardTotalPets', Utils.formatNumber(overview.totalPets, '0'));
-        updateText('#dashboardCurrentBoardings', Utils.formatNumber(overview.currentBoardingCount, '0'));
-        updateText('#dashboardTotalRevenue', Utils.formatCurrency(overview.totalRevenue, '0 VND'));
-        updateText('#dashboardTotalCareNotes', Utils.formatNumber(overview.totalCareNotes, '0'));
-        updateText('#dashboardRevenueTitle', 'Doanh thu ' + Store.state.dashboard.revenueYear);
-        updateText('#dashboardRevenuePanelTotal', Utils.formatCurrency(sumRevenue(revenueSeries), '0 VND'));
+        updateText('#dashboardCurrentBoarding', Utils.formatNumber(data.currentBoardingCount, '0'));
+        updateText('#dashboardCheckInsToday', Utils.formatNumber(data.checkInsToday, '0'));
+        updateText('#dashboardCheckOutsToday', Utils.formatNumber(data.checkOutsToday, '0'));
+        updateText('#dashboardLateCheckOuts', Utils.formatNumber(data.lateCheckOuts, '0'));
 
-        renderRevenueChart('dashboardRevenueBars', 'dashboardRevenueLabels', revenueSeries, 'month');
-        renderDistributionList('dashboardDistributionList', overview.petDistribution || []);
+        // Highlight cảnh báo trả trễ
+        var lateCard = Utils.qs('#dashboardLateCard');
+        if (lateCard) {
+            lateCard.classList.toggle('stat-card--warning', data.lateCheckOuts > 0);
+        }
+
+        updateText('#dashboardCareNoteCount', Utils.formatNumber((data.todayCareNotes || []).length, '0'));
+
         renderDashboardRecentTable();
+        renderTodayCareNotes();
     }
 
     function renderDashboardRecentTable() {
@@ -573,23 +510,59 @@
         }
 
         if (!items.length) {
-            dom.dashboardRecentBody.innerHTML = '<tr><td colspan="6" class="mono">Chưa có phiếu gửi nào.</td></tr>';
+            dom.dashboardRecentBody.innerHTML = '<tr><td colspan="6" class="mono">Chưa có hoạt động nào.</td></tr>';
             return;
         }
 
         dom.dashboardRecentBody.innerHTML = items.map(function mapRecent(record) {
             var statusMeta = Utils.getStatusMeta(record.status);
-            var feeText = record.totalFee != null ? Utils.formatCurrency(record.totalFee) : '-';
+            var feeText = record.totalFee != null ? Utils.formatCurrency(record.totalFee) : '—';
+            var petDisplayName = record.petName || '—';
+            if (record.isPetDeleted) {
+                petDisplayName += ' (Đã xóa)';
+            }
+            var ownerDisplayName = record.ownerName || '—';
+            if (record.isOwnerDeleted) {
+                ownerDisplayName += ' (Đã xóa)';
+            }
 
             return [
                 '<tr>',
-                '    <td data-label="Thú cưng">', buildPetCell(record.petName, record.status === 'RETURNED' ? 'Đã hoàn tất' : 'Đang được chăm sóc', inferPetType(record.petId)), '</td>',
-                '    <td data-label="Chủ nuôi">', Utils.escapeHtml(record.ownerName || '-'), '</td>',
+                '    <td data-label="Thú cưng">', buildPetCell(petDisplayName, record.status === 'RETURNED' ? 'Đã hoàn tất' : 'Đang được chăm sóc', record.petType || 'Other'), '</td>',
+                '    <td data-label="Chủ nuôi">', Utils.escapeHtml(ownerDisplayName), '</td>',
                 '    <td class="mono" data-label="Check-in">', Utils.formatDate(record.checkInDate), '</td>',
                 '    <td data-label="Trạng thái"><span class="', statusMeta.className, '">', statusMeta.label, '</span></td>',
                 '    <td class="mono" data-label="Phí">', feeText, '</td>',
-                '    <td class="col-actions">', buildActionButton('view-boarding', record.id, 'Xem chi tiết', 'i-eye'), '</td>',
+                '    <td class="col-actions">', buildActionButton('view-boarding', record.recordId, 'Xem chi tiết', 'i-eye'), '</td>',
                 '</tr>'
+            ].join('');
+        }).join('');
+    }
+
+    function renderTodayCareNotes() {
+        var data = Store.state.dashboard.data || Store.createEmptyDashboard();
+        var notes = data.todayCareNotes || [];
+        var listNode = Utils.qs('#dashboardCareNotesList');
+
+        if (!listNode) {
+            return;
+        }
+
+        if (!notes.length) {
+            listNode.innerHTML = '<li class="care-note-empty">Chưa có ghi chú nào hôm nay.</li>';
+            return;
+        }
+
+        listNode.innerHTML = notes.map(function mapNote(note) {
+            var timeStr = note.createdAt ? Utils.formatDate(note.createdAt, 'HH:mm') : '';
+            return [
+                '<li class="care-note-item">',
+                '    <div class="care-note-header">',
+                '        <span class="care-note-pet">', Utils.escapeHtml(note.petName || '—'), '</span>',
+                '        <span class="care-note-time mono">', timeStr, '</span>',
+                '    </div>',
+                '    <p class="care-note-text">', Utils.escapeHtml(note.note || ''), '</p>',
+                '</li>'
             ].join('');
         }).join('');
     }
@@ -651,6 +624,7 @@
         var hasSearchOrType = Boolean((Store.state.pets.search || '').trim()) || Store.state.pets.type !== 'all';
 
         renderSegmentedFilters();
+        renderPetOwnerFilterOptions();
 
         if (subtitle) {
             subtitle.textContent = hasOwnerFilter
@@ -761,12 +735,20 @@
             dom.boardingTableBody.innerHTML = state.items.map(function mapRecord(record, index) {
                 var rowIndex = (state.page - 1) * state.pageSize + index + 1;
                 var statusMeta = Utils.getStatusMeta(record.status);
+                var petDisplayName = record.petName || '-';
+                if (record.isPetDeleted) {
+                    petDisplayName += ' (Đã xóa)';
+                }
+                var ownerDisplayName = record.ownerName || '-';
+                if (record.isOwnerDeleted) {
+                    ownerDisplayName += ' (Đã xóa)';
+                }
 
                 return [
                     '<tr>',
                     '    <td class="col-index mono">', rowIndex, '</td>',
-                    '    <td data-label="Thú cưng">', buildPetCell(record.petName, inferPetType(record.petId), inferPetType(record.petId)), '</td>',
-                    '    <td data-label="Chủ nuôi">', Utils.escapeHtml(record.ownerName || '-'), '</td>',
+                    '    <td data-label="Thú cưng">', buildPetCell(petDisplayName, inferPetType(record.petId), inferPetType(record.petId)), '</td>',
+                    '    <td data-label="Chủ nuôi">', Utils.escapeHtml(ownerDisplayName), '</td>',
                     '    <td class="mono" data-label="Check-in">', Utils.formatDate(record.checkInDate), '</td>',
                     '    <td class="mono" data-label="Thực tế trả">', Utils.formatDate(record.actualCheckOut), '</td>',
                     '    <td class="mono" data-label="Tổng phí">', Utils.formatCurrency(record.totalFee), '</td>',
@@ -787,42 +769,166 @@
 
     function renderReports() {
         var overview = Store.getReportOverview();
-        var metrics = Store.state.reports.metrics;
-        var topPetName = overview.topPet && overview.topPet.petName ? overview.topPet.petName : '-';
 
-        updateText('#reportsSubtitle', 'Tong quan nam ' + Store.state.reports.year);
-        updateText('#reportsTotalRevenue', Utils.formatCurrency(metrics.totalRevenue, '0 VND'));
-        updateText('#reportsTotalRecords', Utils.formatNumber(metrics.totalRecords, '0'));
-        updateText('#reportsTopPet', topPetName);
-        updateText('#reportsLateReturns', Utils.formatNumber(metrics.lateReturns, '0'));
-        updateText('#reportsRevenueTitle', Store.state.reports.groupBy === 'quarter' ? 'Doanh thu theo quy' : 'Doanh thu theo thang');
+        updateText('#reportsSubtitle', 'Phân tích dữ liệu năm ' + Store.state.reports.year);
+        updateText('#reportsTotalRevenue', Utils.formatCurrency(overview.totalRevenue, '0 VND'));
+        updateText('#reportsTotalBoardings', Utils.formatNumber(overview.totalBoardings, '0'));
+        updateText('#reportsAvgStay', (overview.averageLengthOfStay || 0).toFixed(1) + ' ngày');
+        updateText('#reportsLateRate', (overview.lateReturnRate || 0).toFixed(1) + '%');
+        updateText('#reportsRevenueTitle', Store.state.reports.groupBy === 'quarter' ? 'Doanh thu theo quý' : 'Doanh thu theo tháng');
 
-        renderRevenueChart('reportsRevenueBars', 'reportsRevenueLabels', Store.state.reports.revenue, Store.state.reports.groupBy);
+        renderRevenueChart('reportsRevenueChart', 'reportsRevenue', Store.state.reports.revenue, Store.state.reports.groupBy);
         renderDistributionList('reportsDistributionList', overview.petDistribution || []);
+        renderTopOwners(overview.topOwners || []);
+        renderTopPets(overview.topPets || []);
     }
 
-    function renderRevenueChart(barsId, labelsId, revenueSeries, groupBy) {
-        var barsNode = Utils.qs('#' + barsId);
-        var labelsNode = Utils.qs('#' + labelsId);
-        var maxRevenue = Math.max.apply(null, [1].concat((revenueSeries || []).map(function getValue(item) {
+    function renderTopOwners(owners) {
+        var tbody = Utils.qs('#reportsTopOwnersBody');
+
+        if (!tbody) {
+            return;
+        }
+
+        if (!owners.length) {
+            tbody.innerHTML = '<tr><td colspan="4" class="mono">Chưa có dữ liệu.</td></tr>';
+            return;
+        }
+
+        tbody.innerHTML = owners.map(function mapOwner(owner, index) {
+            return [
+                '<tr>',
+                '    <td class="mono">', (index + 1), '</td>',
+                '    <td>', Utils.escapeHtml(owner.ownerName || '—'), '</td>',
+                '    <td class="mono">', Utils.formatNumber(owner.totalBoardings, '0'), '</td>',
+                '    <td class="mono">', Utils.formatCurrency(owner.totalRevenue, '0 VND'), '</td>',
+                '</tr>'
+            ].join('');
+        }).join('');
+    }
+
+    function renderTopPets(pets) {
+        var tbody = Utils.qs('#reportsTopPetsBody');
+
+        if (!tbody) {
+            return;
+        }
+
+        if (!pets.length) {
+            tbody.innerHTML = '<tr><td colspan="4" class="mono">Chưa có dữ liệu.</td></tr>';
+            return;
+        }
+
+        tbody.innerHTML = pets.map(function mapPet(pet, index) {
+            return [
+                '<tr>',
+                '    <td class="mono">', (index + 1), '</td>',
+                '    <td>', buildPetCell(pet.petName || '—', pet.breed || '', pet.type || 'Other'), '</td>',
+                '    <td>', Utils.escapeHtml(Utils.getTypeLabel(pet.type)), '</td>',
+                '    <td class="mono">', Utils.formatNumber(pet.totalBoardings, '0'), '</td>',
+                '</tr>'
+            ].join('');
+        }).join('');
+    }
+
+    function renderRevenueChart(canvasId, chartKey, revenueSeries, groupBy) {
+        var canvas = Utils.qs('#' + canvasId);
+        var series = revenueSeries || [];
+
+        if (!canvas || typeof Chart === 'undefined') {
+            return;
+        }
+
+        var maxRevenue = Math.max.apply(null, [1].concat(series.map(function getValue(item) {
             return Utils.asNumber(item.revenue, 0);
         })));
 
-        if (barsNode) {
-            barsNode.innerHTML = (revenueSeries || []).map(function mapBar(item) {
-                var revenue = Utils.asNumber(item.revenue, 0);
-                var height = Math.max(8, Math.round(revenue / maxRevenue * 100));
-                var isPeak = revenue === maxRevenue && revenue > 0;
+        var labels = series.map(function mapLabel(item) {
+            return (groupBy === 'quarter' ? 'Q' : 'T') + item.period;
+        });
 
-                return '<div class="bar ' + (isPeak ? 'is-peak' : '') + '" style="--h:' + height + '%" title="' + Utils.escapeHtml((groupBy === 'quarter' ? 'Quy ' : 'Thang ') + item.period + ': ' + Utils.formatCurrency(revenue)) + '"></div>';
-            }).join('');
+        var values = series.map(function mapValue(item) {
+            return Utils.asNumber(item.revenue, 0);
+        });
+
+        var barColors = series.map(function mapColor(item) {
+            var revenue = Utils.asNumber(item.revenue, 0);
+            return (revenue === maxRevenue && revenue > 0) ? '#c68a34' : '#d2dbd7';
+        });
+
+        var hoverColors = series.map(function mapHoverColor(item) {
+            var revenue = Utils.asNumber(item.revenue, 0);
+            return (revenue === maxRevenue && revenue > 0) ? '#ad7529' : '#3d6d63';
+        });
+
+        var existingChart = chartInstances[chartKey];
+
+        if (existingChart) {
+            existingChart.seriesData = series;
+            existingChart.groupByType = groupBy;
+            existingChart.data.labels = labels;
+            existingChart.data.datasets[0].data = values;
+            existingChart.data.datasets[0].backgroundColor = barColors;
+            existingChart.data.datasets[0].hoverBackgroundColor = hoverColors;
+            existingChart.update();
+            return;
         }
 
-        if (labelsNode) {
-            labelsNode.innerHTML = (revenueSeries || []).map(function mapLabel(item) {
-                return '<span>' + (groupBy === 'quarter' ? 'Q' : 'T') + item.period + '</span>';
-            }).join('');
-        }
+        var chart = new Chart(canvas.getContext('2d'), {
+            type: 'bar',
+            data: {
+                labels: labels,
+                datasets: [{
+                    data: values,
+                    backgroundColor: barColors,
+                    hoverBackgroundColor: hoverColors,
+                    borderRadius: {topLeft: 5, topRight: 5, bottomLeft: 2, bottomRight: 2},
+                    borderSkipped: false,
+                    minBarLength: 6,
+                    categoryPercentage: 0.9,
+                    barPercentage: 0.9
+                }]
+            },
+            options: {
+                responsive: true,
+                maintainAspectRatio: false,
+                animation: {duration: 220},
+                plugins: {
+                    legend: {display: false},
+                    tooltip: {
+                        backgroundColor: '#12211d',
+                        padding: 8,
+                        displayColors: false,
+                        callbacks: {
+                            title: function buildTitle(items) {
+                                var chartInstance = chartInstances[chartKey];
+                                var currentSeries = (chartInstance && chartInstance.seriesData) ? chartInstance.seriesData : series;
+                                var currentGroupBy = (chartInstance && chartInstance.groupByType) ? chartInstance.groupByType : groupBy;
+                                var item = currentSeries[items[0].dataIndex] || {};
+                                return (currentGroupBy === 'quarter' ? 'Quý ' : 'Tháng ') + (item.period != null ? item.period : '');
+                            },
+                            label: function buildLabel(item) {
+                                return Utils.formatCurrency(item.parsed.y);
+                            }
+                        }
+                    }
+                },
+                scales: {
+                    x: {
+                        grid: {display: false},
+                        border: {display: false},
+                        ticks: {font: {family: "'IBM Plex Mono', monospace", size: 10.5}, color: '#8a9994'}
+                    },
+                    y: {
+                        display: false,
+                        beginAtZero: true
+                    }
+                }
+            }
+        });
+        chart.seriesData = series;
+        chart.groupByType = groupBy;
+        chartInstances[chartKey] = chart;
     }
 
     function renderDistributionList(listId, items) {
@@ -864,7 +970,7 @@
             ? pets.map(function mapPet(pet) {
                 return '<span class="pet-chip">' + Utils.escapeHtml(Utils.getPetEmoji(pet.type) + ' ' + pet.name) + '</span>';
             }).join('')
-            : '<span class="mono">Chua co thu cung</span>');
+            : '<span class="mono">Chưa có thú cưng</span>');
     }
 
     function renderOwnerForm(owner) {
@@ -872,24 +978,52 @@
 
         clearFormErrors(dom.ownerForm);
 
-        updateText('#ownerFormTitle', owner ? 'Cap nhat chu nuoi' : 'Them chu nuoi');
+        updateText('#ownerFormTitle', owner ? 'Cập nhật chủ nuôi' : 'Thêm chủ nuôi');
         setInputValue('#ownerFormId', owner && owner.id || '');
-        setInputValue('#ownerFormName', owner && owner.name || '');
-        setInputValue('#ownerFormPhone', owner && owner.phone || '');
-        setInputValue('#ownerFormEmail', owner && owner.email || '');
-        setInputValue('#ownerFormAddress', owner && owner.address || '');
-        setInputValue('#ownerAccountUsername', '');
-        setInputValue('#ownerAccountPassword', '');
+
+        if (!owner) {
+            var draft = null;
+            try {
+                var draftJson = localStorage.getItem('draft_ownerForm');
+                if (draftJson) draft = JSON.parse(draftJson);
+            } catch (e) {
+            }
+
+            if (draft) {
+                setInputValue('#ownerFormName', draft.name || '');
+                setInputValue('#ownerFormPhone', draft.phone || '');
+                setInputValue('#ownerFormEmail', draft.email || '');
+                setInputValue('#ownerFormAddress', draft.address || '');
+                setInputValue('#ownerAccountUsername', '');
+                setInputValue('#ownerAccountPassword', '');
+                hasAccount = Boolean(draft.createAccount);
+            } else {
+                setInputValue('#ownerFormName', '');
+                setInputValue('#ownerFormPhone', '');
+                setInputValue('#ownerFormEmail', '');
+                setInputValue('#ownerFormAddress', '');
+                setInputValue('#ownerAccountUsername', '');
+                setInputValue('#ownerAccountPassword', '');
+            }
+        } else {
+            setInputValue('#ownerFormName', owner.name || '');
+            setInputValue('#ownerFormPhone', owner.phone || '');
+            setInputValue('#ownerFormEmail', owner.email || '');
+            setInputValue('#ownerFormAddress', owner.address || '');
+            setInputValue('#ownerAccountUsername', '');
+            setInputValue('#ownerAccountPassword', '');
+        }
 
         if (dom.ownerFormHasAccount) {
             dom.ownerFormHasAccount.checked = hasAccount;
             dom.ownerFormHasAccount.disabled = hasAccount;
+
         }
 
         if (dom.ownerAccountCheckboxLabel) {
             dom.ownerAccountCheckboxLabel.textContent = hasAccount
-                ? 'Chu nuoi da co tai khoan customer'
-                : 'Tao tai khoan customer cho chu nuoi';
+                ? 'Chủ nuôi đã có tài khoản customer'
+                : 'Tạo tài khoản customer cho chủ nuôi';
         }
 
         toggleOwnerAccountFields(hasAccount, hasAccount);
@@ -911,14 +1045,40 @@
         clearFormErrors(dom.petForm);
         renderOwnerSelectOptions(pet && pet.ownerId);
 
-        updateText('#petFormTitle', pet ? 'Cap nhat thu cung' : 'Them thu cung');
+        updateText('#petFormTitle', pet ? 'Cập nhật thú cưng' : 'Thêm thú cưng');
         setInputValue('#petFormId', pet && pet.id || '');
-        setInputValue('#petFormName', pet && pet.name || '');
-        setInputValue('#petFormBreed', pet && pet.breed || '');
-        setInputValue('#petFormAge', pet && pet.age != null ? pet.age : '');
-        setInputValue('#petFormWeight', pet && pet.weight != null ? pet.weight : '');
-        setInputValue('#petFormType', pet && pet.type || 'Dog');
-        setInputValue('#petFormImageUrl', pet && pet.imageUrl || '');
+
+        if (!pet) {
+            var draft = null;
+            try {
+                var draftJson = localStorage.getItem('draft_petForm');
+                if (draftJson) draft = JSON.parse(draftJson);
+            } catch (e) {
+            }
+
+            if (draft) {
+                setInputValue('#petFormName', draft.name || '');
+                setInputValue('#petFormBreed', draft.breed || '');
+                setInputValue('#petFormAge', draft.age != null ? draft.age : '');
+                setInputValue('#petFormWeight', draft.weight != null ? draft.weight : '');
+                setInputValue('#petFormType', draft.type || 'Dog');
+                setInputValue('#petFormImageUrl', draft.imageUrl || '');
+            } else {
+                setInputValue('#petFormName', '');
+                setInputValue('#petFormBreed', '');
+                setInputValue('#petFormAge', '');
+                setInputValue('#petFormWeight', '');
+                setInputValue('#petFormType', 'Dog');
+                setInputValue('#petFormImageUrl', '');
+            }
+        } else {
+            setInputValue('#petFormName', pet.name || '');
+            setInputValue('#petFormBreed', pet.breed || '');
+            setInputValue('#petFormAge', pet.age != null ? pet.age : '');
+            setInputValue('#petFormWeight', pet.weight != null ? pet.weight : '');
+            setInputValue('#petFormType', pet.type || 'Dog');
+            setInputValue('#petFormImageUrl', pet.imageUrl || '');
+        }
 
         if (dom.petFormStatus) {
             dom.petFormStatus.value = status === 'BOARDING' ? 'boarding' : 'home';
@@ -929,12 +1089,29 @@
         var today = Utils.toDateInputValue(new Date());
 
         clearFormErrors(dom.boardingForm);
-        renderBoardingPetOptions();
-        updateText('#boardingFormTitle', 'Tao phieu gui');
-        setInputValue('#boardingFormCheckin', today);
-        setInputValue('#boardingFormExpected', today);
-        setInputValue('#boardingFormPrice', '');
-        setInputValue('#boardingFormNote', '');
+
+        var draft = null;
+        try {
+            var draftJson = localStorage.getItem('draft_boardingForm');
+            if (draftJson) draft = JSON.parse(draftJson);
+        } catch (e) {
+        }
+
+        if (draft) {
+            renderBoardingPetOptions(draft.petId);
+            updateText('#boardingFormTitle', 'Tạo phiếu gửi');
+            setInputValue('#boardingFormCheckin', today);
+            setInputValue('#boardingFormExpected', today);
+            setInputValue('#boardingFormPrice', draft.pricePerDay || '');
+            setInputValue('#boardingFormNote', draft.notes || '');
+        } else {
+            renderBoardingPetOptions();
+            updateText('#boardingFormTitle', 'Tạo phiếu gửi');
+            setInputValue('#boardingFormCheckin', today);
+            setInputValue('#boardingFormExpected', today);
+            setInputValue('#boardingFormPrice', '');
+            setInputValue('#boardingFormNote', '');
+        }
     }
 
     function renderBoardingPetOptions(selectedPetId) {
@@ -945,11 +1122,11 @@
         }
 
         if (!options.length) {
-            dom.boardingFormPet.innerHTML = '<option value="">Khong con thu cung san sang gui</option>';
+            dom.boardingFormPet.innerHTML = '<option value="">Không còn thú cưng sẵn sàng gửi</option>';
             return;
         }
 
-        dom.boardingFormPet.innerHTML = ['<option value="">Chon thu cung</option>'].concat(options.map(function mapOption(pet) {
+        dom.boardingFormPet.innerHTML = ['<option value="">Chọn thú cưng</option>'].concat(options.map(function mapOption(pet) {
             var selected = String(selectedPetId || '') === String(pet.id) ? ' selected' : '';
             return '<option value="' + pet.id + '"' + selected + '>' + Utils.escapeHtml(pet.name + ' - ' + (pet.ownerName || '')) + '</option>';
         })).join('');
@@ -960,7 +1137,7 @@
             return;
         }
 
-        dom.petFormOwner.innerHTML = ['<option value="">Chon chu nuoi</option>'].concat((Store.state.owners.all || []).map(function mapOwner(owner) {
+        dom.petFormOwner.innerHTML = ['<option value="">Chọn chủ nuôi</option>'].concat((Store.state.owners.all || []).map(function mapOwner(owner) {
             var selected = String(selectedOwnerId || '') === String(owner.id) ? ' selected' : '';
             return '<option value="' + owner.id + '"' + selected + '>' + Utils.escapeHtml(owner.name + ' - ' + (owner.phone || '')) + '</option>';
         })).join('');
@@ -971,8 +1148,19 @@
             return;
         }
 
-        dom.boardingOwnerFilter.innerHTML = ['<option value="">Tat ca chu nuoi</option>'].concat((Store.state.owners.all || []).map(function mapOwner(owner) {
+        dom.boardingOwnerFilter.innerHTML = ['<option value="">Tất cả chủ nuôi</option>'].concat((Store.state.owners.all || []).map(function mapOwner(owner) {
             var selected = String(Store.state.boarding.ownerId || '') === String(owner.id) ? ' selected' : '';
+            return '<option value="' + owner.id + '"' + selected + '>' + Utils.escapeHtml(owner.name + ' - ' + (owner.phone || '')) + '</option>';
+        })).join('');
+    }
+
+    function renderPetOwnerFilterOptions() {
+        if (!dom.petOwnerFilter) {
+            return;
+        }
+
+        dom.petOwnerFilter.innerHTML = ['<option value="">Tất cả chủ nuôi</option>'].concat((Store.state.owners.all || []).map(function mapOwner(owner) {
+            var selected = String(Store.state.pets.ownerFilterId || '') === String(owner.id) ? ' selected' : '';
             return '<option value="' + owner.id + '"' + selected + '>' + Utils.escapeHtml(owner.name + ' - ' + (owner.phone || '')) + '</option>';
         })).join('');
     }
@@ -986,39 +1174,6 @@
         clearReturnPreview();
     }
 
-    function updateReturnFeePreviewV2(record, actualDate) {
-        var feePreview = Utils.calculateBoardingFees(record, actualDate);
-
-        if (dom.returnPetFee) {
-            dom.returnPetFee.value = feePreview.totalFee || 0;
-            dom.returnPetFee.placeholder = 'He thong se tinh khi xac nhan';
-            dom.returnPetFee.title = 'Don gia/ngay: ' + Utils.formatCurrency(record && record.pricePerDay);
-        }
-
-        if (dom.lateFee) {
-            dom.lateFee.value = feePreview.lateFee || 0;
-            dom.lateFee.placeholder = 'He thong se tinh khi xac nhan';
-        }
-
-        if (dom.discountFee) {
-            dom.discountFee.value = feePreview.discountFee || 0;
-            dom.discountFee.placeholder = '0';
-        }
-    }
-
-    function updateReturnFeePreview(record, actualDate) {
-
-        if (dom.returnPetFee) {
-            dom.returnPetFee.value = '';
-            dom.returnPetFee.placeholder = 'Hệ thống sẽ tính khi xác nhận';
-            dom.returnPetFee.title = 'Đơn giá/ngày: ' + Utils.formatCurrency(record && record.pricePerDay);
-        }
-
-        if (dom.lateFee) {
-            dom.lateFee.value = '';
-            dom.lateFee.placeholder = 'Hệ thống sẽ tính khi xác nhận';
-        }
-    }
 
     function clearReturnPreview() {
         setNumberValue(dom.boardingDays, '');
@@ -1074,10 +1229,19 @@
         var notesContainer = Utils.qs('#boardingDetailNotes');
         var checkoutBtn = Utils.qs('#boardingDetailCheckoutBtn');
 
+        var petName = pet ? pet.name : '';
+        if (detail && detail.isPetDeleted && petName) {
+            petName += ' (Đã xóa)';
+        }
+        var ownerName = owner ? owner.name : '';
+        if (detail && detail.isOwnerDeleted && ownerName) {
+            ownerName += ' (Đã xóa)';
+        }
+
         setInputValue('#boardingDetailRecordId', detail && detail.id || '');
-        updateText('#boardingDetailTitle', pet ? 'Phiếu gửi - ' + pet.name : 'Chi tiết phiếu gửi');
-        updateHtml('#boardingDetailPet', pet ? buildPetCell(pet.name, pet.type, pet.type) : '-');
-        updateText('#boardingDetailOwner', owner && owner.name || '-');
+        updateText('#boardingDetailTitle', pet ? 'Phiếu gửi - ' + petName : 'Chi tiết phiếu gửi');
+        updateHtml('#boardingDetailPet', pet ? buildPetCell(petName, pet.type, pet.type) : '-');
+        updateText('#boardingDetailOwner', ownerName || '-');
         updateHtml('#boardingDetailStatus', '<span class="' + statusMeta.className + '">' + statusMeta.label + '</span>');
         updateText('#boardingDetailCheckIn', Utils.formatDate(detail && detail.checkInDate));
         updateText('#boardingDetailExpected', Utils.formatDate(detail && detail.expectedCheckOutDate));
@@ -1088,30 +1252,102 @@
         updateText('#boardingDetailTotalFee', Utils.formatCurrency(detail && detail.totalFee));
         updateText('#boardingDetailNotesText', detail && detail.notes || '-');
         updateText('#boardingDetailNoteCount', Utils.formatNumber(careNotes.length, '0'));
-        setInputValue('#boardingDetailNoteInput', '');
+        var isReturned = detail && detail.status === 'RETURNED';
+        var saveNoteBtn = Utils.qs('#boardingDetailSaveNoteBtn');
+        var noteInput = Utils.qs('#boardingDetailNoteInput');
+
+        if (saveNoteBtn) {
+            saveNoteBtn.disabled = isReturned;
+        }
+        if (noteInput) {
+            noteInput.value = '';
+            noteInput.disabled = isReturned;
+            noteInput.placeholder = isReturned ? 'Không thể thêm ghi chú cho phiếu đã trả.' : 'Nhập ghi chú mới...';
+        }
 
         if (checkoutBtn) {
+            checkoutBtn.disabled = isReturned;
             checkoutBtn.hidden = !detail || detail.status !== 'BOARDING';
             checkoutBtn.dataset.id = detail && detail.id ? detail.id : '';
         }
 
         if (notesContainer) {
             notesContainer.innerHTML = careNotes.length
-                ? careNotes.map(function mapNote(note) {
-                    return [
-                        '<div class="detail-row">',
-                        '    <dt class="mono">', Utils.formatDateTime(note.createdAt), '</dt>',
-                        '    <dd>', Utils.escapeHtml(note.note || ''), '</dd>',
-                        '</div>'
-                    ].join('');
-                }).join('')
-                : '<p class="mono">Chua co ghi chu cham soc.</p>';
+                ? '<div class="care-timeline">' + careNotes.map(function mapNote(note) {
+                var activity = Utils.detectCareActivity(note.note);
+                return [
+                    '<div class="care-timeline-item">',
+                    '    <div class="care-timeline-icon" title="', Utils.escapeHtml(activity.label), '">', activity.emoji, '</div>',
+                    '    <div class="care-timeline-content">',
+                    '        <div class="care-timeline-activity">', Utils.escapeHtml(activity.label), '</div>',
+                    '        <div class="care-timeline-text">', Utils.escapeHtml(note.note || ''), '</div>',
+                    '        <div class="care-timeline-time">',
+                    '            <svg class="icon" style="width: 12px; height: 12px;"><use href="#i-clock" /></svg>',
+                    '            ', Utils.formatDateTime(note.createdAt),
+                    '        </div>',
+                    '    </div>',
+                    '</div>'
+                ].join('');
+            }).join('') + '</div>'
+                : '<p class="mono">Chưa có ghi chú chăm sóc.</p>';
         }
     }
 
     function renderDeleteConfirm(config) {
         Store.state.ui.deleteTarget = config || null;
-        updateText('#confirmDeleteText', config && config.message || 'Ban co chac chan muon xoa du lieu nay?');
+        updateText('#confirmDeleteText', config && config.message || 'Bạn có chắc chắn muốn xóa dữ liệu này?');
+    }
+
+    function exportReportsExcel() {
+        var overview = Store.getReportOverview();
+        var year = Store.state.reports.year;
+        var csvRows = [];
+
+        // Header
+        csvRows.push('Báo cáo năm ' + year);
+        csvRows.push('');
+
+        // Tổng quan
+        csvRows.push('Tổng doanh thu,' + (overview.totalRevenue || 0));
+        csvRows.push('Tổng lượt lưu trú,' + (overview.totalBoardings || 0));
+        csvRows.push('Lưu trú trung bình (ngày),' + (overview.averageLengthOfStay || 0));
+        csvRows.push('Tỷ lệ trả trễ (%),' + (overview.lateReturnRate || 0));
+        csvRows.push('');
+
+        // Doanh thu
+        csvRows.push('Doanh thu theo ' + (Store.state.reports.groupBy === 'quarter' ? 'quý' : 'tháng'));
+        csvRows.push('Kỳ,Doanh thu');
+        (Store.state.reports.revenue || []).forEach(function addRevRow(item) {
+            csvRows.push(item.period + ',' + (item.revenue || 0));
+        });
+        csvRows.push('');
+
+        // Top chủ nuôi
+        csvRows.push('Top khách hàng thân thiết');
+        csvRows.push('Tên,Lượt gửi,Doanh thu');
+        (overview.topOwners || []).forEach(function addOwnerRow(owner) {
+            csvRows.push(owner.ownerName + ',' + owner.totalBoardings + ',' + owner.totalRevenue);
+        });
+        csvRows.push('');
+
+        // Top pet
+        csvRows.push('Top thú cưng gửi nhiều nhất');
+        csvRows.push('Tên,Loại,Lượt gửi');
+        (overview.topPets || []).forEach(function addPetRow(pet) {
+            csvRows.push(pet.petName + ',' + (pet.type || '') + ',' + pet.totalBoardings);
+        });
+
+        var csvContent = '\uFEFF' + csvRows.join('\n');
+        var blob = new Blob([csvContent], {type: 'text/csv;charset=utf-8;'});
+        var link = document.createElement('a');
+        link.href = URL.createObjectURL(blob);
+        link.download = 'bao-cao-' + year + '.csv';
+        link.click();
+        URL.revokeObjectURL(link.href);
+    }
+
+    function exportReportsPdf() {
+        window.print();
     }
 
     function renderAll() {
@@ -1185,20 +1421,18 @@
     }
 
     function renderCustomerMyPets() {
-        var allPets = Store.state.customer.pets;
-        var pets = Store.getFilteredCustomerPets();
-        var activeCount = allPets.filter(function isBoarding(pet) {
-            return pet.currentStatus === 'BOARDING';
-        }).length;
+        var pageData = Store.getCustomerPetsPageData();
+        var pets = pageData.items;
+        var stats = Store.getCustomerOverviewStats();
 
         Utils.qsAll('#petTypeTabs .tab').forEach(function markType(button) {
-            button.classList.toggle('is-active', button.dataset.type === Store.state.customer.petType);
+            button.classList.toggle('is-active', button.dataset.type === Store.state.customer.pets.type);
         });
 
-        updateText('#customerPetCount', Utils.formatNumber(allPets.length, '0'));
-        updateText('#customerPetTabCount', Utils.formatNumber(allPets.length, '0'));
-        updateText('#customerActiveCount', Utils.formatNumber(activeCount, '0'));
-        updateText('#customerTotalStays', Utils.formatNumber(Store.state.customer.boarding.all.length, '0'));
+        updateText('#customerPetCount', Utils.formatNumber(stats.totalPets, '0'));
+        updateText('#customerPetTabCount', Utils.formatNumber(stats.totalPets, '0'));
+        updateText('#customerActiveCount', Utils.formatNumber(stats.activeBoardingCount, '0'));
+        updateText('#customerTotalStays', Utils.formatNumber(stats.totalStays, '0'));
 
         if (!dom.myPetsTableBody) {
             return;
@@ -1206,15 +1440,17 @@
 
         if (!pets.length) {
             dom.myPetsTableBody.innerHTML = '<tr><td colspan="8" class="mono">Không tìm thấy thú cưng phù hợp.</td></tr>';
+            if (dom.customerPetsPagination) dom.customerPetsPagination.innerHTML = '';
             return;
         }
 
         dom.myPetsTableBody.innerHTML = pets.map(function mapPet(pet, index) {
+            var rowIndex = (pageData.currentPage - 1) * pageData.pageSize + index + 1;
             var statusMeta = Utils.getStatusMeta(pet.currentStatus);
 
             return [
                 '<tr>',
-                '    <td class="col-index mono">', index + 1, '</td>',
+                '    <td class="col-index mono">', rowIndex, '</td>',
                 '    <td data-label="Thú cưng">', buildPetCell(pet.name, '', pet.type, pet.imageUrl), '</td>',
                 '    <td data-label="Loại"><span class="tag tag--type">', Utils.escapeHtml(pet.type || '-'), '</span></td>',
                 '    <td data-label="Giống">', Utils.escapeHtml(pet.breed || '-'), '</td>',
@@ -1225,19 +1461,23 @@
                 '</tr>'
             ].join('');
         }).join('');
+
+        renderPagination(dom.customerPetsPagination, pageData, 'customer-pets');
     }
 
     function renderCustomerCurrentBoarding() {
         var records = Store.getCustomerActiveBoardings();
+        var pageData = Store.state.customer.boarding.active;
 
-        updateText('#currentBoardingCount', Utils.formatNumber(records.length, '0'));
+        updateText('#currentBoardingCount', Utils.formatNumber(pageData.totalElements, '0'));
 
         if (!dom.currentBoardingList) {
             return;
         }
 
         if (!records.length) {
-            dom.currentBoardingList.innerHTML = '<p class="mono">Hien khong co thu cung nao dang gui.</p>';
+            dom.currentBoardingList.innerHTML = '<p class="mono">Hiện không có thú cưng nào đang gửi.</p>';
+            if (dom.customerActivePagination) dom.customerActivePagination.innerHTML = '';
             return;
         }
 
@@ -1253,7 +1493,7 @@
                 '        <div class="boarding-card-name">',
                 '            <strong>', Utils.escapeHtml(record.petName || '-'), '</strong>',
                 typeLabel ? '<span class="tag tag--type">' + Utils.escapeHtml(typeLabel) + '</span>' : '',
-                '            <span class="tag tag--coral">Dang gui</span>',
+                '            <span class="tag tag--coral">Đang gửi</span>',
                 '        </div>',
                 '    </div>',
                 '    <div class="boarding-card-meta">',
@@ -1268,17 +1508,20 @@
                 ].join('') : '',
                 '    <button class="care-note-toggle" data-action="view-boarding-detail" data-id="', record.id, '">',
                 '        <svg class="icon icon-sm"><use href="#i-note" /></svg>',
-                '        Xem ghi chu cham soc (', noteCount, ')',
+                '        Xem ghi chú chăm sóc (', noteCount, ')',
                 '    </button>',
                 '</div>'
             ].join('');
         }).join('');
+
+        renderPagination(dom.customerActivePagination, pageData, 'customerActive');
     }
 
     function renderCustomerHistory() {
         var records = Store.getCustomerHistoryBoardings();
+        var pageData = Store.state.customer.boarding.history;
 
-        updateText('#historyCount', Utils.formatNumber(records.length, '0'));
+        updateText('#historyCount', Utils.formatNumber(pageData.totalElements, '0'));
 
         if (!dom.historyTableBody) {
             return;
@@ -1286,6 +1529,7 @@
 
         if (!records.length) {
             dom.historyTableBody.innerHTML = '<tr><td colspan="8" class="mono">Chưa có lịch sử gửi nào.</td></tr>';
+            if (dom.customerHistoryPagination) dom.customerHistoryPagination.innerHTML = '';
             return;
         }
 
@@ -1293,10 +1537,11 @@
             var pet = Store.findCustomerPetById(record.petId);
             var days = Utils.daysBetween(record.checkInDate, record.actualCheckOut);
             var lateFee = Utils.asNumber(record.lateFee, 0);
+            var actualIndex = (pageData.page - 1) * pageData.pageSize + index + 1;
 
             return [
                 '<tr>',
-                '    <td class="col-index mono">', index + 1, '</td>',
+                '    <td class="col-index mono">', actualIndex, '</td>',
                 '    <td data-label="Thú cưng">', buildPetCell(record.petName, '', pet ? pet.type : ''), '</td>',
                 '    <td class="mono" data-label="Check-in">', Utils.formatDate(record.checkInDate), '</td>',
                 '    <td class="mono" data-label="Ngày trả">', Utils.formatDate(record.actualCheckOut), '</td>',
@@ -1307,6 +1552,8 @@
                 '</tr>'
             ].join('');
         }).join('');
+
+        renderPagination(dom.customerHistoryPagination, pageData, 'customerHistory');
     }
 
     function renderCustomerBoardingDetail(record, careNotes) {
@@ -1332,24 +1579,32 @@
         updateText('#bdDays', days != null ? days + ' ngay' : '-');
         updateText('#bdFee', feeText);
         updateHtml('#bdStatus', '<span class="' + statusMeta.className + '">' + statusMeta.label + '</span>');
-        updateText('#bdNote', (record && record.notes) || 'Khong co ghi chu.');
+        updateText('#bdNote', (record && record.notes) || 'Không có ghi chú.');
 
         if (listNode) {
             listNode.innerHTML = (careNotes && careNotes.length)
-                ? careNotes.map(function mapNote(note) {
-                    return [
-                        '<div class="care-note-item">',
-                        '    <div class="care-note-text">', Utils.escapeHtml(note.note || ''), '</div>',
-                        '    <div class="care-note-time"><svg class="icon"><use href="#i-clock" /></svg>', Utils.formatDateTime(note.createdAt), '</div>',
-                        '</div>'
-                    ].join('');
-                }).join('')
-                : '<p class="mono">Chua co ghi chu cham soc.</p>';
+                ? '<div class="care-timeline">' + careNotes.map(function mapNote(note) {
+                var activity = Utils.detectCareActivity(note.note);
+                return [
+                    '<div class="care-timeline-item">',
+                    '    <div class="care-timeline-icon" title="', Utils.escapeHtml(activity.label), '">', activity.emoji, '</div>',
+                    '    <div class="care-timeline-content">',
+                    '        <div class="care-timeline-activity">', Utils.escapeHtml(activity.label), '</div>',
+                    '        <div class="care-timeline-text">', Utils.escapeHtml(note.note || ''), '</div>',
+                    '        <div class="care-timeline-time">',
+                    '            <svg class="icon" style="width: 12px; height: 12px;"><use href="#i-clock" /></svg>',
+                    '            ', Utils.formatDateTime(note.createdAt),
+                    '        </div>',
+                    '    </div>',
+                    '</div>'
+                ].join('');
+            }).join('') + '</div>'
+                : '<p class="mono">Chưa có ghi chú chăm sóc.</p>';
         }
     }
 
-    function renderCustomerPetDetail(pet) {
-        var records = pet ? Store.getCustomerBoardingsByPet(pet.id) : [];
+    function renderCustomerPetDetail(pet, records) {
+        records = records || [];
         var statusMeta = Utils.getStatusMeta(pet && pet.currentStatus);
         var lastRecord = records.slice().sort(function sortByCheckIn(left, right) {
             return new Date(right.checkInDate) - new Date(left.checkInDate);
@@ -1358,13 +1613,13 @@
         updateText('#petDetailTitle', Utils.getPetEmoji(pet && pet.type) + ' ' + ((pet && pet.name) || '-'));
         updateText('#pdType', (pet && pet.type) || '-');
         updateText('#pdBreed', (pet && pet.breed) || '-');
-        updateText('#pdAge', pet && pet.age != null ? pet.age + ' tuoi' : '-');
+        updateText('#pdAge', pet && pet.age != null ? pet.age + ' tuổi' : '-');
         updateText('#pdWeight', pet && pet.weight != null ? pet.weight + ' kg' : '-');
         updateHtml('#pdStatus', '<span class="' + statusMeta.className + '">' + statusMeta.label + '</span>');
         updateText('#pdLastStay', lastRecord
-            ? Utils.formatDate(lastRecord.checkInDate) + ' \u2192 ' + (lastRecord.actualCheckOut ? Utils.formatDate(lastRecord.actualCheckOut) : Utils.formatDate(lastRecord.expectedCheckOutDate))
+            ? Utils.formatDate(lastRecord.checkInDate) + ' → ' + (lastRecord.actualCheckOut ? Utils.formatDate(lastRecord.actualCheckOut) : Utils.formatDate(lastRecord.expectedCheckOutDate))
             : '-');
-        updateText('#pdTotalStays', records.length + ' lan');
+        updateText('#pdTotalStays', records.length + ' lần');
     }
 
     window.AdminUI = {
@@ -1398,6 +1653,8 @@
         setSidebarOpen: setSidebarOpen,
         toggleSidebar: toggleSidebar,
         closeSidebar: closeSidebar,
+        exportReportsExcel: exportReportsExcel,
+        exportReportsPdf: exportReportsPdf,
 
         // Customer
         renderCustomerAll: renderCustomerAll,

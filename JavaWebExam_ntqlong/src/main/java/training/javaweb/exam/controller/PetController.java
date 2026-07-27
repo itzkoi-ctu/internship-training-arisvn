@@ -9,7 +9,8 @@ import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.security.core.Authentication;
 import org.springframework.web.bind.annotation.*;
-import training.javaweb.exam.dto.request.PetRequest;
+import training.javaweb.exam.dto.request.PetCreateRequest;
+import training.javaweb.exam.dto.request.PetUpdateRequest;
 import training.javaweb.exam.dto.response.ApiResponse;
 import training.javaweb.exam.service.IPetService;
 
@@ -22,7 +23,7 @@ public class PetController {
 
 
     @PostMapping("/admin")
-    public ResponseEntity<ApiResponse> createPet(@RequestBody @Valid PetRequest petRequest) {
+    public ResponseEntity<ApiResponse> createPet(@RequestBody @Valid PetCreateRequest petRequest) {
         return ResponseEntity.status(HttpStatus.CREATED).body(new ApiResponse(HttpStatus.CREATED.value(), "Thêm thú cưng thành công", petService.createPet(petRequest)));
     }
 
@@ -33,8 +34,8 @@ public class PetController {
             @RequestParam(required = false) Long ownerId,
             @RequestParam(required = false) String sortBy,
             @RequestParam(required = false, defaultValue = "asc") String sortDir,
-            @RequestParam(required = true, defaultValue = "1") int page,
-            @RequestParam(required = true, defaultValue = "5") int size
+            @RequestParam(required = false, defaultValue = "1") int page,
+            @RequestParam(required = false, defaultValue = "5") int size
     ) {
         return ResponseEntity.ok(new ApiResponse<>(HttpStatus.OK.value(), "Lấy danh sách thú cưng thành công", petService.findAllPets(petName, type, ownerId, sortBy, sortDir, page, size)));
     }
@@ -45,7 +46,7 @@ public class PetController {
     }
 
     @PutMapping("/admin/{id}/update")
-    public ResponseEntity<ApiResponse> updatePet(@PathVariable Long id, @RequestBody @Valid PetRequest request) {
+    public ResponseEntity<ApiResponse> updatePet(@PathVariable Long id, @RequestBody @Valid PetUpdateRequest request) {
         return ResponseEntity.ok(new ApiResponse<>(HttpStatus.OK.value(), "Cập nhật thông tin pet thành công", petService.update(id, request)));
     }
 
@@ -69,7 +70,13 @@ public class PetController {
 
 
     @GetMapping("/customer/my-pets")
-    public ResponseEntity<ApiResponse> getMyPets(Authentication authentication) {
-        return ResponseEntity.ok(new ApiResponse<>(HttpStatus.OK.value(), "Lấy danh sách thú cưng thành công", petService.findCustomerPetsWithStatus(authentication)));
+    public ResponseEntity<ApiResponse> getMyPets(
+            Authentication authentication,
+            @RequestParam(required = false) String petName,
+            @RequestParam(required = false) String type,
+            @RequestParam(required = true, defaultValue = "1") int page,
+            @RequestParam(required = true, defaultValue = "5") int size
+    ) {
+        return ResponseEntity.ok(new ApiResponse<>(HttpStatus.OK.value(), "Lấy danh sách thú cưng thành công", petService.findCustomerPetsWithStatus(authentication, petName, type, page, size)));
     }
 }

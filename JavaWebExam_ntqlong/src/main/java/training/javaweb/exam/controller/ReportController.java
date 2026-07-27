@@ -33,4 +33,15 @@ public class ReportController {
         return ResponseEntity.ok(new ApiResponse(HttpStatus.OK.value(), "Lấy thông tin doanh thu thành công", reportService.getRevenueChart(year, groupBy)));
     }
 
+    @GetMapping("/dashboard")
+    public ResponseEntity<ApiResponse> getDashboard() {
+        return ResponseEntity.ok(new ApiResponse<>(HttpStatus.OK.value(), "Lấy dữ liệu dashboard thành công", reportService.getDashboardData()));
+    }
+
+    @GetMapping("/reports/overview")
+    public ResponseEntity<ApiResponse> getReportsOverview(
+            @RequestParam(required = false) Integer year
+    ) {
+        return ResponseEntity.ok(new ApiResponse<>(HttpStatus.OK.value(), "Lấy báo cáo tổng quan thành công", reportService.getReportsOverview(year)));
+    }
 }

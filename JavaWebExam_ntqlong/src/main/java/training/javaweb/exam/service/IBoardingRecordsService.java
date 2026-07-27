@@ -22,5 +22,5 @@ public interface IBoardingRecordsService {
 
     PageResponse<BoardingRecordResponse> searchRecords(String status, String keyword, String type, Long ownerId, LocalDate fromDate, LocalDate toDate, int page, int size);
 
-    PageResponse<CustomerBoardingRecordResponse> getCustomerRecords(Authentication authentication, String status, Integer page, Integer size);
+    PageResponse<CustomerBoardingRecordResponse> getCustomerRecords(Authentication authentication, String status, String keyword, Integer page, Integer size);
 }

@@ -29,12 +29,12 @@ public class BoardingRecordController {
     @PostMapping("/admin")
     public ResponseEntity<ApiResponse> createRecord(@RequestBody @Valid BoardingRecordRequest request) {
         return ResponseEntity.status(HttpStatus.CREATED)
-                .body(new ApiResponse<>(HttpStatus.CREATED.value(), "Tao phieu gui thanh cong", boardingRecordsService.createRecord(request)));
+                .body(new ApiResponse<>(HttpStatus.CREATED.value(), "Tạo phiếu gửi thành công", boardingRecordsService.createRecord(request)));
     }
 
     @GetMapping("/admin/{id}/boarding")
     public ResponseEntity<ApiResponse> getRecordDetail(@PathVariable Long id) {
-        return ResponseEntity.ok(new ApiResponse<>(HttpStatus.OK.value(), "Lay thong tin phieu gui chi tiet thanh cong", boardingRecordsService.getBoardingDetail(id)));
+        return ResponseEntity.ok(new ApiResponse<>(HttpStatus.OK.value(), "Lấy thông tin phiếu gửi chi tiết thành công", boardingRecordsService.getBoardingDetail(id)));
     }
 
     @GetMapping("/admin/{id}/checkout-preview")
@@ -42,7 +42,7 @@ public class BoardingRecordController {
             @PathVariable Long id,
             @RequestParam @DateTimeFormat(iso = DateTimeFormat.ISO.DATE) LocalDate actualCheckoutDate
     ) {
-        return ResponseEntity.ok(new ApiResponse<>(HttpStatus.OK.value(), "Lay du lieu preview checkout thanh cong", boardingRecordsService.previewCheckout(id, actualCheckoutDate)));
+        return ResponseEntity.ok(new ApiResponse<>(HttpStatus.OK.value(), "Lấy dữ liệu preview thành công", boardingRecordsService.previewCheckout(id, actualCheckoutDate)));
     }
 
     @PutMapping("/admin/{id}/checkout")
@@ -50,7 +50,7 @@ public class BoardingRecordController {
             @PathVariable Long id,
             @RequestParam @DateTimeFormat(iso = DateTimeFormat.ISO.DATE) LocalDate actualCheckoutDate
     ) {
-        return ResponseEntity.ok(new ApiResponse<>(HttpStatus.OK.value(), "Tra thu cung thanh cong", boardingRecordsService.checkout(id, actualCheckoutDate)));
+        return ResponseEntity.ok(new ApiResponse<>(HttpStatus.OK.value(), "Trả thú cưng thành công", boardingRecordsService.checkout(id, actualCheckoutDate)));
     }
 
     @GetMapping("/admin/search")
@@ -66,7 +66,7 @@ public class BoardingRecordController {
     ) {
         return ResponseEntity.ok(new ApiResponse<>(
                 HttpStatus.OK.value(),
-                "Lay danh sach phieu gui thanh cong",
+                "Lấy danh sách phiếu thành công",
                 boardingRecordsService.searchRecords(status, keyword, type, ownerId, fromDate, toDate, page, size)
         ));
     }
@@ -75,10 +75,11 @@ public class BoardingRecordController {
     public ResponseEntity<ApiResponse> getCustomerBoardingHistory(
             Authentication authentication,
             @RequestParam(required = false) String status,
+            @RequestParam(required = false) String keyword,
             @RequestParam(required = false, defaultValue = "1") Integer page,
             @RequestParam(required = false, defaultValue = "10") Integer size
 
     ) {
-        return ResponseEntity.ok(new ApiResponse<>(HttpStatus.OK.value(), "Lay lich su phieu gui thanh cong", boardingRecordsService.getCustomerRecords(authentication, status, page, size)));
+        return ResponseEntity.ok(new ApiResponse<>(HttpStatus.OK.value(), "Lấy lịch sử phiếu gửi thành công", boardingRecordsService.getCustomerRecords(authentication, status, keyword, page, size)));
     }
 }

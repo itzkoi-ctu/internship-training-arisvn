@@ -15,7 +15,7 @@ Branch: java-web/exam
 - **Đã làm:** Hoàn thành cơ bản 2 modules Owner và Pet service
 - **Khó khăn:** Chưa có khó khăn nào đáng kể, đang phân vân giữ việc xóa mềm hoặc validate không cho xóa nếu tồn tại bản ghi ở các bảng có quan hệ. Tạm thời chưa apply Spring security nên chưa mã hóa mật khẩu khi lưu vào DB.
 - **Cách giải quyết:** ...
-- **Commit:** `[Day 01] refs #27889 - [Training][Nguyen Tran Quang Long] Spring Boot Initial project Build base of 2 modules Owner and Pet Service`
+- **Commit:** `[f5a2da8][Day 01] refs #27889 - [Training][Nguyen Tran Quang Long] Spring Boot Initial project Build base of 2 modules Owner and Pet Service`
 
 
 ### Day 2 — 14/07
@@ -23,7 +23,7 @@ Branch: java-web/exam
 - **Đã làm:** Hoàn thành cơ bản 2 modules BoardingRecord và CareNote service
 - **Khó khăn:** Không đủ thông tin để tính totalFee
 - **Cách giải quyết:** Thêm cột trong boarding_records
-- **Commit:** `[Day 02] refs #27889 - [Training][Nguyen Tran Quang Long] Spring Boot Build BoardingRecordService and CareNoteService. Add 2 columns to boarding_records table.`
+- **Commit:** `[147a3a0][Day 02] refs #27889 - [Training][Nguyen Tran Quang Long] Spring Boot Build BoardingRecordService and CareNoteService. Add 2 columns to boarding_records table.`
 - **Ref mục Quyết định thiết kế (nếu có):** 2.1
 
 ### Day 3 - 15/07
@@ -31,13 +31,13 @@ Branch: java-web/exam
 - **Đã làm:** Tiếp tục với hoàn thiện 3 modules cuối theo đề cho phần Backend (BoardingRecord, CareNote và Report). Cấu hình security và phân quyền các API hiện có.
 - **Khó khăn:** Phân bố cho API thú cưng (E1) Việc tính percentage đang phân vân là tính ở Service hay DB.
 - **Cách giải quyết:** Quyết định tính ở Service có thể handle được lỗi chia số cho 0 khi chưa có pet nào 1 cách dễ dàng hơn.
-- **Commit:** `[Day 03] refs #27889 - [Training][Nguyen Tran Quang Long] Spring Boot Continue 3 modules BoardingRecords,CareNote and Report. Apply Spring security with authorization (ROLE_ADMIN, ROLE_CUSTOMER)`
+- **Commit:** `[f0ce4f2][Day 03] refs #27889 - [Training][Nguyen Tran Quang Long] Spring Boot Continue 3 modules BoardingRecords,CareNote and Report. Apply Spring security with authorization (ROLE_ADMIN, ROLE_CUSTOMER)`
 ### Day 4 - 16/07
 
 - **Đã làm:** Tiếp tục với hoàn thiện 3 modules cuối theo đề cho phần Backend (BoardingRecord, CareNote và Report). Cấu hình security và phân quyền các API hiện có.
 - **Khó khăn:** Phân bố cho API thú cưng (E1) Việc tính percentage đang phân vân là tính ở Service hay DB.
 - **Cách giải quyết:** Quyết định tính ở Service có thể handle được lỗi chia số cho 0 khi chưa có pet nào 1 cách dễ dàng hơn.
-- **Commit:** `[Day 03] refs #27889 - [Training][Nguyen Tran Quang Long] Spring Boot Continue 3 modules BoardingRecords,CareNote and Report. Apply Spring security with authorization (ROLE_ADMIN, ROLE_CUSTOMER)`
+- **Commit:** `[d7bdea0][Day 04] refs #27889 - [Training][Nguyen Tran Quang Long] Spring Boot Continue 3 modules BoardingRecords,CareNote and Report. Apply Spring security with authorization (ROLE_ADMIN, ROLE_CUSTOMER)`
 
 
 ### Day 5 - 17/07
@@ -45,7 +45,7 @@ Branch: java-web/exam
 - **Đã làm:** Rà soát và sửa các lỗi logic backend: update Owner bind sau tham số SQL, tạo tài khoản Customer có check trùng username/owner, lịch sử phiếu của Customer lọc đúng theo owner, boarding detail trả về CareNotes đầy đủ, report overview tính toán doanh thu tất cả phiếu đã trả, schema thêm unique cho `users.owner_id`. Cơ bản giao diện cho ADMIN, còn 1 số lỗi như render khi chuyển tab pet type hay record status.
 - **Khó khăn:** 
 - **Cách giải quyết:** 
-- **Commit:** `[Day 05] refs #27889 - [Training][Nguyen Tran Quang Long] Spring Boot Fix logic in backend. Add UI for admin page`
+- **Commit:** `[440882e][Day 05] refs #27889 - [Training][Nguyen Tran Quang Long] Spring Boot Fix logic in backend. Add UI for admin page`
 - **Ref mục Quyết định thiết kế (nếu có):** 2.2, 2.3
 
 
@@ -54,7 +54,7 @@ Branch: java-web/exam
 - **Đã làm:** Reformat code, thêm giao diện cho Customer, thêm phân trang cho API GET Pets và Owners của admin.
 - **Khó khăn:** Khi làm search pets theo name và type thì theo name không hoạt động.
 - **Cách giải quyết:** Chưa giải quyết trong hôm nay.
-- **Commit:** `[Day 06] refs #27889 - [Training][Nguyen Tran Quang Long] Spring Boot Reformat code. Add UI for customer. Get Pets and Owners with pagination.`
+- **Commit:** `[8bc6bb1][Day 06] refs #27889 - [Training][Nguyen Tran Quang Long] Spring Boot Reformat code. Add UI for customer. Get Pets and Owners with pagination.`
 
 
 ### Day 7 - 22/07
@@ -63,7 +63,7 @@ Branch: java-web/exam
 Dùng soft delete cho owner và pet
 - **Khó khăn:** Lựa chọn giữa dùng cờ boolean hay đánh dấu thời gian delete cho việc xóa mềm.
 - **Cách giải quyết:** Chọn dùng deleted_at.
-- **Commit:** `[Day 07] refs #27889 - [Training][Nguyen Tran Quang Long] Spring Boot Change root package. Update soft delete for Owner and Pet using deleted_at, user using enabled field. Update constraint in createPet and updatePet (between owner and pet). Update API getCustomerBoardingRecord. Add estimateTotalCost, remainingDays and daysBoardedSoFar.`
+- **Commit:** `[4a69fde][Day 07] refs #27889 - [Training][Nguyen Tran Quang Long] Spring Boot Change root package. Update soft delete for Owner and Pet using deleted_at, user using enabled field. Update constraint in createPet and updatePet (between owner and pet). Update API getCustomerBoardingRecord. Add estimateTotalCost, remainingDays and daysBoardedSoFar.`
 - **Ref mục Quyết định thiết kế (nếu có):** 2.4
 
 ### Day 8 - 23/07
@@ -84,7 +84,7 @@ Dùng soft delete cho owner và pet
 1. Logic phí trước đó bị tách rời ở nhiều nơi, nên nếu chỉ sửa một chỗ thì rất dễ lệch giữa backend, preview trên UI và data trả về từ API.
 2. Một số luồng frontend cũ đang gọi preview cũ, nên phải giữ tương thích rồi mới chuyển dần sang hàm mới.
 - **Cách giải quyết:**: Ưu tiên backend làm nguồn sự thật cho nghiệp vụ tính phí, sau đó mới đồng bộ helper frontend để preview khớp với backend.
-- **Commit:** `[Day 08] refs #27889 - [Training][Nguyen Tran Quang Long] Spring Boot Change the logic to calculate checkout refer the change of requirement. Add advance search for Boarding Record (admin). Update and responsive for UI.`
+- **Commit:** `[91fba9e][Day 08] refs #27889 - [Training][Nguyen Tran Quang Long] Spring Boot Change the logic to calculate checkout refer the change of requirement. Add advance search for Boarding Record (admin). Update and responsive for UI.`
 - **Ref mục Quyết định thiết kế (nếu có):** 2.5
 
 
@@ -100,8 +100,27 @@ Dùng soft delete cho owner và pet
 - Nếu Pet tồn tại trong record với `RecordStatus.BOARDING` thì không được xóa Pet lẫn Owner của Pet đó. Nếu thỏa thì Owner được xóa kèm theo tất cả thú cưng, tài khoản của Owner cũng disabled.
 - **Khó khăn:**: Chưa giải quyết được là sau khi xóa Owner/Pet thì Record đó có còn được hiển thị không? nếu có hiển thị như thế nào cho hợp lí và nếu không thì doanh thu/ thống kê có đồng bộ không.
 - **Cách giải quyết:**: Cần phân tích thêm về logic của hệ thống sao cho hợp lí và đồng nhất.
-- **Commit:** `[Day 09] refs #27889 - [Training][Nguyen Tran Quang Long] Spring Boot Add API for checkout preview when user open modal checkout with selected actualCheckoutDate. Add pagination for API getCustomerBoardingRecord. Update field for admin UI in checkout modal. Change logic delete Owners or Pets, add constraint between Pets and Records.`
-- **Ref mục Quyết định thiết kế (nếu có):**
+- **Commit:** `[39654c1][Day 09] refs #27889 - [Training][Nguyen Tran Quang Long] Spring Boot Add API for checkout preview when user open modal checkout with selected actualCheckoutDate. Add pagination for API getCustomerBoardingRecord. Update field for admin UI in checkout modal. Change logic delete Owners or Pets, add constraint between Pets and Records.`
+
+
+
+### Day 10 - 27/07
+
+- **Đã làm:** 
+1. Phân trang cho lịch sử phiếu gửi của Customer.
+
+2. Tách riêng DTO PetRequest cho Create và Update
+3. Điều chỉnh về response của api dashboard và report
+- Dashboard nên hiện những thông tin hiện tại của hệ thống để Admin có thể nắm bắt nhanh tình trạng hiện tại của cửa hàng như: số lượng phiếu đang gửi, số lượng checkin/checkout hôm nay, số phiếu hiện đang trễ, và thêm các button quick start như thêm chủ/thú/phiếu mới.
+- Report thì mang tính tổng thể cho thống kê, báo cáo số liệu nên sẽ có biểu đồ phân tích từng năm theo quý/tháng, các số liệu phân tích như tỉ lệ trả trễ, lưu trú trung bình.
+4. Thêm logic cho những record có liên quan đến Pet/Owner đã bị xóa:
+- Record vẫn được dùng cho tính doanh thu nhưng sẽ response DTO thêm field isPetDeleted và isOwnerDeleted cho Người dùng biết là phiếu gửi này bao gồn Pet đã bị xóa.
+5. Bổ sung về logic xóa owner:
+- Khi xóa đánh dấu thêm cho field phone 1 sub fix : phone_del_ownerId, hỗ trợ việc đăng ký lại số điện thoại này vì hiện tại phone đang là unique.
+- **Khó khăn:**: 
+- **Cách giải quyết:**: 
+- **Commit:** `[Day 10] refs #27889 - [Training][Nguyen Tran Quang Long] Spring Boot Pagination for Customer Boarding Page. Separate the PetRequest DTO for Create and Update. Adjusting the response of the dashboard and report  API. Add logic for records related to Pet/Owner that have been deleted. Addition about the owner deletion logic: When deleting, also mark the phone field with a suffix: phone_del_ownerId, to support re-registering this phone number since the phone is currently unique.`
+
 ---
 
 ## 2. Quyết định thiết kế
@@ -140,4 +159,4 @@ Dùng soft delete cho owner và pet
 ## 3. Ghi chú kỹ thuật khác
 
 - 23/07: Preview Checkout Modal chưa tính được linh hoạt theo số ngày gửi, trang Phiếu gửi của admin chưa lọc được theo ownerId. (Closed: Đã giải quyết ở Day 09)
-- 24/07: Chưa có pagination cho Lịch sử gửi của Customer trên UI, chưa chốt logic sau khi xóa Owners và Pets sẽ xử lí Records liên quan như thế nào.
+- 24/07: Chưa có pagination cho Lịch sử gửi của Customer trên UI, chưa chốt logic sau khi xóa Owners và Pets sẽ xử lí Records liên quan như thế nào. (Closed: Đã giải quyết ở Day 10)

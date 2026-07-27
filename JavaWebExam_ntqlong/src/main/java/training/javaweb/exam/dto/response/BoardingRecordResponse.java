@@ -160,4 +160,23 @@ public class BoardingRecordResponse {
     public void setCreatedAt(LocalDate createdAt) {
         this.createdAt = createdAt;
     }
+
+    private Boolean isPetDeleted;
+    private Boolean isOwnerDeleted;
+
+    public Boolean getIsPetDeleted() {
+        return isPetDeleted;
+    }
+
+    public void setIsPetDeleted(Boolean isPetDeleted) {
+        this.isPetDeleted = isPetDeleted;
+    }
+
+    public Boolean getIsOwnerDeleted() {
+        return isOwnerDeleted;
+    }
+
+    public void setIsOwnerDeleted(Boolean isOwnerDeleted) {
+        this.isOwnerDeleted = isOwnerDeleted;
+    }
 }

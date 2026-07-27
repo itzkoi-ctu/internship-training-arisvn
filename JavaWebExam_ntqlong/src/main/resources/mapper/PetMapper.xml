@@ -152,8 +152,26 @@
         'AT_HOME') AS currentStatus
         FROM pets p
         WHERE p.owner_id = #{ownerId} AND p.deleted_at IS NULL
+        <if test="petName != null and petName != ''">
+            AND p.name LIKE CONCAT('%', #{petName}, '%')
+        </if>
+        <if test="type != null and type != ''">
+            AND p.type = #{type}
+        </if>
         ORDER BY p.created_at DESC
+        LIMIT #{limit} OFFSET #{offset}
+    </select>
 
+    <select id="countCustomerPetsWithStatus" resultType="int">
+        SELECT COUNT(1)
+        FROM pets p
+        WHERE p.owner_id = #{ownerId} AND p.deleted_at IS NULL
+        <if test="petName != null and petName != ''">
+            AND p.name LIKE CONCAT('%', #{petName}, '%')
+        </if>
+        <if test="type != null and type != ''">
+            AND p.type = #{type}
+        </if>
     </select>
     <select id="existsByOwnerIdAndName" resultType="java.lang.Boolean">
         SELECT COUNT(1) from pets

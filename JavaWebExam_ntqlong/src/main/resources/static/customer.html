@@ -92,6 +92,15 @@
         <line x1="4" y1="12" x2="20" y2="12"/>
         <line x1="4" y1="17" x2="20" y2="17"/>
     </symbol>
+
+    <symbol id="i-chevron-left" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"
+            stroke-linecap="round" stroke-linejoin="round">
+        <polyline points="15 18 9 12 15 6"/>
+    </symbol>
+    <symbol id="i-chevron-right" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"
+            stroke-linecap="round" stroke-linejoin="round">
+        <polyline points="9 18 15 12 9 6"/>
+    </symbol>
 </svg>
 
 <div class="app">
@@ -122,13 +131,14 @@
                 <span class="nav-tooltip">Lịch sử gửi</span>
             </button>
         </nav>
-        <button class="sidebar-avatar" id="customerAvatarBtn" title="Nguyễn Văn An">NA</button>
         <button class="nav-btn" id="logoutBtn" title="Đăng xuất" style="margin-top:6px">
             <svg class="icon">
                 <use href="#i-logout"/>
             </svg>
             <span class="nav-tooltip">Đăng xuất</span>
         </button>
+        <button class="sidebar-avatar" id="customerAvatarBtn" title="Nguyễn Văn An">NA</button>
+
     </aside>
 
     <!-- ============ MOBILE TOPBAR ============ -->
@@ -236,6 +246,7 @@
                         </tbody>
                     </table>
                 </div>
+                <div class="pagination" id="customerPetsPagination"></div>
             </div>
         </section>
 
@@ -259,6 +270,7 @@
             <div id="currentBoardingList">
                 <p class="mono">Đang tải...</p>
             </div>
+            <div class="pagination" id="customerActivePagination"></div>
         </section>
 
         <!-- ===================================================== -->

@@ -2,6 +2,8 @@ package training.javaweb.exam.dto.request;
 
 import jakarta.validation.constraints.Min;
 import jakarta.validation.constraints.NotNull;
+import jakarta.validation.constraints.Size;
+import jakarta.validation.constraints.Max;
 
 import java.time.LocalDate;
 
@@ -14,7 +16,9 @@ public class BoardingRecordRequest {
     private LocalDate expectedCheckOutDate;
     @NotNull(message = "Đơn giá không được để trống")
     @Min(value = 0, message = "Đơn giá phải lớn hơn hoặc bằng 0")
+    @Max(value = 1000000000, message = "Đơn giá quá lớn")
     private Long pricePerDay;
+    @Size(max = 1000, message = "Ghi chú không được vượt quá 1000 ký tự")
     private String notes;
 
     public LocalDate getExpectedCheckOutDate() {

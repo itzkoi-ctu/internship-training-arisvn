@@ -80,7 +80,7 @@ public class SecurityConfig {
                                 response.sendRedirect("/customer");
                                 return;
                             }
-                            response.sendRedirect("/");
+                            response.sendRedirect("/login");
                         })
                 )
                 .logout(logout -> logout

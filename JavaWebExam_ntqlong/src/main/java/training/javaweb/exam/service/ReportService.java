@@ -8,6 +8,11 @@ import training.javaweb.exam.dto.response.DashboardOverviewResponse;
 import training.javaweb.exam.dto.response.PetDistributionResponse;
 import training.javaweb.exam.dto.response.RevenueReportResponse;
 import training.javaweb.exam.dto.response.TopPetResponse;
+import training.javaweb.exam.dto.response.DashboardResponse;
+import training.javaweb.exam.dto.response.RecentActivityResponse;
+import training.javaweb.exam.dto.response.TodayCareNoteResponse;
+import training.javaweb.exam.dto.response.ReportsOverviewResponse;
+import training.javaweb.exam.dto.response.TopOwnerResponse;
 import training.javaweb.exam.repository.ReportRepository;
 
 import java.time.LocalDate;
@@ -81,5 +86,66 @@ public class ReportService implements IReportService {
             result.add(new RevenueReportResponse(i, initializedData.get(i)));
         }
         return result;
+    }
+
+    @Override
+    public DashboardResponse getDashboardData() {
+        long currentBoarding = reportRepository.countCurrentBoardings();
+        long checkInsToday = reportRepository.countCheckInsToday();
+        long checkOutsToday = reportRepository.countExpectedCheckOutsToday();
+        long lateCheckOuts = reportRepository.countLateCheckOuts();
+        List<RecentActivityResponse> recentActivities = reportRepository.getRecentActivities(10);
+        List<TodayCareNoteResponse> todayCareNotes = reportRepository.getTodayCareNotes();
+
+        DashboardResponse response = new DashboardResponse();
+        response.setCurrentBoardingCount(currentBoarding);
+        response.setCheckInsToday(checkInsToday);
+        response.setCheckOutsToday(checkOutsToday);
+        response.setLateCheckOuts(lateCheckOuts);
+        response.setRecentActivities(recentActivities);
+        response.setTodayCareNotes(todayCareNotes);
+        return response;
+    }
+
+    @Override
+    public ReportsOverviewResponse getReportsOverview(Integer year) {
+        if (year == null) {
+            year = LocalDate.now().getYear();
+        }
+
+        Long totalRev = reportRepository.sumRevenueByYear(year);
+        long totalRevenue = (totalRev != null) ? totalRev : 0;
+        long totalBoardings = reportRepository.countBoardingsByYear(year);
+        Double avgStay = reportRepository.getAverageLengthOfStay(year);
+        double averageLengthOfStay = (avgStay != null) ? avgStay : 0.0;
+        Double lateRate = reportRepository.getLateReturnRate(year);
+        double lateReturnRate = (lateRate != null) ? lateRate : 0.0;
+
+        List<TopOwnerResponse> topOwners = reportRepository.getTopOwners(year, 5);
+        List<TopPetResponse> topPets = reportRepository.getTopPets(year, 5);
+
+        // Pet distribution theo năm
+        List<Map<String, Object>> distroData = reportRepository.getPetDistributionByYear(year);
+        long totalPetsInYear = 0;
+        for (Map<String, Object> row : distroData) {
+            totalPetsInYear += ((Number) row.get("count")).longValue();
+        }
+        List<PetDistributionResponse> petDistribution = new ArrayList<>();
+        for (Map<String, Object> row : distroData) {
+            String type = (String) row.get("type");
+            Long count = ((Number) row.get("count")).longValue();
+            double percentage = totalPetsInYear == 0 ? 0.0 : Math.round((count * 100.0 / totalPetsInYear) * 100.0) / 100.0;
+            petDistribution.add(new PetDistributionResponse(type, count, percentage));
+        }
+
+        ReportsOverviewResponse response = new ReportsOverviewResponse();
+        response.setTotalRevenue(totalRevenue);
+        response.setTotalBoardings(totalBoardings);
+        response.setAverageLengthOfStay(Math.round(averageLengthOfStay * 10.0) / 10.0);
+        response.setLateReturnRate(Math.round(lateReturnRate * 10.0) / 10.0);
+        response.setTopOwners(topOwners);
+        response.setTopPets(topPets);
+        response.setPetDistribution(petDistribution);
+        return response;
     }
 }

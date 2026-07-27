@@ -19,4 +19,9 @@ public class PageController {
     public String customerPage() {
         return "forward:/customer.html";
     }
+
+    @GetMapping("/")
+    public String indexPage() {
+        return "forward:/login.html";
+    }
 }

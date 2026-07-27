@@ -17,8 +17,14 @@ public class BoardingDetailResponse {
     private String notes;
     private String petName;
     private List<CareNoteResponse> careNotes;
+    private PetDetailResponse pet;
+    private Boolean isPetDeleted;
+    private Boolean isOwnerDeleted;
 
-    public BoardingDetailResponse(Long id, LocalDate checkInDate, LocalDate expectedCheckOutDate, LocalDate actualCheckOut, Long pricePerDay, Long baseFee, Long totalFee, Long lateFee, Long discountFee, String status, String notes, String petName, List<CareNoteResponse> careNotes) {
+    public BoardingDetailResponse() {
+    }
+
+    public BoardingDetailResponse(Long id, LocalDate checkInDate, LocalDate expectedCheckOutDate, LocalDate actualCheckOut, Long pricePerDay, Long baseFee, Long totalFee, Long lateFee, Long discountFee, String status, String notes, String petName, List<CareNoteResponse> careNotes, PetDetailResponse pet, Boolean isPetDeleted, Boolean isOwnerDeleted) {
         this.id = id;
         this.checkInDate = checkInDate;
         this.expectedCheckOutDate = expectedCheckOutDate;
@@ -32,6 +38,9 @@ public class BoardingDetailResponse {
         this.notes = notes;
         this.petName = petName;
         this.careNotes = careNotes;
+        this.pet = pet;
+        this.isPetDeleted = isPetDeleted;
+        this.isOwnerDeleted = isOwnerDeleted;
     }
 
     public Long getId() {
@@ -136,5 +145,29 @@ public class BoardingDetailResponse {
 
     public void setCareNotes(List<CareNoteResponse> careNotes) {
         this.careNotes = careNotes;
+    }
+
+    public PetDetailResponse getPet() {
+        return pet;
+    }
+
+    public void setPet(PetDetailResponse pet) {
+        this.pet = pet;
+    }
+
+    public Boolean getIsPetDeleted() {
+        return isPetDeleted;
+    }
+
+    public void setIsPetDeleted(Boolean isPetDeleted) {
+        this.isPetDeleted = isPetDeleted;
+    }
+
+    public Boolean getIsOwnerDeleted() {
+        return isOwnerDeleted;
+    }
+
+    public void setIsOwnerDeleted(Boolean isOwnerDeleted) {
+        this.isOwnerDeleted = isOwnerDeleted;
     }
 }

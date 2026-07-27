@@ -6,7 +6,8 @@ import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.security.core.Authentication;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
-import training.javaweb.exam.dto.request.PetRequest;
+import training.javaweb.exam.dto.request.PetCreateRequest;
+import training.javaweb.exam.dto.request.PetUpdateRequest;
 import training.javaweb.exam.dto.response.CustomerPetResponse;
 import training.javaweb.exam.dto.response.OwnerResponse;
 import training.javaweb.exam.dto.response.PageResponse;
@@ -44,7 +45,7 @@ public class PetService implements IPetService {
 
     @Override
     @Transactional
-    public PetResponse createPet(PetRequest request) {
+    public PetResponse createPet(PetCreateRequest request) {
         Owner owner = ownerRepository.findById(request.getOwnerId())
                 .orElseThrow(() -> new NoSuchElementException("Khong tim thay owner co id " + request.getOwnerId()));
 
@@ -83,23 +84,23 @@ public class PetService implements IPetService {
         log.info("Find pet detail {}", id);
 
         Pet pet = petRepository.findById(id)
-                .orElseThrow(() -> new NoSuchElementException("Khong tim thay thu cung"));
+                .orElseThrow(() -> new NoSuchElementException("Không tìm thấy thú cưng"));
 
         Owner owner = ownerRepository.findById(pet.getOwnerId())
-                .orElseThrow(() -> new NoSuchElementException("Du lieu loi, khong tim thay chu nuoi"));
+                .orElseThrow(() -> new NoSuchElementException("Không tìm thấy chủ nuôi"));
 
         OwnerResponse ownerResponse = new OwnerResponse(owner.getId(), owner.getName(), owner.getPhone(), owner.getEmail(), owner.getAddress());
         return new PetDetailResponse(pet.getId(), pet.getName(), pet.getType(), pet.getAge(), pet.getWeight(), pet.getImageUrl(), ownerResponse);
     }
 
     @Override
-    public PetResponse update(Long id, PetRequest request) {
+    public PetResponse update(Long id, PetUpdateRequest request) {
         Pet pet = petRepository.findById(id)
-                .orElseThrow(() -> new NoSuchElementException("Khong tim thay thu cung"));
+                .orElseThrow(() -> new NoSuchElementException("Không tìm thấy thú cưng"));
 
         Long ownerId = request.getOwnerId() != null ? request.getOwnerId() : pet.getOwnerId();
         Owner owner = ownerRepository.findById(ownerId)
-                .orElseThrow(() -> new NoSuchElementException("Khong tim thay chu nuoi"));
+                .orElseThrow(() -> new NoSuchElementException("Không tìm thấy chủ nuôi"));
 
         validateDuplicatePet(owner.getId(), request.getName(), request.getType(), pet.getId());
 
@@ -148,7 +149,7 @@ public class PetService implements IPetService {
     }
 
     @Override
-    public List<CustomerPetResponse> findCustomerPetsWithStatus(Authentication authentication) {
+    public PageResponse<CustomerPetResponse> findCustomerPetsWithStatus(Authentication authentication, String petName, String type, int page, int size) {
         CustomUserDetail customUserDetail = (CustomUserDetail) authentication.getPrincipal();
         Long userId = customUserDetail != null ? customUserDetail.getId() : null;
 
@@ -159,7 +160,16 @@ public class PetService implements IPetService {
             throw new IllegalStateException("Tài khoản không gắn với chủ nuôi nào");
         }
 
-        return petRepository.findCustomerPetWithStatus(user.getOwnerId());
+        int offset = (page - 1) * size;
+        int totalElements = petRepository.countCustomerPetWithStatus(user.getOwnerId(), petName, type);
+        List<CustomerPetResponse> items = new java.util.ArrayList<>();
+
+        if (totalElements > 0) {
+            items = petRepository.findCustomerPetWithStatus(user.getOwnerId(), petName, type, size, offset);
+        }
+
+        int totalPages = (int) Math.ceil((double) totalElements / size);
+        return new PageResponse<>(items, page, totalPages, totalElements, size);
     }
 
     private PetResponse mapToResponse(Pet pet) {

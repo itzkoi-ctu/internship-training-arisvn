@@ -75,6 +75,18 @@ public class BoardingRecordsService implements IBoardingRecordsService {
 
         List<CareNoteResponse> careNotes = careNoteService.findByBoardingRecordIdForAdmin(boardingRecord.getId());
 
+        PetDetailResponse petDetail = null;
+        if (boardingRecord.getPetName() != null) {
+            petDetail = new PetDetailResponse();
+            petDetail.setId(boardingRecord.getPetId());
+            petDetail.setName(boardingRecord.getPetName());
+            petDetail.setType(boardingRecord.getPetType());
+
+            OwnerResponse ownerDetail = new OwnerResponse();
+            ownerDetail.setName(boardingRecord.getOwnerName());
+            petDetail.setOwner(ownerDetail);
+        }
+
         return new BoardingDetailResponse(
                 boardingRecord.getId(),
                 boardingRecord.getCheckInDate(),
@@ -88,7 +100,10 @@ public class BoardingRecordsService implements IBoardingRecordsService {
                 boardingRecord.getStatus(),
                 boardingRecord.getNotes(),
                 boardingRecord.getPetName(),
-                careNotes
+                careNotes,
+                petDetail,
+                boardingRecord.getIsPetDeleted(),
+                boardingRecord.getIsOwnerDeleted()
         );
     }
 
@@ -150,7 +165,7 @@ public class BoardingRecordsService implements IBoardingRecordsService {
     }
 
     @Override
-    public PageResponse<CustomerBoardingRecordResponse> getCustomerRecords(Authentication authentication, String status, Integer page, Integer size) {
+    public PageResponse<CustomerBoardingRecordResponse> getCustomerRecords(Authentication authentication, String status, String keyword, Integer page, Integer size) {
 
         CustomUserDetail userDetail = (CustomUserDetail) authentication.getPrincipal();
         Long userId = userDetail != null ? userDetail.getId() : null;
@@ -164,10 +179,10 @@ public class BoardingRecordsService implements IBoardingRecordsService {
 
         int offset = (page - 1) * size;
 
-        int totalElements = boardingRecordsRepository.countBoardingRecords(status, null, null, user.getOwnerId(), null, null);
+        int totalElements = boardingRecordsRepository.countBoardingRecords(status, keyword, null, user.getOwnerId(), null, null);
         List<CustomerBoardingRecordResponse> items = new ArrayList<>();
         if (totalElements > 0) {
-            items = boardingRecordsRepository.findByOwnerIdAndStatus(user.getOwnerId(), status, size, offset)
+            items = boardingRecordsRepository.searchBoardingRecords(status, keyword, null, user.getOwnerId(), null, null, size, offset)
                     .stream()
                     .map(this::mapToActiveRecordResponse)
                     .collect(Collectors.toList());
@@ -205,6 +220,8 @@ public class BoardingRecordsService implements IBoardingRecordsService {
         boardingRecordResponse.setNotes(boardingRecord.getNotes());
         boardingRecordResponse.setActualCheckOut(boardingRecord.getActualCheckOut());
         boardingRecordResponse.setPricePerDay(boardingRecord.getPricePerDay());
+        boardingRecordResponse.setIsPetDeleted(boardingRecord.getIsPetDeleted());
+        boardingRecordResponse.setIsOwnerDeleted(boardingRecord.getIsOwnerDeleted());
         return boardingRecordResponse;
     }
 
@@ -225,6 +242,8 @@ public class BoardingRecordsService implements IBoardingRecordsService {
         response.setNotes(record.getNotes());
         response.setActualCheckOut(record.getActualCheckOut());
         response.setPricePerDay(record.getPricePerDay());
+        response.setIsPetDeleted(record.getIsPetDeleted());
+        response.setIsOwnerDeleted(record.getIsOwnerDeleted());
 
         if (record.getCheckInDate() != null && record.getExpectedCheckOutDate() != null && record.getStatus().equals(RecordStatus.BOARDING.name())) {
             LocalDate today = LocalDate.now();

@@ -37,6 +37,11 @@
         }
 
         field.setCustomValidity(isValid ? '' : message);
+        if (isValid) {
+            field.classList.remove('is-invalid');
+        } else {
+            field.classList.add('is-invalid');
+        }
         return Boolean(isValid);
     }
 
@@ -47,6 +52,137 @@
 
         if (invalidField) {
             invalidField.reportValidity();
+        }
+    }
+
+    function setButtonLoading(form, isLoading) {
+        if (!form) return;
+        var submitBtn = Utils.qs('button[type="submit"]', form);
+        if (!submitBtn) return;
+
+        submitBtn.disabled = isLoading;
+        if (isLoading) {
+            submitBtn.dataset.originalText = submitBtn.innerHTML;
+            submitBtn.textContent = 'Đang xử lý...';
+        } else {
+            submitBtn.innerHTML = submitBtn.dataset.originalText || submitBtn.innerHTML;
+        }
+    }
+
+    function handleBackendValidationErrors(errors, formId) {
+        if (!errors || typeof errors !== 'object') {
+            return;
+        }
+
+        var errorMessages = {
+            name: 'Tên không hợp lệ hoặc vượt quá độ dài cho phép.',
+            phone: 'Số điện thoại này đã được đăng ký hoặc không hợp lệ.',
+            email: 'Email không hợp lệ hoặc vượt quá độ dài cho phép.',
+            address: 'Địa chỉ không hợp lệ hoặc vượt quá độ dài cho phép.',
+            username: 'Tên đăng nhập đã tồn tại trong hệ thống hoặc không hợp lệ.',
+            password: 'Mật khẩu phải từ 6 đến 100 ký tự.',
+            type: 'Loại thú cưng không hợp lệ hoặc quá dài.',
+            breed: 'Giống thú cưng không hợp lệ hoặc quá dài.',
+            age: 'Tuổi thú cưng phải từ 0 đến 100.',
+            weight: 'Cân nặng phải từ 0 đến 200kg.',
+            imageUrl: 'Đường dẫn ảnh không được vượt quá 500 ký tự.',
+            notes: 'Ghi chú không được vượt quá 1000 ký tự.',
+            note: 'Nội dung ghi chú chăm sóc không được vượt quá 2000 ký tự.',
+            pricePerDay: 'Đơn giá mỗi ngày không hợp lệ hoặc quá lớn.',
+            petId: 'Vui lòng chọn thú cưng hợp lệ.',
+            checkInDate: 'Ngày check-in không hợp lệ.',
+            expectedCheckOutDate: 'Ngày dự kiến trả không hợp lệ.'
+        };
+
+        var matchedFields = [];
+
+        Object.entries(errors).forEach(function ([field, msg]) {
+            var fieldId = '';
+
+            if (formId === 'ownerForm') {
+                if (field === 'username') {
+                    fieldId = 'ownerAccountUsername';
+                } else if (field === 'password') {
+                    fieldId = 'ownerAccountPassword';
+                } else {
+                    fieldId = 'ownerForm' + field.charAt(0).toUpperCase() + field.slice(1);
+                }
+            } else if (formId === 'petForm') {
+                fieldId = 'petForm' + field.charAt(0).toUpperCase() + field.slice(1);
+            } else if (formId === 'boardingForm') {
+                if (field === 'petId') {
+                    fieldId = 'boardingFormPet';
+                } else if (field === 'checkInDate') {
+                    fieldId = 'boardingFormCheckin';
+                } else if (field === 'expectedCheckOutDate') {
+                    fieldId = 'boardingFormExpected';
+                } else if (field === 'pricePerDay') {
+                    fieldId = 'boardingFormPrice';
+                } else if (field === 'notes') {
+                    fieldId = 'boardingFormNote';
+                }
+            } else if (formId === 'careNoteForm') {
+                if (field === 'note') {
+                    fieldId = 'boardingDetailNoteInput';
+                }
+            }
+
+            if (fieldId) {
+                var inputNode = Utils.qs('#' + fieldId);
+                var localMsg = errorMessages[field] || 'Dữ liệu nhập không hợp lệ.';
+
+                if (inputNode) {
+                    inputNode.setCustomValidity(localMsg);
+                    inputNode.classList.add('is-invalid');
+                    matchedFields.push(inputNode);
+                }
+
+                UI.setFieldError(fieldId, localMsg);
+            }
+        });
+
+        if (matchedFields.length > 0) {
+            focusFirstInvalid(matchedFields);
+        }
+    }
+
+    function saveFormDraft(formId) {
+        try {
+            if (formId === 'ownerForm') {
+                var idVal = Utils.qs('#ownerFormId').value;
+                if (idVal) return;
+
+                var draft = {
+                    name: Utils.qs('#ownerFormName').value.trim(),
+                    phone: Utils.qs('#ownerFormPhone').value.trim(),
+                    email: Utils.qs('#ownerFormEmail').value.trim(),
+                    address: Utils.qs('#ownerFormAddress').value.trim(),
+                    createAccount: Utils.qs('#ownerFormHasAccount') ? Utils.qs('#ownerFormHasAccount').checked : false
+                };
+                localStorage.setItem('draft_ownerForm', JSON.stringify(draft));
+            } else if (formId === 'petForm') {
+                var idVal = Utils.qs('#petFormId').value;
+                if (idVal) return; // Do not save draft in edit mode
+
+                var draft = {
+                    name: Utils.qs('#petFormName').value.trim(),
+                    type: Utils.qs('#petFormType').value,
+                    breed: Utils.qs('#petFormBreed').value.trim(),
+                    age: Utils.qs('#petFormAge').value,
+                    weight: Utils.qs('#petFormWeight').value,
+                    imageUrl: Utils.qs('#petFormImageUrl').value.trim()
+                };
+                localStorage.setItem('draft_petForm', JSON.stringify(draft));
+            } else if (formId === 'boardingForm') {
+                var draft = {
+                    petId: Utils.qs('#boardingFormPet').value,
+                    pricePerDay: Utils.qs('#boardingFormPrice').value,
+                    notes: Utils.qs('#boardingFormNote').value.trim()
+                };
+                localStorage.setItem('draft_boardingForm', JSON.stringify(draft));
+            }
+        } catch (e) {
+            console.error('Failed to save form draft', e);
         }
     }
 
@@ -71,35 +207,57 @@
         UI.clearFormErrors(Utils.qs('#ownerForm'));
 
         if (isBlank(payload.name)) {
-            UI.setFieldError('ownerFormName', 'Ten chu nuoi khong duoc de trong.');
+            UI.setFieldError('ownerFormName', 'Tên chủ nuôi không được để trống.');
+            isValid = false;
+        } else if (payload.name.length > 100) {
+            UI.setFieldError('ownerFormName', 'Tên chủ nuôi không được vượt quá 100 ký tự.');
             isValid = false;
         }
 
         if (isBlank(payload.phone)) {
-            UI.setFieldError('ownerFormPhone', 'So dien thoai khong duoc de trong.');
+            UI.setFieldError('ownerFormPhone', 'Số điện thoại không được để trống.');
             isValid = false;
         } else if (!validatePhone(payload.phone)) {
-            UI.setFieldError('ownerFormPhone', 'So dien thoai chua dung dinh dang.');
+            UI.setFieldError('ownerFormPhone', 'Số điện thoại chưa đúng định dạng.');
+            isValid = false;
+        } else if (payload.phone.length > 20) {
+            UI.setFieldError('ownerFormPhone', 'Số điện thoại không được vượt quá 20 ký tự.');
             isValid = false;
         }
 
         if (!validateEmail(payload.email)) {
-            UI.setFieldError('ownerFormEmail', 'Email chua dung dinh dang.');
+            UI.setFieldError('ownerFormEmail', 'Email chưa đúng định dạng.');
+            isValid = false;
+        } else if (payload.email && payload.email.length > 100) {
+            UI.setFieldError('ownerFormEmail', 'Email không được vượt quá 100 ký tự.');
             isValid = false;
         }
 
-        if (payload.createAccount && isBlank(payload.username)) {
-            UI.setFieldError('ownerAccountUsername', 'Username customer khong duoc de trong.');
+        if (payload.address && payload.address.length > 255) {
+            UI.setFieldError('ownerFormAddress', 'Địa chỉ không được vượt quá 255 ký tự.');
             isValid = false;
         }
 
-        if (payload.createAccount && isBlank(payload.password)) {
-            UI.setFieldError('ownerAccountPassword', 'Mat khau customer khong duoc de trong.');
-            isValid = false;
+        if (payload.createAccount) {
+            if (isBlank(payload.username)) {
+                UI.setFieldError('ownerAccountUsername', 'Username customer không được để trống.');
+                isValid = false;
+            } else if (payload.username.length < 3 || payload.username.length > 50) {
+                UI.setFieldError('ownerAccountUsername', 'Tên đăng nhập phải từ 3 đến 50 ký tự.');
+                isValid = false;
+            }
+
+            if (isBlank(payload.password)) {
+                UI.setFieldError('ownerAccountPassword', 'Mật khẩu customer không được để trống.');
+                isValid = false;
+            } else if (payload.password.length < 6 || payload.password.length > 100) {
+                UI.setFieldError('ownerAccountPassword', 'Mật khẩu phải từ 6 đến 100 ký tự.');
+                isValid = false;
+            }
         }
 
         if (!isValid) {
-            UI.showToast('Vui long kiem tra lai thong tin chu nuoi.', 'error');
+            UI.showToast('Vui lòng kiểm tra lại thông tin chủ nuôi.', 'error');
         }
 
         return isValid;
@@ -136,15 +294,23 @@
             }
         });
 
-        isValid = invalidateField(Utils.qs('#petFormName'), !isBlank(payload.name), 'Ten thu cung khong duoc de trong.') && isValid;
-        isValid = invalidateField(Utils.qs('#petFormType'), !isBlank(payload.type), 'Loai thu cung khong duoc de trong.') && isValid;
-        isValid = invalidateField(Utils.qs('#petFormBreed'), !isBlank(payload.breed), 'Giong thu cung khong duoc de trong.') && isValid;
-        isValid = invalidateField(Utils.qs('#petFormOwner'), Number.isInteger(payload.ownerId) && payload.ownerId > 0, 'Vui long chon chu nuoi.') && isValid;
-        isValid = invalidateField(Utils.qs('#petFormAge'), Number.isFinite(payload.age) && payload.age >= 0, 'Tuoi thu cung phai lon hon hoac bang 0.') && isValid;
-        isValid = invalidateField(Utils.qs('#petFormWeight'), Number.isFinite(payload.weight) && payload.weight >= 0, 'Can nang phai lon hon hoac bang 0.') && isValid;
+        var ageRaw = Utils.qs('#petFormAge').value.trim();
+        var isAgeValid = !isBlank(ageRaw) && Number.isFinite(payload.age) && payload.age >= 0 && payload.age <= 100;
+        var ageMsg = isBlank(ageRaw) ? 'Tuổi thú cưng không được để trống.' : (!Number.isFinite(payload.age) || payload.age < 0 ? 'Tuổi thú cưng phải lớn hơn hoặc bằng 0.' : 'Tuổi thú cưng không hợp lệ (tối đa 100).');
+
+        var weightRaw = Utils.qs('#petFormWeight').value.trim();
+        var isWeightValid = !isBlank(weightRaw) && Number.isFinite(payload.weight) && payload.weight >= 0 && payload.weight <= 200;
+        var weightMsg = isBlank(weightRaw) ? 'Cân nặng không được để trống.' : (!Number.isFinite(payload.weight) || payload.weight < 0 ? 'Cân nặng phải lớn hơn hoặc bằng 0.' : 'Cân nặng không thực tế (tối đa 200kg).');
+
+        isValid = invalidateField(Utils.qs('#petFormName'), !isBlank(payload.name) && payload.name.length <= 100, isBlank(payload.name) ? 'Tên thú cưng không được để trống.' : 'Tên thú cưng không được vượt quá 100 ký tự.') && isValid;
+        isValid = invalidateField(Utils.qs('#petFormType'), !isBlank(payload.type) && payload.type.length <= 20, isBlank(payload.type) ? 'Loại thú cưng không được để trống.' : 'Loại thú cưng không được vượt quá 20 ký tự.') && isValid;
+        isValid = invalidateField(Utils.qs('#petFormBreed'), !isBlank(payload.breed) && payload.breed.length <= 100, isBlank(payload.breed) ? 'Giống thú cưng không được để trống.' : 'Giống thú cưng không được vượt quá 100 ký tự.') && isValid;
+        isValid = invalidateField(Utils.qs('#petFormOwner'), Number.isInteger(payload.ownerId) && payload.ownerId > 0, 'Vui lòng chọn chủ nuôi.') && isValid;
+        isValid = invalidateField(Utils.qs('#petFormAge'), isAgeValid, ageMsg) && isValid;
+        isValid = invalidateField(Utils.qs('#petFormWeight'), isWeightValid, weightMsg) && isValid;
 
         if (!isBlank(payload.imageUrl)) {
-            isValid = invalidateField(Utils.qs('#petFormImageUrl'), /^https?:\/\//i.test(payload.imageUrl), 'Image URL can bat dau bang http:// hoac https://.') && isValid;
+            isValid = invalidateField(Utils.qs('#petFormImageUrl'), /^https?:\/\//i.test(payload.imageUrl) && payload.imageUrl.length <= 500, payload.imageUrl.length > 500 ? 'Đường dẫn ảnh không được vượt quá 500 ký tự.' : 'Image URL cần bắt đầu bằng http:// hoặc https://.') && isValid;
         }
 
         if (!isValid) {
@@ -169,7 +335,8 @@
         var checkInField = Utils.qs('#boardingFormCheckin');
         var expectedField = Utils.qs('#boardingFormExpected');
         var priceField = Utils.qs('#boardingFormPrice');
-        var fields = [petField, checkInField, expectedField, priceField];
+        var noteField = Utils.qs('#boardingFormNote');
+        var fields = [petField, checkInField, expectedField, priceField, noteField];
         var isValid = true;
 
         fields.forEach(function clearValidity(field) {
@@ -178,13 +345,18 @@
             }
         });
 
-        isValid = invalidateField(petField, Number.isInteger(payload.petId) && payload.petId > 0, 'Vui long chon thu cung.') && isValid;
-        isValid = invalidateField(checkInField, !isBlank(payload.checkInDate), 'Ngay check-in khong duoc de trong.') && isValid;
-        isValid = invalidateField(expectedField, !isBlank(payload.expectedCheckOutDate), 'Ngay du kien tra khong duoc de trong.') && isValid;
-        isValid = invalidateField(priceField, Number.isFinite(payload.pricePerDay) && payload.pricePerDay >= 0, 'Don gia moi ngay phai lon hon hoac bang 0.') && isValid;
+        var priceRaw = Utils.qs('#boardingFormPrice').value.trim();
+        var isPriceValid = !isBlank(priceRaw) && Number.isFinite(payload.pricePerDay) && payload.pricePerDay >= 0 && payload.pricePerDay <= 1000000000;
+        var priceMsg = isBlank(priceRaw) ? 'Đơn giá mỗi ngày không được để trống.' : (!Number.isFinite(payload.pricePerDay) || payload.pricePerDay < 0 ? 'Đơn giá mỗi ngày phải lớn hơn hoặc bằng 0.' : 'Đơn giá quá lớn.');
+
+        isValid = invalidateField(petField, Number.isInteger(payload.petId) && payload.petId > 0, 'Vui lòng chọn thú cưng.') && isValid;
+        isValid = invalidateField(checkInField, !isBlank(payload.checkInDate), 'Ngày check-in không được để trống.') && isValid;
+        isValid = invalidateField(expectedField, !isBlank(payload.expectedCheckOutDate), 'Ngày dự kiến trả không được để trống.') && isValid;
+        isValid = invalidateField(priceField, isPriceValid, priceMsg) && isValid;
+        isValid = invalidateField(noteField, !payload.notes || payload.notes.length <= 1000, 'Ghi chú không được vượt quá 1000 ký tự.') && isValid;
 
         if (!isBlank(payload.checkInDate) && !isBlank(payload.expectedCheckOutDate)) {
-            isValid = invalidateField(expectedField, new Date(payload.expectedCheckOutDate) >= new Date(payload.checkInDate), 'Ngay du kien tra khong duoc truoc ngay check-in.') && isValid;
+            isValid = invalidateField(expectedField, new Date(payload.expectedCheckOutDate) >= new Date(payload.checkInDate), 'Ngày dự kiến trả không được trước ngày check-in.') && isValid;
         }
 
         if (!isValid) {
@@ -238,11 +410,12 @@
         }
 
         if (config.overview) {
-            tasks.push(Store.loadOverview());
+            tasks.push(Store.loadDashboard());
+            tasks.push(Store.loadReportsOverview());
         }
 
         if (config.dashboardRevenue) {
-            tasks.push(Store.loadDashboardRevenue());
+            // Deprecated, no action needed
         }
 
         if (config.reportsRevenue) {
@@ -287,7 +460,7 @@
         var pet = Store.findPetById(petId);
 
         if (!pet) {
-            UI.showToast('Khong tim thay du lieu thu cung.', 'error');
+            UI.showToast('Không tìm thấy dữ liệu thú cưng.', 'error');
             return;
         }
 
@@ -304,7 +477,7 @@
         var record = Store.findBoardingRecordById(recordId);
 
         if (!record) {
-            UI.showToast('Khong tim thay phieu gui can checkout.', 'error');
+            UI.showToast('Không tìm thấy phiếu gửi cần checkout.', 'error');
             return;
         }
 
@@ -337,7 +510,7 @@
             }
 
             UI.clearReturnPreview();
-            UI.showToast(error.message || 'Khong the tai preview checkout.', 'error');
+            UI.showToast(error.message || 'Không thể tải preview checkout.', 'error');
         }
     }
 
@@ -347,23 +520,28 @@
         UI.openModal('modal-boarding-detail');
     }
 
-    function openCustomerPetDetail(petId) {
+    async function openCustomerPetDetail(petId) {
         var pet = Store.findCustomerPetById(petId);
 
         if (!pet) {
-            UI.showToast('Khong tim thay thu cung.', 'error');
+            UI.showToast('Không tìm thấy thú cưng.', 'error');
             return;
         }
 
-        UI.renderCustomerPetDetail(pet);
-        UI.openModal('modal-pet-detail');
+        try {
+            var records = await Store.getCustomerBoardingsByPet(petId);
+            UI.renderCustomerPetDetail(pet, records);
+            UI.openModal('modal-pet-detail');
+        } catch (error) {
+            UI.showToast(error.message || 'Không thể tải lịch sử lưu trú của thú cưng.', 'error');
+        }
     }
 
     async function openCustomerBoardingDetail(recordId) {
         var record = Store.findCustomerBoardingById(recordId);
 
         if (!record) {
-            UI.showToast('Khong tim thay phieu gui.', 'error');
+            UI.showToast('Không tìm thấy phiếu gửi.', 'error');
             return;
         }
 
@@ -382,7 +560,7 @@
         UI.renderDeleteConfirm({
             id: target && target.id ? target.id : null,
             type: target && target.type ? target.type : null,
-            message: target && target.message ? target.message : 'Ban co chac chan muon xoa du lieu nay?'
+            message: target && target.message ? target.message : 'Bạn có chắc chắn muốn xóa dữ liệu này?'
         });
 
         UI.openModal('modal-confirm-delete');
@@ -405,7 +583,7 @@
                 boardingSnapshot: true
             });
             UI.closeModal();
-            UI.showToast('Da xoa chu nuoi thanh cong.');
+            UI.showToast('Đã xóa chủ nuôi thành công.');
             return;
         }
 
@@ -417,12 +595,13 @@
                 overview: true
             });
             UI.closeModal();
-            UI.showToast('Da xoa thu cung thanh cong.');
+            UI.showToast('Đã xóa thú cưng thành công.');
         }
     }
 
     async function handleOwnerSubmit(event) {
         var payload;
+        var form = event.target;
 
         event.preventDefault();
         payload = collectOwnerPayload();
@@ -435,6 +614,8 @@
             return;
         }
 
+        setButtonLoading(form, true);
+
         try {
             await Store.saveOwner(payload);
             await reloadData({
@@ -445,8 +626,15 @@
                 boardingSnapshot: true
             });
             UI.closeModal();
-            UI.showToast(payload.id ? 'Cap nhat chu nuoi thanh cong.' : 'Them chu nuoi thanh cong.');
+            localStorage.removeItem('draft_ownerForm');
+            UI.showToast(payload.id ? 'Cập nhật chủ nuôi thành công.' : 'Thêm chủ nuôi thành công.');
         } catch (error) {
+            if (error.payload && error.payload.errors) {
+                handleBackendValidationErrors(error.payload.errors, 'ownerForm');
+                UI.showToast('Vui lòng kiểm tra lại thông tin chủ nuôi.', 'error');
+                return;
+            }
+
             if (error.partialSuccess) {
                 await reloadData({
                     owners: true,
@@ -456,16 +644,20 @@
                     boardingSnapshot: true
                 });
                 UI.closeModal();
-                UI.showToast(error.partialMessage || error.message || 'Da luu chu nuoi, nhung tao tai khoan that bai.', 'error');
+                localStorage.removeItem('draft_ownerForm');
+                UI.showToast(error.partialMessage || error.message || 'Đã lưu chủ nuôi, nhưng tạo tài khoản thất bại.', 'error');
                 return;
             }
 
-            UI.showToast(error.message || 'Khong the luu chu nuoi.', 'error');
+            UI.showToast(error.message || 'Không thể lưu chủ nuôi.', 'error');
+        } finally {
+            setButtonLoading(form, false);
         }
     }
 
     async function handlePetSubmit(event) {
         var payload;
+        var form = event.target;
 
         event.preventDefault();
         payload = collectPetPayload();
@@ -473,6 +665,8 @@
         if (!validatePetPayload(payload)) {
             return;
         }
+
+        setButtonLoading(form, true);
 
         try {
             await Store.savePet(payload);
@@ -482,14 +676,23 @@
                 overview: true
             });
             UI.closeModal();
-            UI.showToast(payload.id ? 'Cập nhật thú cưng thành công' : 'Thêm thú cưng thành công');
+            localStorage.removeItem('draft_petForm');
+            UI.showToast(payload.id ? 'Cập nhật thú cưng thành công.' : 'Thêm thú cưng thành công.');
         } catch (error) {
-            UI.showToast(error.message || 'Không thể lưu thú cưng', 'error');
+            if (error.payload && error.payload.errors) {
+                handleBackendValidationErrors(error.payload.errors, 'petForm');
+                UI.showToast('Vui lòng kiểm tra lại thông tin thú cưng.', 'error');
+                return;
+            }
+            UI.showToast(error.message || 'Không thể lưu thú cưng.', 'error');
+        } finally {
+            setButtonLoading(form, false);
         }
     }
 
     async function handleBoardingSubmit(event) {
         var payload;
+        var form = event.target;
 
         event.preventDefault();
         payload = collectBoardingPayload();
@@ -497,6 +700,8 @@
         if (!validateBoardingPayload(payload)) {
             return;
         }
+
+        setButtonLoading(form, true);
 
         try {
             await Store.createBoarding(payload);
@@ -507,14 +712,23 @@
                 boardingSnapshot: true
             });
             UI.closeModal();
-            UI.showToast('Tạo phiếu gửi thành công');
+            localStorage.removeItem('draft_boardingForm');
+            UI.showToast('Tạo phiếu gửi thành công.');
         } catch (error) {
+            if (error.payload && error.payload.errors) {
+                handleBackendValidationErrors(error.payload.errors, 'boardingForm');
+                UI.showToast('Vui lòng kiểm tra lại thông tin phiếu gửi.', 'error');
+                return;
+            }
             UI.showToast(error.message || 'Không thể tạo phiếu gửi.', 'error');
+        } finally {
+            setButtonLoading(form, false);
         }
     }
 
     async function handleReturnSubmit(event) {
         var payload;
+        var form = event.target;
 
         event.preventDefault();
         payload = collectReturnPayload();
@@ -522,6 +736,8 @@
         if (!validateReturnPayload(payload)) {
             return;
         }
+
+        setButtonLoading(form, true);
 
         try {
             await Store.checkoutBoarding(payload.recordId, payload.actualCheckoutDate);
@@ -534,25 +750,36 @@
                 boardingSnapshot: true
             });
             UI.closeModal();
-            UI.showToast('Checkout thanh cong.');
+            UI.showToast('Checkout thành công.');
         } catch (error) {
-            UI.showToast(error.message || 'Khong the checkout thu cung.', 'error');
+            UI.showToast(error.message || 'Không thể checkout thú cưng.', 'error');
+        } finally {
+            setButtonLoading(form, false);
         }
     }
 
     async function handleSaveCareNote() {
         var recordId = toInteger(Utils.qs('#boardingDetailRecordId').value);
         var note = Utils.qs('#boardingDetailNoteInput').value.trim();
+        var saveBtn = Utils.qs('#boardingDetailSaveNoteBtn');
         var detail;
 
         if (!recordId) {
-            UI.showToast('Khong tim thay phieu gui de them ghi chu.', 'error');
+            UI.showToast('Không tìm thấy phiếu gửi để thêm ghi chú.', 'error');
             return;
         }
 
         if (isBlank(note)) {
-            UI.showToast('Noi dung ghi chu khong duoc de trong.', 'error');
+            UI.showToast('Nội dung ghi chú không được để trống.', 'error');
             return;
+        } else if (note.length > 2000) {
+            UI.showToast('Nội dung ghi chú không được vượt quá 2000 ký tự.', 'error');
+            return;
+        }
+
+        if (saveBtn) {
+            saveBtn.disabled = true;
+            saveBtn.textContent = 'Đang lưu...';
         }
 
         try {
@@ -561,16 +788,24 @@
                 note: note
             });
             await Promise.all([
-                Store.loadOverview(),
+                Store.loadDashboard(),
                 Store.loadBoardingDetail(recordId, true)
             ]);
             detail = await Store.loadBoardingDetail(recordId, false);
             UI.renderDashboard();
             UI.renderReports();
             UI.renderBoardingDetail(detail);
-            UI.showToast('Da them care note thanh cong.');
+            UI.showToast('Đã thêm ghi chú chăm sóc thành công.');
         } catch (error) {
-            UI.showToast(error.message || 'Khong the them ghi chu cham soc.', 'error');
+            if (error.payload && error.payload.errors) {
+                handleBackendValidationErrors(error.payload.errors, 'careNoteForm');
+            }
+            UI.showToast(error.message || 'Không thể thêm ghi chú chăm sóc.', 'error');
+        } finally {
+            if (saveBtn) {
+                saveBtn.disabled = false;
+                saveBtn.textContent = 'Lưu ghi chú';
+            }
         }
     }
 
@@ -581,7 +816,7 @@
         try {
             await Store.loadOwnersPage();
         } catch (error) {
-            UI.showToast(error.message || 'Khong the tim chu nuoi.', 'error');
+            UI.showToast(error.message || 'Không thể tìm chủ nuôi.', 'error');
         } finally {
             UI.setLoadingState('owners', false);
             UI.renderOwners();
@@ -595,10 +830,21 @@
         try {
             await Store.loadPetsPage();
         } catch (error) {
-            UI.showToast(error.message || 'Khong the tai danh sach thu cung.', 'error');
+            UI.showToast(error.message || 'Không thể tải danh sách thú cưng.', 'error');
         } finally {
             UI.setLoadingState('pets', false);
             UI.renderPets();
+        }
+    }
+
+    async function refreshCustomerPetsTable() {
+        UI.renderCustomerMyPets();
+        try {
+            await Store.loadCustomerPets();
+        } catch (error) {
+            UI.showToast(error.message || 'Không thể tải danh sách thú cưng.', 'error');
+        } finally {
+            UI.renderCustomerMyPets();
         }
     }
 
@@ -609,7 +855,7 @@
         try {
             await Store.loadBoardingPage();
         } catch (error) {
-            UI.showToast(error.message || 'Khong the tai danh sach phieu gui.', 'error');
+            UI.showToast(error.message || 'Không thể tải danh sách phiếu gửi.', 'error');
         } finally {
             UI.setLoadingState('boarding', false);
             UI.renderBoarding();
@@ -618,10 +864,41 @@
 
     async function refreshReports() {
         try {
-            await Store.loadReportsRevenue();
+            await Promise.all([
+                Store.loadReportsOverview(),
+                Store.loadReportsRevenue()
+            ]);
             UI.renderReports();
         } catch (error) {
-            UI.showToast(error.message || 'Khong the tai du lieu bao cao.', 'error');
+            UI.showToast(error.message || 'Không thể tải dữ liệu báo cáo.', 'error');
+        }
+    }
+
+    async function refreshCustomerActive() {
+        UI.setLoadingState('customerActive', true);
+        UI.renderCustomerCurrentBoarding();
+
+        try {
+            await Store.loadCustomerActivePage();
+        } catch (error) {
+            UI.showToast(error.message || 'Không thể tải danh sách đang gửi.', 'error');
+        } finally {
+            UI.setLoadingState('customerActive', false);
+            UI.renderCustomerCurrentBoarding();
+        }
+    }
+
+    async function refreshCustomerHistory() {
+        UI.setLoadingState('customerHistory', true);
+        UI.renderCustomerHistory();
+
+        try {
+            await Store.loadCustomerHistoryPage();
+        } catch (error) {
+            UI.showToast(error.message || 'Không thể tải lịch sử gửi.', 'error');
+        } finally {
+            UI.setLoadingState('customerHistory', false);
+            UI.renderCustomerHistory();
         }
     }
 
@@ -635,6 +912,7 @@
 
         if (pageName === 'pets') {
             Store.clearPetOwnerFilter();
+            refreshPetsTable();
         }
 
         Store.setActivePage(pageName);
@@ -673,7 +951,7 @@
         if (petTypeButton) {
             if (isCustomerContext()) {
                 Store.setCustomerPetType(petTypeButton.dataset.type);
-                UI.renderCustomerMyPets();
+                refreshCustomerPetsTable();
             } else {
                 Store.setPetType(petTypeButton.dataset.type);
                 UI.renderSegmentedFilters();
@@ -728,9 +1006,21 @@
             }
             if (Utils.qs('#boardingDateFrom')) {
                 Utils.qs('#boardingDateFrom').value = '';
+                Utils.qs('#boardingDateFrom').classList.remove('is-invalid');
             }
             if (Utils.qs('#boardingDateTo')) {
                 Utils.qs('#boardingDateTo').value = '';
+                Utils.qs('#boardingDateTo').classList.remove('is-invalid');
+            }
+            var container = Utils.qs('#advancedFiltersContainer');
+            if (container) {
+                container.style.display = 'none';
+            }
+            var btn = Utils.qs('#toggleAdvancedFiltersBtn');
+            if (btn) {
+                btn.style.backgroundColor = '';
+                btn.style.color = '';
+                btn.classList.remove('is-active');
             }
             refreshBoardingTable();
             return;
@@ -758,7 +1048,7 @@
 
         if (event.target.closest('#confirmDeleteBtn')) {
             handleDeleteConfirm().catch(function onDeleteError(error) {
-                UI.showToast(error.message || 'Khong the xoa du lieu.', 'error');
+                UI.showToast(error.message || 'Không thể xóa dữ liệu.', 'error');
             });
             return;
         }
@@ -769,6 +1059,16 @@
 
         switch (actionButton.dataset.action) {
             case 'close-modal':
+                if (actionButton.textContent.trim() === 'Hủy' || actionButton.textContent.trim() === 'Huy' || actionButton.classList.contains('btn-ghost')) {
+                    var activeModalId = Store.state.ui.activeModal;
+                    if (activeModalId === 'modal-owner-form') {
+                        localStorage.removeItem('draft_ownerForm');
+                    } else if (activeModalId === 'modal-pet-form') {
+                        localStorage.removeItem('draft_petForm');
+                    } else if (activeModalId === 'modal-boarding-form') {
+                        localStorage.removeItem('draft_boardingForm');
+                    }
+                }
                 UI.closeModal();
                 break;
             case 'add-owner':
@@ -776,19 +1076,19 @@
                 break;
             case 'view-owner':
                 openOwnerDetail(toInteger(actionButton.dataset.id)).catch(function onError(error) {
-                    UI.showToast(error.message || 'Khong the tai chi tiet chu nuoi.', 'error');
+                    UI.showToast(error.message || 'Không thể tải chi tiết chủ nuôi.', 'error');
                 });
                 break;
             case 'edit-owner':
                 openOwnerEditModal(toInteger(actionButton.dataset.id)).catch(function onError(error) {
-                    UI.showToast(error.message || 'Khong the tai form chu nuoi.', 'error');
+                    UI.showToast(error.message || 'Không thể tải form chủ nuôi.', 'error');
                 });
                 break;
             case 'delete-owner':
                 promptDelete({
                     type: 'owner',
                     id: toInteger(actionButton.dataset.id),
-                    message: 'Ban co chac chan muon xoa chu nuoi nay?'
+                    message: 'Bạn có chắc chắn muốn xóa chủ nuôi này?'
                 });
                 break;
             case 'view-owner-pets':
@@ -797,6 +1097,7 @@
                     Store.setActivePage('pets');
                     UI.closeModal();
                     UI.renderAll();
+                    refreshPetsTable();
                 }
                 break;
             case 'edit-from-detail':
@@ -815,7 +1116,7 @@
                 promptDelete({
                     type: 'pet',
                     id: toInteger(actionButton.dataset.id),
-                    message: 'Ban co chac chan muon xoa thu cung nay?'
+                    message: 'Bạn có chắc chắn muốn xóa thú cưng này?'
                 });
                 break;
             case 'add-boarding':
@@ -823,7 +1124,7 @@
                 break;
             case 'view-boarding':
                 openBoardingDetail(toInteger(actionButton.dataset.id)).catch(function onError(error) {
-                    UI.showToast(error.message || 'Khong the tai chi tiet phieu gui.', 'error');
+                    UI.showToast(error.message || 'Không thể tải chi tiết phiếu gửi.', 'error');
                 });
                 break;
             case 'return-boarding':
@@ -850,14 +1151,39 @@
                     Store.setBoardingPage(toInteger(actionButton.dataset.page));
                     refreshBoardingTable();
                 }
+
+                if (actionButton.dataset.target === 'customerActive') {
+                    Store.setCustomerActivePageNum(toInteger(actionButton.dataset.page));
+                    refreshCustomerActive();
+                }
+
+                if (actionButton.dataset.target === 'customerHistory') {
+                    Store.setCustomerHistoryPageNum(toInteger(actionButton.dataset.page));
+                    refreshCustomerHistory();
+                }
+
+                if (actionButton.dataset.target === 'customer-pets') {
+                    Store.setCustomerPetPageNum(toInteger(actionButton.dataset.page));
+                    refreshCustomerPetsTable();
+                }
                 break;
             case 'view-pet':
                 openCustomerPetDetail(toInteger(actionButton.dataset.id));
                 break;
             case 'view-boarding-detail':
                 openCustomerBoardingDetail(toInteger(actionButton.dataset.id)).catch(function onError(error) {
-                    UI.showToast(error.message || 'Khong the tai ghi chu cham soc.', 'error');
+                    UI.showToast(error.message || 'Không thể tải ghi chú chăm sóc.', 'error');
                 });
+                break;
+            case 'export-excel':
+                if (typeof UI.exportReportsExcel === 'function') {
+                    UI.exportReportsExcel();
+                }
+                break;
+            case 'export-pdf':
+                if (typeof UI.exportReportsPdf === 'function') {
+                    UI.exportReportsPdf();
+                }
                 break;
             default:
                 break;
@@ -902,11 +1228,12 @@
         }, 350);
         var debouncedCustomerPetSearch = Utils.debounce(function onCustomerPetSearch(event) {
             Store.setCustomerPetSearch(event.target.value);
-            UI.renderCustomerMyPets();
+            refreshCustomerPetsTable();
         }, 350);
         var debouncedCustomerHistorySearch = Utils.debounce(function onCustomerHistorySearch(event) {
             Store.setCustomerHistoryKeyword(event.target.value);
-            UI.renderCustomerHistory();
+            Store.setCustomerHistoryPageNum(1);
+            refreshCustomerHistory();
         }, 350);
 
         document.addEventListener('click', handleDocumentClick);
@@ -943,6 +1270,20 @@
         document.addEventListener('input', function clearFieldValidity(event) {
             if (event.target.matches('input, select, textarea')) {
                 event.target.setCustomValidity('');
+                event.target.classList.remove('is-invalid');
+                var form = event.target.closest('form');
+                if (form && (form.id === 'ownerForm' || form.id === 'petForm' || form.id === 'boardingForm')) {
+                    saveFormDraft(form.id);
+                }
+            }
+        });
+
+        document.addEventListener('change', function onFieldChange(event) {
+            if (event.target.matches('input, select, textarea')) {
+                var form = event.target.closest('form');
+                if (form && (form.id === 'ownerForm' || form.id === 'petForm' || form.id === 'boardingForm')) {
+                    saveFormDraft(form.id);
+                }
             }
         });
 
@@ -956,6 +1297,25 @@
 
         if (Utils.qs('#boardingSearchInput')) {
             Utils.qs('#boardingSearchInput').addEventListener('input', debouncedBoardingSearch);
+        }
+
+        if (Utils.qs('#toggleAdvancedFiltersBtn')) {
+            Utils.qs('#toggleAdvancedFiltersBtn').addEventListener('click', function toggleFilters() {
+                var container = Utils.qs('#advancedFiltersContainer');
+                var btn = Utils.qs('#toggleAdvancedFiltersBtn');
+                if (container) {
+                    var isHidden = container.style.display === 'none';
+                    container.style.display = isHidden ? 'flex' : 'none';
+                    btn.classList.toggle('is-active', isHidden);
+                    if (isHidden) {
+                        btn.style.backgroundColor = 'var(--slate-100)';
+                        btn.style.color = 'var(--slate-900)';
+                    } else {
+                        btn.style.backgroundColor = '';
+                        btn.style.color = '';
+                    }
+                }
+            });
         }
 
         if (Utils.qs('#boardingTypeFilter')) {
@@ -972,6 +1332,23 @@
             });
         }
 
+        if (Utils.qs('#petOwnerFilter')) {
+            Utils.qs('#petOwnerFilter').addEventListener('change', function onPetOwnerFilterChange(event) {
+                var selectedOwnerId = event.target.value ? toInteger(event.target.value) : null;
+                var selectedOwnerName = '';
+                if (selectedOwnerId) {
+                    var selectedOwner = (Store.state.owners.all || []).find(function (o) {
+                        return o.id === selectedOwnerId;
+                    });
+                    if (selectedOwner) {
+                        selectedOwnerName = selectedOwner.name;
+                    }
+                }
+                Store.setPetOwnerFilter(selectedOwnerId, selectedOwnerName);
+                refreshPetsTable();
+            });
+        }
+
         if (Utils.qs('#myPetsSearchInput')) {
             Utils.qs('#myPetsSearchInput').addEventListener('input', debouncedCustomerPetSearch);
         }
@@ -980,17 +1357,41 @@
             Utils.qs('#historySearchInput').addEventListener('input', debouncedCustomerHistorySearch);
         }
 
+        function validateBoardingDateRange() {
+            var fromField = Utils.qs('#boardingDateFrom');
+            var toField = Utils.qs('#boardingDateTo');
+            if (!fromField || !toField) return true;
+
+            var fromVal = fromField.value;
+            var toVal = toField.value;
+
+            if (fromVal && toVal && new Date(fromVal) > new Date(toVal)) {
+                fromField.classList.add('is-invalid');
+                toField.classList.add('is-invalid');
+                UI.showToast('Ngày bắt đầu không được lớn hơn ngày kết thúc.', 'error');
+                return false;
+            } else {
+                fromField.classList.remove('is-invalid');
+                toField.classList.remove('is-invalid');
+                return true;
+            }
+        }
+
         if (Utils.qs('#boardingDateFrom')) {
             Utils.qs('#boardingDateFrom').addEventListener('change', function onDateChange() {
-                Store.setBoardingDates(Utils.qs('#boardingDateFrom').value, Utils.qs('#boardingDateTo').value);
-                refreshBoardingTable();
+                if (validateBoardingDateRange()) {
+                    Store.setBoardingDates(Utils.qs('#boardingDateFrom').value, Utils.qs('#boardingDateTo').value);
+                    refreshBoardingTable();
+                }
             });
         }
 
         if (Utils.qs('#boardingDateTo')) {
             Utils.qs('#boardingDateTo').addEventListener('change', function onDateChange() {
-                Store.setBoardingDates(Utils.qs('#boardingDateFrom').value, Utils.qs('#boardingDateTo').value);
-                refreshBoardingTable();
+                if (validateBoardingDateRange()) {
+                    Store.setBoardingDates(Utils.qs('#boardingDateFrom').value, Utils.qs('#boardingDateTo').value);
+                    refreshBoardingTable();
+                }
             });
         }
 
@@ -1085,7 +1486,7 @@
                 await Store.bootstrap();
             }
         } catch (error) {
-            UI.showToast(error.message || 'Co loi khi tai du lieu ban dau.', 'error');
+            UI.showToast(error.message || 'Có lỗi xảy ra khi tải dữ liệu ban đầu.', 'error');
         } finally {
             UI.setLoadingState('owners', false);
             UI.setLoadingState('pets', false);

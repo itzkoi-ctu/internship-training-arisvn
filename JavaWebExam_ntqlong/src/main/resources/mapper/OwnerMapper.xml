@@ -58,14 +58,15 @@
     </update>
 
     <delete id="delete">
-        UPDATE owners SET deleted_at = NOW() WHERE id = #{id} AND deleted_at IS NULL
+        UPDATE owners SET deleted_at = NOW(), phone = CONCAT(phone, '_del_', #{id}) WHERE id = #{id} AND deleted_at IS
+        NULL
     </delete>
 
     <select id="existsByPhone" resultType="boolean">
-        SELECT COUNT(1) FROM owners WHERE phone = #{phone}
+        SELECT COUNT(1) FROM owners WHERE phone = #{phone} AND deleted_at IS NULL
     </select>
 
     <select id="existsByPhoneAndNotId" resultType="boolean">
-        SELECT COUNT(1) FROM owners WHERE phone = #{phone} AND id != #{id}
+        SELECT COUNT(1) FROM owners WHERE phone = #{phone} AND id != #{id} AND deleted_at IS NULL
     </select>
 </mapper>

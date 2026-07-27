@@ -64,4 +64,118 @@
     </select>
 
 
+    <!-- ==================== Dashboard (Operational Hub) ==================== -->
+
+    <select id="countCheckInsToday" resultType="java.lang.Long">
+        SELECT COUNT(id) FROM boarding_records
+        WHERE DATE(check_in_date) = CURDATE()
+    </select>
+
+    <select id="countExpectedCheckOutsToday" resultType="java.lang.Long">
+        SELECT COUNT(id) FROM boarding_records
+        WHERE DATE(expected_check_out_date) = CURDATE()
+        AND status = 'BOARDING'
+    </select>
+
+    <select id="countLateCheckOuts" resultType="java.lang.Long">
+        SELECT COUNT(id) FROM boarding_records
+        WHERE expected_check_out_date &lt; CURDATE()
+        AND status = 'BOARDING'
+    </select>
+
+    <select id="getRecentActivities" resultType="training.javaweb.exam.dto.response.RecentActivityResponse">
+        SELECT
+        br.id AS recordId,
+        p.name AS petName,
+        p.type AS petType,
+        o.name AS ownerName,
+        br.status,
+        br.check_in_date AS checkInDate,
+        br.actual_check_out AS actualCheckOut,
+        br.total_fee AS totalFee,
+        (CASE WHEN p.deleted_at IS NOT NULL THEN 1 ELSE 0 END) AS isPetDeleted,
+        (CASE WHEN o.deleted_at IS NOT NULL THEN 1 ELSE 0 END) AS isOwnerDeleted
+        FROM boarding_records br
+        LEFT JOIN pets p ON br.pet_id = p.id
+        LEFT JOIN owners o ON o.id = p.owner_id
+        ORDER BY br.created_at DESC
+        LIMIT #{limit}
+    </select>
+
+    <select id="getTodayCareNotes" resultType="training.javaweb.exam.dto.response.TodayCareNoteResponse">
+        SELECT
+        cn.id AS noteId,
+        p.name AS petName,
+        cn.note,
+        cn.created_at AS createdAt
+        FROM care_notes cn
+        JOIN boarding_records br ON cn.boarding_record_id = br.id
+        LEFT JOIN pets p ON br.pet_id = p.id
+        WHERE DATE(cn.created_at) = CURDATE()
+        ORDER BY cn.created_at DESC
+    </select>
+
+    <!-- ==================== Reports (Analytics Hub) ==================== -->
+
+    <select id="countBoardingsByYear" resultType="java.lang.Long">
+        SELECT COUNT(id) FROM boarding_records
+        WHERE YEAR(check_in_date) = #{year}
+    </select>
+
+    <select id="getAverageLengthOfStay" resultType="java.lang.Double">
+        SELECT COALESCE(AVG(DATEDIFF(actual_check_out, check_in_date)), 0)
+        FROM boarding_records
+        WHERE status = 'RETURNED'
+        AND YEAR(actual_check_out) = #{year}
+    </select>
+
+    <select id="getLateReturnRate" resultType="java.lang.Double">
+        SELECT CASE
+        WHEN COUNT(id) = 0 THEN 0
+        ELSE (SUM(CASE WHEN late_fee > 0 THEN 1 ELSE 0 END) * 100.0 / COUNT(id))
+        END
+        FROM boarding_records
+        WHERE status = 'RETURNED'
+        AND YEAR(actual_check_out) = #{year}
+    </select>
+
+    <select id="getTopOwners" resultType="training.javaweb.exam.dto.response.TopOwnerResponse">
+        SELECT
+        o.id AS ownerId,
+        o.name AS ownerName,
+        COUNT(br.id) AS totalBoardings,
+        COALESCE(SUM(CASE WHEN br.status = 'RETURNED' THEN br.total_fee ELSE 0 END), 0) AS totalRevenue
+        FROM owners o
+        JOIN pets p ON p.owner_id = o.id
+        JOIN boarding_records br ON br.pet_id = p.id
+        WHERE o.deleted_at IS NULL
+        AND YEAR(br.check_in_date) = #{year}
+        GROUP BY o.id, o.name
+        ORDER BY totalRevenue DESC, totalBoardings DESC
+        LIMIT #{limit}
+    </select>
+
+    <select id="getTopPets" resultType="training.javaweb.exam.dto.response.TopPetResponse">
+        SELECT
+        p.id AS petId,
+        p.name AS petName,
+        p.type,
+        p.breed,
+        COUNT(br.id) AS totalBoardings
+        FROM pets p
+        JOIN boarding_records br ON br.pet_id = p.id
+        WHERE YEAR(br.check_in_date) = #{year}
+        GROUP BY p.id, p.name, p.type, p.breed
+        ORDER BY totalBoardings DESC, p.created_at ASC
+        LIMIT #{limit}
+    </select>
+
+    <select id="getPetDistributionByYear" resultType="java.util.Map">
+        SELECT p.type, COUNT(DISTINCT p.id) AS count
+        FROM pets p
+        JOIN boarding_records br ON br.pet_id = p.id
+        WHERE YEAR(br.check_in_date) = #{year}
+        GROUP BY p.type
+    </select>
+
 </mapper>

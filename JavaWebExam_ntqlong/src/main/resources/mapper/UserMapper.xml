@@ -3,11 +3,12 @@
 <!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "https://mybatis.org/dtd/mybatis-3-mapper.dtd">
 <mapper namespace="training.javaweb.exam.persistence.mapper.UserMapper">
     <delete id="deleteByOwnerId">
-        UPDATE users SET enabled = 0 WHERE owner_id = #{ownerId}
+        UPDATE users SET enabled = 0, username = CONCAT(username, '_del_', id) WHERE owner_id = #{ownerId} AND enabled =
+        1
     </delete>
     <select id="existsByUsername" resultType="boolean">
         SELECT COUNT(1) FROM users
-        WHERE username = #{username}
+        WHERE username = #{username} AND enabled = 1
     </select>
     <select id="existsByOwnerId" resultType="boolean">
         SELECT COUNT(1) FROM users

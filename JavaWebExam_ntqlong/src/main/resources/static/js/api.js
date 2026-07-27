@@ -116,7 +116,7 @@ async function request(endpoint, options = {}) {
 
     if (payload && typeof payload === 'object' && Object.prototype.hasOwnProperty.call(payload, 'status')) {
         if (payload.status >= 400) {
-            const apiError = new Error(extractMessage(payload, 'Tac vu that bai.'));
+            const apiError = new Error(extractMessage(payload, 'Tác vụ thất bại.'));
             apiError.status = payload.status;
             apiError.payload = payload;
             throw apiError;

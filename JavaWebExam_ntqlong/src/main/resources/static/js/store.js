@@ -55,35 +55,49 @@
                 detailCache: {}
             },
             dashboard: {
-                overview: null,
-                revenue: [],
-                revenueYear: CURRENT_YEAR,
+                data: null,
                 recentFilter: 'all'
             },
             reports: {
                 overview: null,
                 revenue: [],
                 year: CURRENT_YEAR,
-                groupBy: 'month',
-                metrics: {
-                    totalRecords: 0,
-                    lateReturns: 0,
-                    totalRevenue: 0
-                }
+                groupBy: 'month'
             },
             ui: {
                 activeModal: null,
                 deleteTarget: null
             },
             customer: {
-                pets: [],
+                pets: {
+                    items: [],
+                    page: 1,
+                    pageSize: 5,
+                    totalPages: 1,
+                    totalElements: 0,
+                    search: '',
+                    type: 'all'
+                },
+                all: [],
+                totalPetsCount: 0,
                 petsLoaded: false,
-                petType: 'all',
-                petSearch: '',
                 boarding: {
-                    all: [],
-                    loaded: false,
-                    historyKeyword: ''
+                    active: {
+                        items: [],
+                        page: 1,
+                        pageSize: 5,
+                        totalPages: 1,
+                        totalElements: 0
+                    },
+                    history: {
+                        items: [],
+                        page: 1,
+                        pageSize: 5,
+                        totalPages: 1,
+                        totalElements: 0,
+                        keyword: ''
+                    },
+                    loaded: false
                 },
                 careNotesCache: {},
                 selectedRecordId: null,
@@ -98,14 +112,25 @@
         return Boolean(window.location && window.location.pathname && window.location.pathname.indexOf('/customer') !== -1);
     }
 
-    function createEmptyOverview() {
+    function createEmptyDashboard() {
         return {
-            totalOwners: 0,
-            totalPets: 0,
             currentBoardingCount: 0,
+            checkInsToday: 0,
+            checkOutsToday: 0,
+            lateCheckOuts: 0,
+            recentActivities: [],
+            todayCareNotes: []
+        };
+    }
+
+    function createEmptyReportsOverview() {
+        return {
             totalRevenue: 0,
-            totalCareNotes: 0,
-            topPet: null,
+            totalBoardings: 0,
+            averageLengthOfStay: 0,
+            lateReturnRate: 0,
+            topOwners: [],
+            topPets: [],
             petDistribution: []
         };
     }
@@ -140,8 +165,7 @@
                     toDate: state.boarding.toDate
                 },
                 dashboard: {
-                    recentFilter: state.dashboard.recentFilter,
-                    revenueYear: state.dashboard.revenueYear
+                    recentFilter: state.dashboard.recentFilter
                 },
                 reports: {
                     year: state.reports.year,
@@ -207,7 +231,6 @@
         state.boarding.toDate = saved.boarding && saved.boarding.toDate || state.boarding.toDate;
 
         state.dashboard.recentFilter = saved.dashboard && saved.dashboard.recentFilter || state.dashboard.recentFilter;
-        state.dashboard.revenueYear = saved.dashboard && saved.dashboard.revenueYear || state.dashboard.revenueYear;
 
         state.reports.year = saved.reports && saved.reports.year || state.reports.year;
         state.reports.groupBy = saved.reports && saved.reports.groupBy || state.reports.groupBy;
@@ -239,24 +262,9 @@
         return Math.min(Math.max(1, page || 1), safeTotal);
     }
 
+    // Metrics tính ở BE — không cần FE tính lại
     function updateReportMetrics() {
-        var selectedYear = state.reports.year;
-        var recordsInYear = state.boarding.snapshot.filter(function filterByYear(record) {
-            var sourceDate = AdminUtils.toDate(record.actualCheckOut || record.checkInDate);
-            return sourceDate && sourceDate.getFullYear() === selectedYear;
-        });
-
-        state.reports.metrics = {
-            totalRecords: recordsInYear.length,
-            // Trễ hạn = BE đã tính lateFee > 0, không tự so sánh ngày ở FE
-            // (tránh lệch với quy tắc tính phí thực tế của BE).
-            lateReturns: recordsInYear.filter(function isLate(record) {
-                return AdminUtils.asNumber(record.lateFee, 0) > 0;
-            }).length,
-            totalRevenue: state.reports.revenue.reduce(function sumRevenue(total, item) {
-                return total + AdminUtils.asNumber(item.revenue, 0);
-            }, 0)
-        };
+        // Intentionally empty — metrics are now computed server-side
     }
 
     function setActivePage(page) {
@@ -375,7 +383,6 @@
     function setReportsFilters(year, groupBy) {
         state.reports.year = year || CURRENT_YEAR;
         state.reports.groupBy = groupBy || 'month';
-        updateReportMetrics();
         persistState();
     }
 
@@ -433,7 +440,53 @@
     }
 
     function getBoardingStatusCounts() {
-        return state.boarding.snapshot.reduce(function countByStatus(counts, record) {
+        var keyword = (state.boarding.keyword || '').trim().toLowerCase();
+        var type = state.boarding.type !== 'all' ? state.boarding.type : '';
+        var ownerId = state.boarding.ownerId || null;
+        var fromDate = state.boarding.fromDate || '';
+        var toDate = state.boarding.toDate || '';
+
+        var filteredRecords = state.boarding.snapshot.filter(function filterRecord(record) {
+            if (keyword) {
+                var ownerName = (record.ownerName || '').toLowerCase();
+                var petName = (record.petName || '').toLowerCase();
+                if (ownerName.indexOf(keyword) === -1 && petName.indexOf(keyword) === -1) {
+                    return false;
+                }
+            }
+
+            var pet = findPetById(record.petId);
+
+            if (type) {
+                var petType = pet ? pet.type : '';
+                if (petType !== type) {
+                    return false;
+                }
+            }
+
+            if (ownerId) {
+                var recordOwnerId = pet ? pet.ownerId : null;
+                if (recordOwnerId !== ownerId) {
+                    return false;
+                }
+            }
+
+            if (fromDate) {
+                if (record.checkInDate < fromDate) {
+                    return false;
+                }
+            }
+
+            if (toDate) {
+                if (record.checkInDate > toDate) {
+                    return false;
+                }
+            }
+
+            return true;
+        });
+
+        return filteredRecords.reduce(function countByStatus(counts, record) {
             counts.all += 1;
 
             if (record.status === 'BOARDING') {
@@ -453,7 +506,8 @@
     }
 
     function getDashboardRecentBoardings() {
-        var items = state.boarding.snapshot.slice();
+        var data = state.dashboard.data || createEmptyDashboard();
+        var items = (data.recentActivities || []).slice();
 
         if (state.dashboard.recentFilter === 'active') {
             items = items.filter(function isActive(record) {
@@ -467,17 +521,11 @@
             });
         }
 
-        items.sort(function sortByCreated(left, right) {
-            var leftDate = new Date(left.createdAt || left.checkInDate || 0).getTime();
-            var rightDate = new Date(right.createdAt || right.checkInDate || 0).getTime();
-            return rightDate - leftDate;
-        });
-
-        return items.slice(0, 5);
+        return items;
     }
 
     function getReportOverview() {
-        return state.reports.overview || createEmptyOverview();
+        return state.reports.overview || createEmptyReportsOverview();
     }
 
     function findOwnerById(ownerId) {
@@ -588,7 +636,7 @@
             petName: state.pets.search.trim(),
             type: state.pets.type !== 'all' ? state.pets.type : '',
             ownerId: state.pets.ownerFilterId || '',
-            sortBy: state.pets.sortBy,
+            sortBy: "createdAt",
             sortDir: state.pets.sortDir,
             page: requestedPage,
             size: state.pets.pageSize
@@ -739,23 +787,18 @@
         return created;
     }
 
-    async function loadOverview() {
-        var overview = await AdminApi.get('/report/overview');
-        var normalized = overview || createEmptyOverview();
-
-        state.dashboard.overview = normalized;
-        state.reports.overview = normalized;
-
-        return normalized;
+    async function loadDashboard() {
+        var dashboardData = await AdminApi.get('/report/dashboard');
+        state.dashboard.data = dashboardData || createEmptyDashboard();
+        return state.dashboard.data;
     }
 
-    async function loadDashboardRevenue() {
-        state.dashboard.revenue = await AdminApi.get(AdminApi.withQuery('/report/revenue', {
-            year: state.dashboard.revenueYear,
-            groupBy: 'month'
-        })) || [];
-
-        return state.dashboard.revenue;
+    async function loadReportsOverview() {
+        var overview = await AdminApi.get(AdminApi.withQuery('/report/reports/overview', {
+            year: state.reports.year
+        }));
+        state.reports.overview = overview || createEmptyReportsOverview();
+        return state.reports.overview;
     }
 
     async function loadReportsRevenue() {
@@ -763,7 +806,6 @@
             year: state.reports.year,
             groupBy: state.reports.groupBy
         })) || [];
-        updateReportMetrics();
 
         return state.reports.revenue;
     }
@@ -774,8 +816,8 @@
         var tasks = await Promise.allSettled([
             loadOwners(),
             loadPets(),
-            loadOverview(),
-            loadDashboardRevenue(),
+            loadDashboard(),
+            loadReportsOverview(),
             loadReportsRevenue(),
             loadBoardingPage(),
             loadBoardingSnapshot()
@@ -800,19 +842,76 @@
       */
 
     async function loadCustomerPets() {
-        var pets = await AdminApi.get('/pets/customer/my-pets');
-        state.customer.pets = Array.isArray(pets) ? pets : [];
+        var pageData = await AdminApi.get(AdminApi.withQuery('/pets/customer/my-pets', {
+            petName: state.customer.pets.search.trim(),
+            type: state.customer.pets.type !== 'all' ? state.customer.pets.type : '',
+            page: state.customer.pets.page,
+            size: state.customer.pets.pageSize
+        })) || {};
+
+        state.customer.pets.items = Array.isArray(pageData.items) ? pageData.items : [];
+        state.customer.pets.totalPages = pageData.totalPages || 1;
+        state.customer.pets.totalElements = pageData.totalElements || 0;
         state.customer.petsLoaded = true;
-        return state.customer.pets;
+
+        if (!state.customer.pets.search.trim() && state.customer.pets.type === 'all') {
+            state.customer.totalPetsCount = pageData.totalElements || 0;
+        }
+
+        return state.customer.pets.items;
     }
 
-    async function loadCustomerBoarding(status, page, limit) {
-        var records = await AdminApi.get(AdminApi.withQuery('/boardings/customer/boarding', {
+    async function loadAllCustomerPets() {
+        var pageData = await AdminApi.get(AdminApi.withQuery('/pets/customer/my-pets', {
+            page: 1,
+            size: 1000
+        })) || {};
+        state.customer.all = Array.isArray(pageData.items) ? pageData.items : [];
+        return state.customer.all;
+    }
+
+    async function loadCustomerBoardings(status, page, size, keyword) {
+        var pageData = await AdminApi.get(AdminApi.withQuery('/boardings/customer/boarding', {
             status: status || '',
-            page: page || '',
-            limit: limit || ''
+            page: page || 1,
+            size: size || 5,
+            keyword: keyword || ''
         }));
-        return Array.isArray(records.items) ? records.items : [];
+        return pageData;
+    }
+
+    async function loadCustomerActivePage() {
+        var requestedPage = state.customer.boarding.active.page;
+        var pageData = await loadCustomerBoardings('BOARDING', requestedPage, state.customer.boarding.active.pageSize);
+
+        if ((pageData.totalPages || 0) > 0 && requestedPage > pageData.totalPages) {
+            state.customer.boarding.active.page = pageData.totalPages;
+            return loadCustomerActivePage();
+        }
+
+        state.customer.boarding.active.items = Array.isArray(pageData.items) ? pageData.items : [];
+        state.customer.boarding.active.totalPages = pageData.totalPages || 1;
+        state.customer.boarding.active.totalElements = pageData.totalElements || 0;
+        state.customer.boarding.active.page = clampPage(pageData.currentPage || state.customer.boarding.active.page, state.customer.boarding.active.totalPages);
+        persistState();
+        return pageData;
+    }
+
+    async function loadCustomerHistoryPage() {
+        var requestedPage = state.customer.boarding.history.page;
+        var pageData = await loadCustomerBoardings('RETURNED', requestedPage, state.customer.boarding.history.pageSize, state.customer.boarding.history.keyword);
+
+        if ((pageData.totalPages || 0) > 0 && requestedPage > pageData.totalPages) {
+            state.customer.boarding.history.page = pageData.totalPages;
+            return loadCustomerHistoryPage();
+        }
+
+        state.customer.boarding.history.items = Array.isArray(pageData.items) ? pageData.items : [];
+        state.customer.boarding.history.totalPages = pageData.totalPages || 1;
+        state.customer.boarding.history.totalElements = pageData.totalElements || 0;
+        state.customer.boarding.history.page = clampPage(pageData.currentPage || state.customer.boarding.history.page, state.customer.boarding.history.totalPages);
+        persistState();
+        return pageData;
     }
 
     async function loadCustomerCareNotes(recordId, forceReload) {
@@ -826,85 +925,88 @@
     }
 
     function setCustomerPetType(type) {
-        state.customer.petType = type || 'all';
+        state.customer.pets.type = type || 'all';
+        state.customer.pets.page = 1;
+        persistState();
     }
 
     function setCustomerPetSearch(keyword) {
-        state.customer.petSearch = keyword || '';
+        state.customer.pets.search = keyword || '';
+        state.customer.pets.page = 1;
+        persistState();
+    }
+
+    function setCustomerPetPageNum(page) {
+        state.customer.pets.page = page || 1;
+        persistState();
+    }
+
+    function getCustomerPetsPageData() {
+        return {
+            items: state.customer.pets.items,
+            currentPage: state.customer.pets.page,
+            totalPages: state.customer.pets.totalPages,
+            totalElements: state.customer.pets.totalElements,
+            pageSize: state.customer.pets.pageSize
+        };
     }
 
     function setCustomerHistoryKeyword(keyword) {
-        state.customer.boarding.historyKeyword = keyword || '';
+        state.customer.boarding.history.keyword = keyword || '';
+    }
+
+    function setCustomerActivePageNum(page) {
+        state.customer.boarding.active.page = page || 1;
+    }
+
+    function setCustomerHistoryPageNum(page) {
+        state.customer.boarding.history.page = page || 1;
     }
 
     function getFilteredCustomerPets() {
-        var items = state.customer.pets.slice();
-        var keyword = state.customer.petSearch.trim().toLowerCase();
-
-        if (state.customer.petType !== 'all') {
-            items = items.filter(function matchType(pet) {
-                return pet.type === state.customer.petType;
-            });
-        }
-
-        if (keyword) {
-            items = items.filter(function matchKeyword(pet) {
-                return String(pet.name || '').toLowerCase().indexOf(keyword) !== -1;
-            });
-        }
-
-        return items;
+        return state.customer.pets.items;
     }
 
     function getCustomerActiveBoardings() {
-        return state.customer.boarding.all.filter(function isActive(record) {
-            return record.status === 'BOARDING';
-        });
+        return state.customer.boarding.active.items;
     }
 
     function getCustomerHistoryBoardings() {
-        var items = state.customer.boarding.all.filter(function isReturned(record) {
-            return record.status === 'RETURNED';
-        });
-        var keyword = state.customer.boarding.historyKeyword.trim().toLowerCase();
-
-        if (keyword) {
-            items = items.filter(function matchKeyword(record) {
-                return String(record.petName || '').toLowerCase().indexOf(keyword) !== -1;
-            });
-        }
-
-        items.sort(function sortByCheckIn(left, right) {
-            return new Date(right.checkInDate) - new Date(left.checkInDate);
-        });
-
-        return items;
+        return state.customer.boarding.history.items;
     }
 
-    function getCustomerBoardingsByPet(petId) {
-        return state.customer.boarding.all.filter(function matchPet(record) {
+    async function getCustomerBoardingsByPet(petId) {
+        var pageData = await AdminApi.get(AdminApi.withQuery('/boardings/customer/boarding', {
+            page: 1,
+            size: 1000
+        }));
+        var items = Array.isArray(pageData.items) ? pageData.items : [];
+        return items.filter(function matchPet(record) {
             return record.petId === petId;
         });
     }
 
     function getCustomerOverviewStats() {
         return {
-            totalPets: state.customer.pets.length,
-            activeBoardingCount: state.customer.pets.filter(function isBoarding(pet) {
-                return pet.currentStatus === 'BOARDING';
-            }).length,
-            totalStays: state.customer.boarding.all.length
+            totalPets: state.customer.totalPetsCount || 0,
+            activeBoardingCount: state.customer.boarding.active.totalElements || 0,
+            totalStays: (state.customer.boarding.active.totalElements || 0) + (state.customer.boarding.history.totalElements || 0)
         };
     }
 
     function findCustomerPetById(petId) {
-        return state.customer.pets.find(function matchPet(pet) {
+        return (state.customer.all || []).find(function matchPet(pet) {
             return pet.id === petId;
         }) || null;
     }
 
     function findCustomerBoardingById(recordId) {
-        return state.customer.boarding.all.find(function matchRecord(record) {
+        var found = state.customer.boarding.active.items.find(function matchRecord(record) {
+            return record.id === recordId;
+        });
+        if (found) return found;
+
+        return state.customer.boarding.history.items.find(function matchRecord(record) {
             return record.id === recordId;
         }) || null;
     }
@@ -912,24 +1014,19 @@
     async function bootstrapCustomer() {
         var tasks = await Promise.allSettled([
             loadCustomerPets(),
-            loadCustomerBoarding('BOARDING', null, 100),
-            loadCustomerBoarding('RETURNED', 1, 10)
+            loadAllCustomerPets(),
+            loadCustomerActivePage(),
+            loadCustomerHistoryPage()
         ]);
 
         if (tasks[0].status === 'rejected') {
             throw tasks[0].reason;
         }
 
-        if (tasks[1].status === 'rejected' || tasks[2].status === 'rejected') {
-            console.warn('Some customer boarding data could not be loaded.', tasks[1].status === 'rejected' ? tasks[1].reason : tasks[2].reason);
+        if (tasks[2].status === 'rejected' || tasks[3].status === 'rejected') {
+            console.warn('Some customer boarding data could not be loaded.', tasks[2].status === 'rejected' ? tasks[2].reason : tasks[3].reason);
         }
 
-        state.customer.boarding.all = []
-            .concat(tasks[1].status === 'fulfilled' ? tasks[1].value : [])
-            .concat(tasks[2].status === 'fulfilled' ? tasks[2].value : [])
-            .sort(function sortByCreatedAt(left, right) {
-                return new Date(right.createdAt || right.checkInDate || 0) - new Date(left.createdAt || left.checkInDate || 0);
-            });
         state.customer.boarding.loaded = true;
 
         var activePrefetch = getCustomerActiveBoardings().map(function prefetch(record) {
@@ -942,7 +1039,7 @@
 
     window.AdminStore = {
         state: state,
-        createEmptyOverview: createEmptyOverview,
+        createEmptyDashboard: createEmptyDashboard,
         persistState: persistState,
         loadPersistedState: loadPersistedState,
         bootstrap: bootstrap,
@@ -962,8 +1059,8 @@
         previewCheckoutBoarding: previewCheckoutBoarding,
         checkoutBoarding: checkoutBoarding,
         createCareNote: createCareNote,
-        loadOverview: loadOverview,
-        loadDashboardRevenue: loadDashboardRevenue,
+        loadDashboard: loadDashboard,
+        loadReportsOverview: loadReportsOverview,
         loadReportsRevenue: loadReportsRevenue,
         setActivePage: setActivePage,
         setOwnerSearch: setOwnerSearch,
@@ -1000,12 +1097,17 @@
         // Customer
         bootstrapCustomer: bootstrapCustomer,
         loadCustomerPets: loadCustomerPets,
-        loadCustomerBoarding: loadCustomerBoarding,
+        loadCustomerActivePage: loadCustomerActivePage,
+        loadCustomerHistoryPage: loadCustomerHistoryPage,
         loadCustomerCareNotes: loadCustomerCareNotes,
         setCustomerPetType: setCustomerPetType,
         setCustomerPetSearch: setCustomerPetSearch,
+        setCustomerPetPageNum: setCustomerPetPageNum,
         setCustomerHistoryKeyword: setCustomerHistoryKeyword,
+        setCustomerActivePageNum: setCustomerActivePageNum,
+        setCustomerHistoryPageNum: setCustomerHistoryPageNum,
         getFilteredCustomerPets: getFilteredCustomerPets,
+        getCustomerPetsPageData: getCustomerPetsPageData,
         getCustomerActiveBoardings: getCustomerActiveBoardings,
         getCustomerHistoryBoardings: getCustomerHistoryBoardings,
         getCustomerBoardingsByPet: getCustomerBoardingsByPet,

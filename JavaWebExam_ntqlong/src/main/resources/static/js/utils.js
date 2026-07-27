@@ -153,6 +153,28 @@ function daysBetween(startDate, endDate) {
     return Math.max(1, Math.round((end - start) / msPerDay));
 }
 
+function detectCareActivity(text) {
+    const lowerText = (text || '').toLowerCase();
+
+    if (lowerText.indexOf('ăn') !== -1 || lowerText.indexOf('uống') !== -1 || lowerText.indexOf('no') !== -1 || lowerText.indexOf('bữa') !== -1 || lowerText.indexOf('sữa') !== -1 || lowerText.indexOf('khẩu phần') !== -1 || lowerText.indexOf('thức ăn') !== -1) {
+        return {emoji: '🥣', label: 'Dinh dưỡng'};
+    }
+    if (lowerText.indexOf('tắm') !== -1 || lowerText.indexOf('sấy') !== -1 || lowerText.indexOf('vệ sinh') !== -1 || lowerText.indexOf('chải lông') !== -1 || lowerText.indexOf('cắt móng') !== -1 || lowerText.indexOf('thơm') !== -1 || lowerText.indexOf('tè') !== -1 || lowerText.indexOf('ị') !== -1 || lowerText.indexOf('bỉm') !== -1) {
+        return {emoji: '🛁', label: 'Vệ sinh'};
+    }
+    if (lowerText.indexOf('mệt') !== -1 || lowerText.indexOf('sốt') !== -1 || lowerText.indexOf('thuốc') !== -1 || lowerText.indexOf('khám') !== -1 || lowerText.indexOf('bác sĩ') !== -1 || lowerText.indexOf('nhiệt độ') !== -1 || lowerText.indexOf('ho') !== -1 || lowerText.indexOf('đau') !== -1 || lowerText.indexOf('y tế') !== -1 || lowerText.indexOf('ốm') !== -1 || lowerText.indexOf('truyền') !== -1) {
+        return {emoji: '🩺', label: 'Sức khỏe'};
+    }
+    if (lowerText.indexOf('chơi') !== -1 || lowerText.indexOf('đùa') !== -1 || lowerText.indexOf('chạy') !== -1 || lowerText.indexOf('nhảy') !== -1 || lowerText.indexOf('vui') !== -1 || lowerText.indexOf('dạo') !== -1 || lowerText.indexOf('đi bộ') !== -1 || lowerText.indexOf('ngoan') !== -1 || lowerText.indexOf('nghịch') !== -1 || lowerText.indexOf('quậy') !== -1 || lowerText.indexOf('cắn') !== -1) {
+        return {emoji: '🧸', label: 'Vận động'};
+    }
+    if (lowerText.indexOf('ngủ') !== -1 || lowerText.indexOf('nghỉ') !== -1 || lowerText.indexOf('nằm') !== -1 || lowerText.indexOf('chuồng') !== -1 || lowerText.indexOf('tối') !== -1 || lowerText.indexOf('đêm') !== -1) {
+        return {emoji: '😴', label: 'Nghỉ ngơi'};
+    }
+
+    return {emoji: '📌', label: 'Hoạt động'};
+}
+
 window.AdminUtils = {
     qs,
     qsAll,
@@ -173,5 +195,6 @@ window.AdminUtils = {
     normalizeBoardingFilter,
     getVisiblePages,
     asNumber,
-    daysBetween
+    daysBetween,
+    detectCareActivity
 };

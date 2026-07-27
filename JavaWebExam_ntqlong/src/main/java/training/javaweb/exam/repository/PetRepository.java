@@ -25,7 +25,9 @@ public interface PetRepository {
 
     List<Pet> findByType(String type);
 
-    List<CustomerPetResponse> findCustomerPetWithStatus(Long ownerId);
+    List<CustomerPetResponse> findCustomerPetWithStatus(Long ownerId, String petName, String type, int limit, int offset);
+
+    int countCustomerPetWithStatus(Long ownerId, String petName, String type);
 
     void update(Pet pet);
 

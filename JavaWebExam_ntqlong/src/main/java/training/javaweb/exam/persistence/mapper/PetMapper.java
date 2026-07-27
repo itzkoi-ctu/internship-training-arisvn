@@ -36,7 +36,15 @@ public interface PetMapper {
 
     List<Pet> findByType(String type);
 
-    List<CustomerPetResponse> findCustomerPetsWithStatus(Long ownerId);
+    List<CustomerPetResponse> findCustomerPetsWithStatus(@Param("ownerId") Long ownerId,
+                                                         @Param("petName") String petName,
+                                                         @Param("type") String type,
+                                                         @Param("limit") int limit,
+                                                         @Param("offset") int offset);
+
+    int countCustomerPetsWithStatus(@Param("ownerId") Long ownerId,
+                                    @Param("petName") String petName,
+                                    @Param("type") String type);
 
     Boolean existsByOwnerIdAndName(@Param("ownerId") Long ownerId, @Param("name") String name, @Param("type") String type);
 

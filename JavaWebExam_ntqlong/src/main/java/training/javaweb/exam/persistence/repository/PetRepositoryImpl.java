@@ -56,8 +56,13 @@ public class PetRepositoryImpl implements PetRepository {
     }
 
     @Override
-    public List<CustomerPetResponse> findCustomerPetWithStatus(Long ownerId) {
-        return petMapper.findCustomerPetsWithStatus(ownerId);
+    public List<CustomerPetResponse> findCustomerPetWithStatus(Long ownerId, String petName, String type, int limit, int offset) {
+        return petMapper.findCustomerPetsWithStatus(ownerId, petName, type, limit, offset);
+    }
+
+    @Override
+    public int countCustomerPetWithStatus(Long ownerId, String petName, String type) {
+        return petMapper.countCustomerPetsWithStatus(ownerId, petName, type);
     }
 
     @Override

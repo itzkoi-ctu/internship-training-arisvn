@@ -141,4 +141,32 @@ public class BoardingRecord {
     public void setOwnerName(String ownerName) {
         this.ownerName = ownerName;
     }
+
+    private String petType;
+    private Boolean isPetDeleted;
+    private Boolean isOwnerDeleted;
+
+    public String getPetType() {
+        return petType;
+    }
+
+    public void setPetType(String petType) {
+        this.petType = petType;
+    }
+
+    public Boolean getIsPetDeleted() {
+        return isPetDeleted;
+    }
+
+    public void setIsPetDeleted(Boolean isPetDeleted) {
+        this.isPetDeleted = isPetDeleted;
+    }
+
+    public Boolean getIsOwnerDeleted() {
+        return isOwnerDeleted;
+    }
+
+    public void setIsOwnerDeleted(Boolean isOwnerDeleted) {
+        this.isOwnerDeleted = isOwnerDeleted;
+    }
 }

@@ -3,21 +3,36 @@ package training.javaweb.exam.dto.request;
 import jakarta.validation.constraints.NotBlank;
 import jakarta.validation.constraints.NotNull;
 import jakarta.validation.constraints.PositiveOrZero;
+import jakarta.validation.constraints.Size;
+import jakarta.validation.constraints.Max;
 
-public class PetRequest {
+public class PetUpdateRequest {
     @NotBlank(message = "Tên thú cưng không được để trống")
+    @Size(max = 100, message = "Tên thú cưng không được vượt quá 100 ký tự")
     private String name;
-    @NotNull(message = "Loại thú cưng không được để trống")
+
+    @NotBlank(message = "Loại thú cưng không được để trống")
+    @Size(max = 20, message = "Loại thú cưng không được vượt quá 20 ký tự")
     private String type;
-    @NotNull(message = "Giống thú cưng không được để trống")
+
+    @NotBlank(message = "Giống thú cưng không được để trống")
+    @Size(max = 100, message = "Giống thú cưng không được vượt quá 100 ký tự")
     private String breed;
+
     @NotNull(message = "Cân nặng không được để trống")
     @PositiveOrZero(message = "Cân nặng phải lớn hơn hoặc bằng 0")
+    @Max(value = 200, message = "Cân nặng không thực tế (tối đa 200kg)")
     private Double weight;
+
     @NotNull(message = "Tuổi thú cưng không được để trống")
     @PositiveOrZero(message = "Tuổi thú cưng phải lớn hơn hoặc bằng 0")
+    @Max(value = 100, message = "Tuổi thú cưng không hợp lệ (tối đa 100)")
     private Integer age;
+
+    @Size(max = 500, message = "Đường dẫn ảnh không được vượt quá 500 ký tự")
     private String imageUrl;
+
+    // ownerId is optional when updating, to allow update without owner transfer
     private Long ownerId;
 
     public String getName() {
