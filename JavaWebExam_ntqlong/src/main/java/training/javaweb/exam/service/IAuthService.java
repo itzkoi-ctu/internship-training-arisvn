@@ -8,6 +8,8 @@ import java.util.Map;
 
 public interface IAuthService {
     Map<String, String> login(LoginRequest request, HttpServletResponse response);
+
     Map<String, String> refresh(HttpServletRequest request, HttpServletResponse response);
+
     void logout(HttpServletResponse response);
 }

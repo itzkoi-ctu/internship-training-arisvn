@@ -1,7 +1,6 @@
 package training.javaweb.exam.security;
 
 
-
 import io.jsonwebtoken.Claims;
 import io.jsonwebtoken.JwtException;
 import io.jsonwebtoken.Jwts;
@@ -53,6 +52,7 @@ public class JwtUtils {
                 .signWith(key(), SignatureAlgorithm.HS256)
                 .compact();
     }
+
     private Key key() {
         return Keys.hmacShaKeyFor(Decoders.BASE64.decode(jwtSecret));
     }
@@ -82,7 +82,6 @@ public class JwtUtils {
     }
 
 
-
     public String getUserIdFromToken(String token) {
         try {
             if (token.startsWith("Bearer ")) {
@@ -100,6 +99,7 @@ public class JwtUtils {
             throw new RuntimeException("Invalid JWT token: " + e.getMessage());
         }
     }
+
     public List<String> getRolesFromToken(String token) {
         Claims claims = Jwts.parserBuilder()
                 .setSigningKey(key())

@@ -17,15 +17,15 @@ import java.util.Map;
 @Component
 public class JwtEntryPoint implements AuthenticationEntryPoint {
     @Override
-    public void commence(HttpServletRequest request, HttpServletResponse response, AuthenticationException authException) throws IOException, ServletException {
+    public void commence(HttpServletRequest request, HttpServletResponse response, AuthenticationException authException) throws IOException {
         response.setContentType(MediaType.APPLICATION_JSON_VALUE);
         response.setStatus(HttpServletResponse.SC_UNAUTHORIZED);
-        final Map<String, Object> body= new HashMap<>();
+        final Map<String, Object> body = new HashMap<>();
 
         body.put("error", "Unauthorized");
         body.put("message", "Invalid credentials");
 
-        final ObjectMapper mapper= new ObjectMapper();
+        final ObjectMapper mapper = new ObjectMapper();
 
         mapper.writeValue(response.getOutputStream(), body);
     }

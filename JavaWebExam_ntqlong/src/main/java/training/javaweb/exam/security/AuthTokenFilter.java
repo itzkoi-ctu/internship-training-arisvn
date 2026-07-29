@@ -1,8 +1,6 @@
 package training.javaweb.exam.security;
 
 
-
-
 import com.fasterxml.jackson.databind.ObjectMapper;
 import jakarta.servlet.FilterChain;
 import jakarta.servlet.ServletException;

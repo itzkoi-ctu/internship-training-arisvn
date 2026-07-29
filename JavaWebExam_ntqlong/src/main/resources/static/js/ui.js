@@ -1486,6 +1486,11 @@
             var typeLabel = pet ? pet.type : '';
             var noteCount = (Store.state.customer.careNotesCache[record.id] || []).length;
 
+            var daysBoarded = record.daysBoardedSoFar != null ? record.daysBoardedSoFar : 0;
+            var remainingDays = record.remainingDays != null ? record.remainingDays : 0;
+            var estimatedCost = record.estimatedTotalCost != null ? Utils.formatCurrency(record.estimatedTotalCost) : '0 VND';
+            var discount = record.discountFee != null ? Utils.formatCurrency(record.discountFee) : '0 VND';
+
             return [
                 '<div class="boarding-card" data-id="', record.id, '">',
                 '    <div class="boarding-card-head">',
@@ -1499,6 +1504,24 @@
                 '    <div class="boarding-card-meta">',
                 '        <svg class="icon"><use href="#i-calendar" /></svg>',
                 '        <span>Check-in: <span class="mono">', Utils.formatDate(record.checkInDate), '</span></span>',
+                '    </div>',
+                '    <div class="boarding-card-details">',
+                '        <div class="boarding-card-detail-item">',
+                '            <span class="label">Đã gửi</span>',
+                '            <span class="value mono">', daysBoarded, ' ngày</span>',
+                '        </div>',
+                '        <div class="boarding-card-detail-item">',
+                '            <span class="label">Còn lại</span>',
+                '            <span class="value mono">', remainingDays, ' ngày</span>',
+                '        </div>',
+                '        <div class="boarding-card-detail-item">',
+                '            <span class="label">Phí dự kiến</span>',
+                '            <span class="value mono">', estimatedCost, '</span>',
+                '        </div>',
+                '        <div class="boarding-card-detail-item">',
+                '            <span class="label">Giảm giá</span>',
+                '            <span class="value mono">', discount, '</span>',
+                '        </div>',
                 '    </div>',
                 record.notes ? [
                     '    <div class="pinned-note">',
@@ -1580,6 +1603,7 @@
         updateText('#bdFee', feeText);
         updateHtml('#bdStatus', '<span class="' + statusMeta.className + '">' + statusMeta.label + '</span>');
         updateText('#bdNote', (record && record.notes) || 'Không có ghi chú.');
+        updateText('#bdDailyPrice', Utils.asNumber(record.pricePerDay))
 
         if (listNode) {
             listNode.innerHTML = (careNotes && careNotes.length)

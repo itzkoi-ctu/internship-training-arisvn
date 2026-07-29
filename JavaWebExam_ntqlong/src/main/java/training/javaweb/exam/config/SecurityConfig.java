@@ -43,7 +43,7 @@ public class SecurityConfig {
 
     private final List<String> SECURED_ADMIN_URLS = List.of(
             "/api/v1/owners/**",
-
+            "/api/v1/pets/admin/**",
             "/api/v1/notes/admin/**",
             "/api/v1/boardings/admin/**",
             "/api/v1/report/**"
@@ -52,7 +52,8 @@ public class SecurityConfig {
     private final List<String> SECURED_CUSTOMER_URLS = List.of(
             "/api/v1/pets/customer/**",
             "/api/v1/notes/customer/**",
-            "/api/v1/boardings/customer/**"
+            "/api/v1/boardings/customer/**",
+            "/api/v1/chat/customer/**"
     );
 
     @Bean
@@ -79,15 +80,20 @@ public class SecurityConfig {
                         .requestMatchers(
                                 "/",
                                 "/login.html",
-                                "/swagger-ui/**", "/v3/api-docs",
+                                "/admin.html",
+                                "/customer.html",
+                                "/swagger-ui/**",
+                                "/v3/api-docs/**",
+                                "/swagger-ui.html",
                                 "/login",
-                                "/auth/login",
-                                "/auth/refresh",
-                                "/auth/logout",
+                                "/api/v1/auth/login",
+                                "/api/v1/auth/refresh",
+                                "/api/v1/auth/logout",
                                 "/css/**",
                                 "/js/**",
                                 "/manage",
-                                "/customer"
+                                "/customer",
+                                "/error"
                         ).permitAll()
                         .requestMatchers(SECURED_ADMIN_URLS.toArray(String[]::new)).hasRole("ADMIN")
                         .requestMatchers(SECURED_CUSTOMER_URLS.toArray(String[]::new)).hasRole("CUSTOMER")

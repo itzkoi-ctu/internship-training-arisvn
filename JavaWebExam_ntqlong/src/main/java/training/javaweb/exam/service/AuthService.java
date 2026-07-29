@@ -38,8 +38,6 @@ public class AuthService implements IAuthService {
         );
 
         CustomUserDetail userDetail = (CustomUserDetail) authentication.getPrincipal();
-
-
         String accessToken = jwtUtils.generateAccessTokenForUser(authentication);
         String refreshToken = jwtUtils.generateRefreshToken(request.getUsername());
         cookieUtils.addRefreshTokenCookie(response, refreshToken, refreshTokenExpirationTime);

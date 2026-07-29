@@ -17,7 +17,7 @@ import training.javaweb.exam.service.IAuthService;
 import java.util.Map;
 
 @RestController
-@RequestMapping("/auth")
+@RequestMapping("${api.prefix}/auth")
 public class AuthController {
 
     @Autowired
@@ -25,7 +25,7 @@ public class AuthController {
 
     @PostMapping("/login")
     public ResponseEntity<ApiResponse> login(@RequestBody LoginRequest loginRequest, HttpServletResponse response) {
-        return  ResponseEntity.ok(new ApiResponse<>(HttpStatus.OK.value(), "Đăng nhập thành công", authService.login(loginRequest, response)));
+        return ResponseEntity.ok(new ApiResponse<>(HttpStatus.OK.value(), "Đăng nhập thành công", authService.login(loginRequest, response)));
     }
 
     @PostMapping("/refresh")

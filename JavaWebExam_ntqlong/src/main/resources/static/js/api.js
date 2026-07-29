@@ -41,7 +41,6 @@ function extractMessage(payload, fallback) {
 }
 
 function looksLikeLoginResponse(response, payload) {
-    if (response.status === 401) return true;
     if (response.redirected && response.url.indexOf(API_CONFIG.loginPath) !== -1) return true;
     if (typeof payload === 'string') {
         return payload.indexOf('<form id="loginForm"') !== -1 || payload.indexOf('action="/login"') !== -1;
@@ -77,8 +76,15 @@ async function request(endpoint, options = {}) {
     const headers = Object.assign({
         Accept: 'application/json'
     }, options.headers || {});
+
+    const token = localStorage.getItem('accessToken');
+    if (token) {
+        headers['Authorization'] = 'Bearer ' + token;
+    }
+
+    const timeoutMs = options.timeoutMs || API_CONFIG.timeoutMs;
     const controller = new AbortController();
-    const timerId = window.setTimeout(() => controller.abort(), API_CONFIG.timeoutMs);
+    const timerId = window.setTimeout(() => controller.abort(), timeoutMs);
     let response;
     let payload;
 
@@ -102,7 +108,38 @@ async function request(endpoint, options = {}) {
     window.clearTimeout(timerId);
     payload = await parseResponseBody(response);
 
-    if (looksLikeLoginResponse(response, payload)) {
+    if (response.status === 401 && !options._isRefresh && !endpoint.includes('/auth/refresh') && !endpoint.includes('/auth/login')) {
+        try {
+            const refreshResponse = await fetch(buildUrl('/auth/refresh'), {
+                method: 'POST',
+                credentials: 'same-origin',
+                headers: {
+                    'Accept': 'application/json'
+                }
+            });
+            if (refreshResponse.ok) {
+                const refreshPayload = await refreshResponse.json();
+                const newAccessToken = refreshPayload.data && refreshPayload.data.accessToken;
+                if (newAccessToken) {
+                    localStorage.setItem('accessToken', newAccessToken);
+                    const newOptions = Object.assign({}, options, {_isRefresh: true});
+                    newOptions.headers = Object.assign({}, headers, {
+                        'Authorization': 'Bearer ' + newAccessToken
+                    });
+                    return request(endpoint, newOptions);
+                }
+            }
+        } catch (refreshError) {
+            console.error('Refresh token failed:', refreshError);
+        }
+
+        localStorage.removeItem('accessToken');
+        redirectToLogin();
+        throw new Error('Phiên đăng nhập đã hết hạn.');
+    }
+
+    if (response.status === 401 || looksLikeLoginResponse(response, payload)) {
+        localStorage.removeItem('accessToken');
         redirectToLogin();
         throw new Error('Phiên đăng nhập đã hết hạn.');
     }

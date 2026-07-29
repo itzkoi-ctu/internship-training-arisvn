@@ -13,6 +13,19 @@
         return Boolean(Utils.qs('#page-my-pets'));
     }
 
+    function decodeJwt(token) {
+        try {
+            var base64Url = token.split('.')[1];
+            var base64 = base64Url.replace(/-/g, '+').replace(/_/g, '/');
+            var jsonPayload = decodeURIComponent(atob(base64).split('').map(function (c) {
+                return '%' + ('00' + c.charCodeAt(0).toString(16)).slice(-2);
+            }).join(''));
+            return JSON.parse(jsonPayload);
+        } catch (e) {
+            return null;
+        }
+    }
+
     function toInteger(value) {
         return Number.parseInt(value, 10);
     }
@@ -1196,19 +1209,17 @@
 
         logoutBtn.addEventListener('click', async () => {
             try {
-                const response = await fetch('/logout', {
+                await fetch('/api/v1/auth/logout', {
                     method: 'POST',
-                    credentials: 'include'
+                    credentials: 'same-origin'
                 });
-
-                if (response.ok) {
-                    window.location.href = '/login';
-                }
             } catch (err) {
-                console.error(err);
+                console.error('Logout error:', err);
+            } finally {
+                localStorage.removeItem('accessToken');
+                window.location.href = '/login';
             }
         });
-
     }
 
     function bindEvents() {
@@ -1466,7 +1477,138 @@
         }
     }
 
+    // ============ CHATBOT ============
+    function initChat() {
+        var chatToggle = document.getElementById('chatToggle');
+        var chatPanel = document.getElementById('chatPanel');
+        var chatClose = document.getElementById('chatClose');
+        var chatForm = document.getElementById('chatForm');
+        var chatInput = document.getElementById('chatInput');
+        var chatMessages = document.getElementById('chatMessages');
+        var chatSend = document.getElementById('chatSend');
+
+        if (!chatToggle || !chatPanel) return;
+
+        var isChatBusy = false;
+
+        chatToggle.addEventListener('click', function () {
+            var isHidden = chatPanel.classList.contains('chat-panel--hidden');
+            chatPanel.classList.toggle('chat-panel--hidden', !isHidden);
+            if (isHidden) {
+                chatInput.focus();
+                scrollChatToBottom();
+            }
+        });
+
+        chatClose.addEventListener('click', function () {
+            chatPanel.classList.add('chat-panel--hidden');
+        });
+
+        chatForm.addEventListener('submit', function (e) {
+            e.preventDefault();
+            var message = chatInput.value.trim();
+            if (!message || isChatBusy) return;
+
+            appendChatMessage('user', message);
+            chatInput.value = '';
+            chatInput.focus();
+
+            isChatBusy = true;
+            chatSend.disabled = true;
+            showTypingIndicator();
+
+            AdminApi.post('/chat/customer', {message: message}, {timeoutMs: 120000})
+                .then(function (res) {
+                    removeTypingIndicator();
+                    var reply = (res && res.reply) ? res.reply : (res && res.data && res.data.reply) ? res.data.reply : 'Xin lỗi, tôi không thể trả lời lúc này.';
+                    appendChatMessage('bot', reply);
+                })
+                .catch(function (err) {
+                    removeTypingIndicator();
+                    var errorMsg = '⚠️ Có lỗi xảy ra. Vui lòng thử lại sau.';
+                    if (err && err.message) errorMsg = '⚠️ ' + err.message;
+                    appendChatMessage('bot', errorMsg);
+                })
+                .finally(function () {
+                    isChatBusy = false;
+                    chatSend.disabled = false;
+                });
+        });
+
+        function appendChatMessage(role, text) {
+            var isBot = role === 'bot';
+            var msgDiv = document.createElement('div');
+            msgDiv.className = 'chat-msg chat-msg--' + role;
+
+            var html = '';
+            if (isBot) {
+                html += '<div class="chat-msg__avatar">🐾</div>';
+            }
+            html += '<div class="chat-msg__bubble"></div>';
+            msgDiv.innerHTML = html;
+            msgDiv.querySelector('.chat-msg__bubble').textContent = text;
+
+            chatMessages.appendChild(msgDiv);
+            scrollChatToBottom();
+        }
+
+        function showTypingIndicator() {
+            var typingDiv = document.createElement('div');
+            typingDiv.className = 'chat-typing';
+            typingDiv.id = 'chatTyping';
+            typingDiv.innerHTML = '<div class="chat-msg__avatar">🐾</div>' +
+                '<div class="chat-typing__dots">' +
+                '<span class="chat-typing__dot"></span>' +
+                '<span class="chat-typing__dot"></span>' +
+                '<span class="chat-typing__dot"></span>' +
+                '</div>';
+            chatMessages.appendChild(typingDiv);
+            scrollChatToBottom();
+        }
+
+        function removeTypingIndicator() {
+            var typing = document.getElementById('chatTyping');
+            if (typing) typing.remove();
+        }
+
+        function scrollChatToBottom() {
+            setTimeout(function () {
+                chatMessages.scrollTop = chatMessages.scrollHeight;
+            }, 50);
+        }
+    }
+
     async function init() {
+        var token = localStorage.getItem('accessToken');
+        if (!token) {
+            window.location.replace('/login');
+            return;
+        }
+
+        var payload = decodeJwt(token);
+        var roles = payload ? (payload.roles || []) : [];
+        var customerContext = isCustomerContext();
+
+        if (customerContext && !roles.includes('ROLE_CUSTOMER')) {
+            if (roles.includes('ROLE_ADMIN')) {
+                window.location.replace('/manage');
+            } else {
+                localStorage.removeItem('accessToken');
+                window.location.replace('/login');
+            }
+            return;
+        }
+
+        if (!customerContext && !roles.includes('ROLE_ADMIN')) {
+            if (roles.includes('ROLE_CUSTOMER')) {
+                window.location.replace('/customer');
+            } else {
+                localStorage.removeItem('accessToken');
+                window.location.replace('/login');
+            }
+            return;
+        }
+
         UI.init();
         bindEvents();
         handleLogOut();
@@ -1497,6 +1639,10 @@
             UI.renderCustomerAll();
         } else {
             UI.renderAll();
+        }
+
+        if (isCustomerContext()) {
+            initChat();
         }
     }
 
