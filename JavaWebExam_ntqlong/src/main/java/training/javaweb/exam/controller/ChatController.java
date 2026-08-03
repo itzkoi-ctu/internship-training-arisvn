@@ -23,4 +23,11 @@ public class ChatController {
             @RequestBody @Valid ChatRequest request) {
         return ResponseEntity.ok(new ApiResponse<>(HttpStatus.OK.value(), "OK", chatService.chat(authentication, request.getMessage())));
     }
+
+    @PostMapping("/admin")
+    public ResponseEntity<ApiResponse> chatAdmin(
+            Authentication authentication,
+            @RequestBody @Valid ChatRequest request) {
+        return ResponseEntity.ok(new ApiResponse<>(HttpStatus.OK.value(), "OK", chatService.chatAdmin(request.getMessage())));
+    }
 }

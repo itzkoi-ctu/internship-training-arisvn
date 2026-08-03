@@ -46,13 +46,16 @@ public class SecurityConfig {
             "/api/v1/pets/admin/**",
             "/api/v1/notes/admin/**",
             "/api/v1/boardings/admin/**",
-            "/api/v1/report/**"
+            "/api/v1/report/**",
+            "/api/v1/chat/admin",
+            "/api/v1/chat/admin/**"
     );
 
     private final List<String> SECURED_CUSTOMER_URLS = List.of(
             "/api/v1/pets/customer/**",
             "/api/v1/notes/customer/**",
             "/api/v1/boardings/customer/**",
+            "/api/v1/chat/customer",
             "/api/v1/chat/customer/**"
     );
 

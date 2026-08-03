@@ -62,7 +62,8 @@
                 overview: null,
                 revenue: [],
                 year: CURRENT_YEAR,
-                groupBy: 'month'
+                groupBy: 'month',
+                aiSummary: ''
             },
             ui: {
                 activeModal: null,
@@ -234,6 +235,7 @@
 
         state.reports.year = saved.reports && saved.reports.year || state.reports.year;
         state.reports.groupBy = saved.reports && saved.reports.groupBy || state.reports.groupBy;
+        state.reports.aiSummary = '';
 
         return state;
     }
@@ -383,6 +385,12 @@
     function setReportsFilters(year, groupBy) {
         state.reports.year = year || CURRENT_YEAR;
         state.reports.groupBy = groupBy || 'month';
+        state.reports.aiSummary = '';
+        persistState();
+    }
+
+    function setReportsAiSummary(summary) {
+        state.reports.aiSummary = summary || '';
         persistState();
     }
 
@@ -1080,6 +1088,7 @@
         setBoardingPage: setBoardingPage,
         setDashboardRecentFilter: setDashboardRecentFilter,
         setReportsFilters: setReportsFilters,
+        setReportsAiSummary: setReportsAiSummary,
         getOwnerPetCountMap: getOwnerPetCountMap,
         getOwnersPageData: getOwnersPageData,
         getPetsPageData: getPetsPageData,

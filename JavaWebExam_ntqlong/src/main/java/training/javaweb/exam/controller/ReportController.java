@@ -44,4 +44,12 @@ public class ReportController {
     ) {
         return ResponseEntity.ok(new ApiResponse<>(HttpStatus.OK.value(), "Lấy báo cáo tổng quan thành công", reportService.getReportsOverview(year)));
     }
+
+    @GetMapping("/ai-summary")
+    public ResponseEntity<ApiResponse> getAiSummary(
+            @RequestParam(required = false) Integer year,
+            @RequestParam(defaultValue = "month") String groupBy
+    ) {
+        return ResponseEntity.ok(new ApiResponse<>(HttpStatus.OK.value(), "Lấy tóm tắt AI thành công", reportService.generateAiSummary(year, groupBy)));
+    }
 }

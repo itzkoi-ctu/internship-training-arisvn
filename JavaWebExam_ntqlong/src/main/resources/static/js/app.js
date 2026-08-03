@@ -887,6 +887,44 @@
         }
     }
 
+    async function requestReportSummary() {
+        var btn = Utils.qs('#reportsAiSummaryBtn');
+        var statusNode = Utils.qs('#reportsAiSummaryStatus');
+        var originalText = btn ? btn.innerHTML : '';
+
+        if (btn) {
+            btn.disabled = true;
+            btn.innerHTML = 'Đang tóm tắt...';
+        }
+        if (statusNode) {
+            statusNode.textContent = 'Đang xử lý';
+        }
+
+        try {
+            var summary = await AdminApi.get(AdminApi.withQuery('/report/ai-summary', {
+                year: Store.state.reports.year,
+                groupBy: Store.state.reports.groupBy
+            }));
+
+            var text = summary && summary.summary ? summary.summary : 'Chưa đủ dữ liệu để kết luận.';
+            Store.setReportsAiSummary(text);
+            UI.renderReports();
+            if (statusNode) {
+                statusNode.textContent = 'Đã tạo';
+            }
+        } catch (error) {
+            UI.showToast(error.message || 'Không thể tạo tóm tắt AI.', 'error');
+            if (statusNode) {
+                statusNode.textContent = 'Thất bại';
+            }
+        } finally {
+            if (btn) {
+                btn.disabled = false;
+                btn.innerHTML = originalText;
+            }
+        }
+    }
+
     async function refreshCustomerActive() {
         UI.setLoadingState('customerActive', true);
         UI.renderCustomerCurrentBoarding();
@@ -1428,6 +1466,12 @@
             });
         }
 
+        if (Utils.qs('#reportsAiSummaryBtn')) {
+            Utils.qs('#reportsAiSummaryBtn').addEventListener('click', function onAiSummaryClick() {
+                requestReportSummary();
+            });
+        }
+
         if (Utils.qs('#ownerFormHasAccount')) {
             Utils.qs('#ownerFormHasAccount').addEventListener('change', function onAccountToggle(event) {
                 UI.toggleOwnerAccountFields(event.target.checked, event.target.disabled);
@@ -1517,7 +1561,7 @@
             chatSend.disabled = true;
             showTypingIndicator();
 
-            AdminApi.post('/chat/customer', {message: message}, {timeoutMs: 120000})
+            AdminApi.post(isCustomerContext() ? '/chat/customer' : '/chat/admin', {message: message}, {timeoutMs: 120000})
                 .then(function (res) {
                     removeTypingIndicator();
                     var reply = (res && res.reply) ? res.reply : (res && res.data && res.data.reply) ? res.data.reply : 'Xin lỗi, tôi không thể trả lời lúc này.';
@@ -1641,7 +1685,7 @@
             UI.renderAll();
         }
 
-        if (isCustomerContext()) {
+        if (document.getElementById('chatWidget')) {
             initChat();
         }
     }

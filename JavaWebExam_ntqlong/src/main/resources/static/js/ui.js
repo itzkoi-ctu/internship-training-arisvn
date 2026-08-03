@@ -777,6 +777,8 @@
         updateText('#reportsLateRate', (overview.lateReturnRate || 0).toFixed(1) + '%');
         updateText('#reportsRevenueTitle', Store.state.reports.groupBy === 'quarter' ? 'Doanh thu theo quý' : 'Doanh thu theo tháng');
 
+        updateText('#reportsAiSummaryText', Store.state.reports.aiSummary || 'Nhan nut "Tom tat bang AI" de tao mot doan dien giai ngan tu so lieu hien co.');
+        updateText('#reportsAiSummaryStatus', Store.state.reports.aiSummary ? 'Da tao' : 'San sang');
         renderRevenueChart('reportsRevenueChart', 'reportsRevenue', Store.state.reports.revenue, Store.state.reports.groupBy);
         renderDistributionList('reportsDistributionList', overview.petDistribution || []);
         renderTopOwners(overview.topOwners || []);
